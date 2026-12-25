@@ -72,10 +72,10 @@ export const WorkWeekTab: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Work Week</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Work Week</h2>
 
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
-        <div className="space-y-5 max-w-md text-xs font-bold text-slate-700">
+        <div className="space-y-5 max-w-md text-xs font-medium text-slate-700">
           {DAYS_LIST.map(({ key, label }) => (
             <div key={key}>
               <label className="block mb-1.5">{label}</label>
@@ -104,7 +104,7 @@ export const WorkWeekTab: React.FC = () => {
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+            className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
           >
             {isSaving ? 'Saving...' : 'Save'}
           </button>

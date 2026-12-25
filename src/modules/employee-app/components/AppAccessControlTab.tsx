@@ -1,19 +1,7 @@
 import React, { useState } from 'react';
-import { 
-  Shield, 
-  Smartphone, 
-  Fingerprint, 
-  Key, 
-  Lock, 
-  Unlock, 
-  RotateCcw, 
-  CheckCircle, 
-  AlertCircle,
-  Search,
-  Zap,
-  Sliders
-} from 'lucide-react';
+import { Shield, Smartphone, Fingerprint, Key, RotateCcw, Search } from 'lucide-react';
 import { EmployeeAppUser, AppUserStatus } from '../../../types/employeeApp.types';
+import { UserAvatar } from '../../../components/common/UserAvatar';
 
 interface AppAccessControlTabProps {
   users: EmployeeAppUser[];
@@ -83,11 +71,11 @@ export const AppAccessControlTab: React.FC<AppAccessControlTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Access Policies Banner */}
-      <div className="p-5 rounded-2xl bg-gradient-to-r from-[#002222] via-[#004848] to-[#007878] text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="page-banner flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="space-y-1 max-w-xl">
           <div className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-teal-300" />
-            <h3 className="text-base font-bold">App Access & Device Authentication Policies</h3>
+            <h3 className="text-base font-medium">App Access & Device Authentication Policies</h3>
           </div>
           <p className="text-xs text-teal-100 leading-relaxed">
             Manage real-time employee mobile activation, device hardware unbinding, biometric FaceID / TouchID enforcement, and remote session suspensions.
@@ -95,12 +83,12 @@ export const AppAccessControlTab: React.FC<AppAccessControlTabProps> = ({
         </div>
         <div className="flex items-center gap-2">
           <div className="px-3.5 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-center">
-            <p className="text-[10px] uppercase font-bold text-teal-200">Active Mobile Nodes</p>
-            <p className="text-lg font-extrabold">{users.filter((u) => u.status === 'Active').length}</p>
+            <p className="text-[11px] font-medium text-teal-200">Active Mobile Nodes</p>
+            <p className="text-lg font-semibold">{users.filter((u) => u.status === 'Active').length}</p>
           </div>
           <div className="px-3.5 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-center">
-            <p className="text-[10px] uppercase font-bold text-teal-200">Bound Devices</p>
-            <p className="text-lg font-extrabold">{users.filter((u) => !!u.deviceId).length}</p>
+            <p className="text-[11px] font-medium text-teal-200">Bound Devices</p>
+            <p className="text-lg font-semibold">{users.filter((u) => !!u.deviceId).length}</p>
           </div>
         </div>
       </div>
@@ -109,7 +97,7 @@ export const AppAccessControlTab: React.FC<AppAccessControlTabProps> = ({
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden space-y-3 p-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div>
-            <h4 className="text-sm font-bold text-slate-900">User Access & Device Bindings</h4>
+            <h4 className="text-sm font-medium text-slate-900">User Access & Device Bindings</h4>
             <p className="text-xs text-slate-500">Toggle individual app access switches and enforce mobile security features.</p>
           </div>
           <div className="relative w-full sm:w-72">
@@ -119,7 +107,7 @@ export const AppAccessControlTab: React.FC<AppAccessControlTabProps> = ({
               placeholder="Search user or department..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-[#004848] transition-all"
+              className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-[#004848] transition-colors"
             />
           </div>
         </div>
@@ -127,7 +115,7 @@ export const AppAccessControlTab: React.FC<AppAccessControlTabProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-medium text-slate-500">
                 <th className="py-3 px-3">Employee</th>
                 <th className="py-3 px-3">App Access Status</th>
                 <th className="py-3 px-3">Bound Device</th>
@@ -158,13 +146,9 @@ export const AppAccessControlTab: React.FC<AppAccessControlTabProps> = ({
                     <tr key={user.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2.5">
-                          <img
-                            src={user.avatarUrl || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80'}
-                            alt={user.fullName}
-                            className="w-8 h-8 rounded-full object-cover border border-slate-200"
-                          />
+                          <UserAvatar name={user.fullName} src={user.avatarUrl} className="w-8 h-8" />
                           <div>
-                            <p className="font-bold text-slate-900">{user.fullName}</p>
+                            <p className="font-medium text-slate-900">{user.fullName}</p>
                             <p className="text-[11px] text-slate-500">{user.employeeId} &bull; {user.department}</p>
                           </div>
                         </div>
@@ -185,7 +169,7 @@ export const AppAccessControlTab: React.FC<AppAccessControlTabProps> = ({
                               }`}
                             />
                           </button>
-                          <span className={`text-[11px] font-bold ${isActive ? 'text-emerald-700' : 'text-slate-500'}`}>
+                          <span className={`text-[11px] font-medium ${isActive ? 'text-emerald-700' : 'text-slate-500'}`}>
                             {user.status}
                           </span>
                         </div>
@@ -207,7 +191,7 @@ export const AppAccessControlTab: React.FC<AppAccessControlTabProps> = ({
                         <button
                           disabled={isActing}
                           onClick={() => handleToggleBiometric(user)}
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors inline-flex items-center gap-1 cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-sm text-[11px] font-medium border transition-colors inline-flex items-center gap-1 cursor-pointer ${
                             user.biometricEnabled
                               ? 'bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100'
                               : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
@@ -222,7 +206,7 @@ export const AppAccessControlTab: React.FC<AppAccessControlTabProps> = ({
                         <button
                           disabled={isActing}
                           onClick={() => handleToggle2FA(user)}
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors inline-flex items-center gap-1 cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-sm text-[11px] font-medium border transition-colors inline-flex items-center gap-1 cursor-pointer ${
                             user.twoFactorEnabled
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
                               : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
@@ -237,7 +221,7 @@ export const AppAccessControlTab: React.FC<AppAccessControlTabProps> = ({
                         <button
                           disabled={isActing || !user.deviceId}
                           onClick={() => handleReset(user)}
-                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-slate-200 text-xs font-bold transition-all disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-slate-200 text-xs font-medium transition-colors disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
                         >
                           <RotateCcw className="w-3 h-3" />
                           <span>Unbind Device</span>

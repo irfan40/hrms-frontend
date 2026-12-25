@@ -1,45 +1,8 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  LifeBuoy,
-  Search,
-  Plus,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  Wrench,
-  HelpCircle,
-  Ticket,
-  Phone,
-  Mail,
-  Eye,
-  X,
-  Check,
-  Send,
-  User,
-  Building2,
-  CalendarDays,
-  FileQuestion,
-  Headphones,
-  Laptop,
-  KeyRound,
-  FileText,
-  Activity,
-  Server,
-  Zap,
-  ThumbsUp,
-  ThumbsDown,
-  RotateCcw,
-  Sparkles,
-  Shield,
-  Layers,
-  History,
-  Lock,
-  Loader2,
-  MessageSquare,
-  MessagesSquare,
-} from 'lucide-react';
+import { LifeBuoy, Search, Plus, Clock, CheckCircle2, AlertCircle, Wrench, HelpCircle, Ticket, Phone, Mail, Eye, X, Check, Send, FileQuestion, Headphones, Server, Zap, ThumbsUp, ThumbsDown, RotateCcw, History, Lock, Loader2, MessageSquare, Bot } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
+import { getSession } from '../../services/apiClient';
 import {
   supportService,
   ISupportTicket,
@@ -68,7 +31,7 @@ const StatusBadge: React.FC<{ status: TicketStatus }> = ({ status }) => {
   };
   const { cls, icon } = cfg[status] || cfg.Open;
   return (
-    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${cls}`}>
+    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm text-[11px] font-semibold border ${cls}`}>
       {icon}
       {status}
     </span>
@@ -77,13 +40,13 @@ const StatusBadge: React.FC<{ status: TicketStatus }> = ({ status }) => {
 
 const PriorityBadge: React.FC<{ priority: TicketPriority }> = ({ priority }) => {
   const cfg: Record<TicketPriority, string> = {
-    Urgent: 'bg-rose-100 text-rose-700 border-rose-300 animate-pulse',
+    Urgent: 'bg-rose-100 text-rose-700 border-rose-300',
     High: 'bg-rose-50 text-rose-600 border-rose-200',
     Medium: 'bg-amber-50 text-amber-600 border-amber-200',
     Low: 'bg-slate-100 text-slate-500 border-slate-200',
   };
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${cfg[priority]}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-semibold border ${cfg[priority]}`}>
       {priority}
     </span>
   );
@@ -137,9 +100,11 @@ export const SupportPage: React.FC = () => {
   const [newSubject, setNewSubject] = useState('');
   const [newCategory, setNewCategory] = useState<TicketCategory>('IT Support');
   const [newPriority, setNewPriority] = useState<TicketPriority>('Medium');
-  const [newRequesterName, setNewRequesterName] = useState('Sarah Joseph');
-  const [newRequesterEmail, setNewRequesterEmail] = useState('sarah.j@company.com');
-  const [newDepartment, setNewDepartment] = useState('Marketing');
+  // The signed-in user is the default requester and the author of staff replies and notes.
+  const me = getSession()?.user;
+  const [newRequesterName, setNewRequesterName] = useState(me?.name || '');
+  const [newRequesterEmail, setNewRequesterEmail] = useState(me?.email || '');
+  const [newDepartment, setNewDepartment] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [selectedAssignedAgent, setSelectedAssignedAgent] = useState('Unassigned');
   const [isSubmittingTicket, setIsSubmittingTicket] = useState(false);
@@ -302,8 +267,8 @@ export const SupportPage: React.FC = () => {
       const updated = await supportService.addComment(
         selectedTicket.id,
         newCommentText.trim(),
-        isStaffComment ? 'Support Staff' : selectedTicket.requesterName,
-        isStaffComment ? 'support@company.com' : selectedTicket.requesterEmail,
+        isStaffComment ? me?.name || 'Support staff' : selectedTicket.requesterName,
+        isStaffComment ? me?.email || undefined : selectedTicket.requesterEmail,
         isStaffComment
       );
       setTickets(tickets.map((t) => (t.id === updated.id ? updated : t)));
@@ -325,8 +290,8 @@ export const SupportPage: React.FC = () => {
       const updated = await supportService.addInternalNote(
         selectedTicket.id,
         newInternalNoteText.trim(),
-        'Staff Specialist',
-        'support-ops@company.com'
+        me?.name || 'Support staff',
+        me?.email || undefined
       );
       setTickets(tickets.map((t) => (t.id === updated.id ? updated : t)));
       setSelectedTicket(updated);
@@ -387,8 +352,8 @@ export const SupportPage: React.FC = () => {
         description: maintDesc.trim(),
         category: maintCategory,
         priority: maintPriority,
-        requestedBy: 'System Administrator',
-        requestedByEmail: 'admin@company.com',
+        requestedBy: me?.name || '',
+        requestedByEmail: me?.email || undefined,
         status: 'Reported',
       });
 
@@ -397,7 +362,7 @@ export const SupportPage: React.FC = () => {
       setMaintSystem('');
       setMaintTitle('');
       setMaintDesc('');
-      toast.success('Maintenance issue reported and linked support ticket created!');
+      toast.success('Maintenance issue reported and linked support ticket created');
       // Reload tickets and metrics
       supportService.getTickets().then((res) => setTickets(res.tickets));
       supportService.getDashboardMetrics().then(setMetrics);
@@ -433,7 +398,7 @@ export const SupportPage: React.FC = () => {
       setKbQuestion('');
       setKbAnswer('');
       setKbTags('');
-      toast.success('Knowledge Base article published!');
+      toast.success('Knowledge Base article published');
     } catch (err: any) {
       toast.error(err.message || 'Failed to publish article.');
     }
@@ -447,7 +412,7 @@ export const SupportPage: React.FC = () => {
       if (selectedArticle && selectedArticle.id === articleId) {
         setSelectedArticle(updated);
       }
-      toast.success(isHelpful ? 'Marked as helpful. Thank you!' : 'Feedback submitted.');
+      toast.success(isHelpful ? 'Marked as helpful. Thank you' : 'Feedback submitted.');
     } catch (err: any) {
       toast.error(err.message || 'Failed to submit vote.');
     }
@@ -462,16 +427,16 @@ export const SupportPage: React.FC = () => {
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
       {/* ================= HEADER BANNER ================= */}
-      <div className="relative rounded-2xl bg-gradient-to-r from-[#002f2f] via-[#004848] to-[#005e5e] p-6 text-white shadow-xl overflow-hidden">
+      <div className="page-banner relative overflow-hidden">
         <div className="absolute right-0 top-0 w-96 h-full bg-radial from-white/10 to-transparent pointer-events-none" />
 
         <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-[11px] font-bold text-teal-100 uppercase tracking-wide">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm bg-white/15 backdrop-blur-xs text-[11px] font-medium text-teal-100">
               <LifeBuoy className="h-3.5 w-3.5" />
               Support Center Dashboard
             </div>
-            <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">Support & Help Center</h1>
+            <h1 className="text-xl md:text-2xl font-semibold text-white m-0">Support & Help Center</h1>
             <p className="text-xs text-white/80 max-w-xl">
               Get technical assistance, report maintenance issues, track support tickets, and contact specialized support agents.
             </p>
@@ -483,7 +448,7 @@ export const SupportPage: React.FC = () => {
                 setSelectedAssignedAgent('Unassigned');
                 setShowCreateModal(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#004848] text-xs font-extrabold hover:bg-slate-50 shadow-md hover:shadow-lg transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#004848] text-xs font-semibold hover:bg-slate-50 shadow-md transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4 text-[#004848]" />
               <span>Create Ticket</span>
@@ -495,9 +460,9 @@ export const SupportPage: React.FC = () => {
         <div className="flex items-center gap-2 mt-6 pt-4 border-t border-white/15 overflow-x-auto text-xs font-semibold">
           <button
             onClick={() => navigate('/support/general')}
-            className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
               currentSubView === 'general'
-                ? 'bg-white text-[#004848] font-bold shadow-xs'
+                ? 'bg-white text-[#004848] font-medium shadow-xs'
                 : 'text-white/80 hover:bg-white/10 hover:text-white'
             }`}
           >
@@ -506,9 +471,9 @@ export const SupportPage: React.FC = () => {
           </button>
           <button
             onClick={() => navigate('/support/tickets')}
-            className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
               currentSubView === 'tickets'
-                ? 'bg-white text-[#004848] font-bold shadow-xs'
+                ? 'bg-white text-[#004848] font-medium shadow-xs'
                 : 'text-white/80 hover:bg-white/10 hover:text-white'
             }`}
           >
@@ -517,9 +482,9 @@ export const SupportPage: React.FC = () => {
           </button>
           <button
             onClick={() => navigate('/support/maintenance')}
-            className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
               currentSubView === 'maintenance'
-                ? 'bg-white text-[#004848] font-bold shadow-xs'
+                ? 'bg-white text-[#004848] font-medium shadow-xs'
                 : 'text-white/80 hover:bg-white/10 hover:text-white'
             }`}
           >
@@ -528,9 +493,9 @@ export const SupportPage: React.FC = () => {
           </button>
           <button
             onClick={() => navigate('/support/help')}
-            className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
               currentSubView === 'help'
-                ? 'bg-white text-[#004848] font-bold shadow-xs'
+                ? 'bg-white text-[#004848] font-medium shadow-xs'
                 : 'text-white/80 hover:bg-white/10 hover:text-white'
             }`}
           >
@@ -539,9 +504,9 @@ export const SupportPage: React.FC = () => {
           </button>
           <button
             onClick={() => navigate('/support/contact')}
-            className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
               currentSubView === 'contact'
-                ? 'bg-white text-[#004848] font-bold shadow-xs'
+                ? 'bg-white text-[#004848] font-medium shadow-xs'
                 : 'text-white/80 hover:bg-white/10 hover:text-white'
             }`}
           >
@@ -559,20 +524,20 @@ export const SupportPage: React.FC = () => {
             setStatusFilter('Open');
             if (currentSubView !== 'general' && currentSubView !== 'tickets') navigate('/support/tickets');
           }}
-          className="p-4 rounded-2xl border border-slate-100 bg-white hover:border-slate-200 transition-all cursor-pointer shadow-xs"
+          className="p-4 rounded-2xl border border-slate-100 bg-white hover:border-slate-200 transition-colors cursor-pointer shadow-xs"
         >
           <div className="flex items-center justify-between">
             <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
               <AlertCircle className="h-4 w-4" />
             </div>
-            <span className="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+            <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-sm border border-blue-100">
               In Queue
             </span>
           </div>
           <div className="mt-2.5">
-            <h3 className="text-2xl font-extrabold text-slate-800">{openCount}</h3>
-            <p className="text-[11px] font-bold text-slate-600 mt-0.5">Open Tickets</p>
-            <span className="text-[10px] text-slate-400">Actively being handled</span>
+            <h3 className="text-2xl font-semibold text-slate-800">{openCount}</h3>
+            <p className="text-[11px] font-medium text-slate-600 mt-0.5">Open Tickets</p>
+            <span className="text-[11px] text-slate-400">Actively being handled</span>
           </div>
         </div>
 
@@ -582,20 +547,20 @@ export const SupportPage: React.FC = () => {
             setStatusFilter('Pending');
             if (currentSubView !== 'general' && currentSubView !== 'tickets') navigate('/support/tickets');
           }}
-          className="p-4 rounded-2xl border border-slate-100 bg-white hover:border-slate-200 transition-all cursor-pointer shadow-xs"
+          className="p-4 rounded-2xl border border-slate-100 bg-white hover:border-slate-200 transition-colors cursor-pointer shadow-xs"
         >
           <div className="flex items-center justify-between">
             <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600">
               <Clock className="h-4 w-4" />
             </div>
-            <span className="text-[10px] font-extrabold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-100">
+            <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm border border-amber-100">
               Waiting
             </span>
           </div>
           <div className="mt-2.5">
-            <h3 className="text-2xl font-extrabold text-slate-800">{pendingCount}</h3>
-            <p className="text-[11px] font-bold text-slate-600 mt-0.5">Pending Tickets</p>
-            <span className="text-[10px] text-slate-400">Awaiting user response</span>
+            <h3 className="text-2xl font-semibold text-slate-800">{pendingCount}</h3>
+            <p className="text-[11px] font-medium text-slate-600 mt-0.5">Pending Tickets</p>
+            <span className="text-[11px] text-slate-400">Awaiting user response</span>
           </div>
         </div>
 
@@ -605,20 +570,20 @@ export const SupportPage: React.FC = () => {
             setStatusFilter('Resolved');
             if (currentSubView !== 'general' && currentSubView !== 'tickets') navigate('/support/tickets');
           }}
-          className="p-4 rounded-2xl border border-slate-100 bg-white hover:border-slate-200 transition-all cursor-pointer shadow-xs"
+          className="p-4 rounded-2xl border border-slate-100 bg-white hover:border-slate-200 transition-colors cursor-pointer shadow-xs"
         >
           <div className="flex items-center justify-between">
             <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
               <CheckCircle2 className="h-4 w-4" />
             </div>
-            <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-sm border border-emerald-100">
               Completed
             </span>
           </div>
           <div className="mt-2.5">
-            <h3 className="text-2xl font-extrabold text-slate-800">{resolvedCount}</h3>
-            <p className="text-[11px] font-bold text-slate-600 mt-0.5">Resolved Tickets</p>
-            <span className="text-[10px] text-slate-400">Successfully closed</span>
+            <h3 className="text-2xl font-semibold text-slate-800">{resolvedCount}</h3>
+            <p className="text-[11px] font-medium text-slate-600 mt-0.5">Resolved Tickets</p>
+            <span className="text-[11px] text-slate-400">Successfully closed</span>
           </div>
         </div>
 
@@ -628,14 +593,14 @@ export const SupportPage: React.FC = () => {
             <div className="w-8 h-8 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600">
               <Zap className="h-4 w-4" />
             </div>
-            <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-100">
-              SLA {metrics?.slaAdherenceRate ?? 100}%
+            <span className="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-sm border border-purple-100">
+              SLA {metrics?.slaAdherenceRate ?? 0}%
             </span>
           </div>
           <div className="mt-2.5">
-            <h3 className="text-2xl font-extrabold text-slate-800">{avgResponseTime}</h3>
-            <p className="text-[11px] font-bold text-slate-600 mt-0.5">Avg Response Time</p>
-            <span className="text-[10px] text-slate-400">Target SLA &lt; 2.0 hrs</span>
+            <h3 className="text-2xl font-semibold text-slate-800">{avgResponseTime}</h3>
+            <p className="text-[11px] font-medium text-slate-600 mt-0.5">Avg Response Time</p>
+            <span className="text-[11px] text-slate-400">Target SLA &lt; 2.0 hrs</span>
           </div>
         </div>
       </div>
@@ -644,53 +609,53 @@ export const SupportPage: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <button
           onClick={() => navigate('/support/help')}
-          className="flex items-center gap-3 p-3.5 bg-white border border-slate-200/80 rounded-2xl hover:border-teal-500 hover:shadow-md transition-all text-left group cursor-pointer"
+          className="flex items-center gap-3 p-3.5 bg-white border border-slate-200/80 rounded-2xl hover:border-teal-500 transition-colors text-left group cursor-pointer"
         >
-          <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 text-[#004848] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 text-[#004848] flex items-center justify-center shrink-0 transition-transform">
             <FileQuestion className="h-5 w-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-slate-800 group-hover:text-[#004848]">Help & FAQs</h4>
-            <p className="text-[10px] text-slate-400">Browse solution guides</p>
+            <h4 className="text-xs font-medium text-slate-800 group-hover:text-[#004848]">Help & FAQs</h4>
+            <p className="text-[11px] text-slate-400">Browse solution guides</p>
           </div>
         </button>
 
         <button
           onClick={() => navigate('/support/maintenance')}
-          className="flex items-center gap-3 p-3.5 bg-white border border-slate-200/80 rounded-2xl hover:border-teal-500 hover:shadow-md transition-all text-left group cursor-pointer"
+          className="flex items-center gap-3 p-3.5 bg-white border border-slate-200/80 rounded-2xl hover:border-teal-500 transition-colors text-left group cursor-pointer"
         >
-          <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0 transition-transform">
             <Server className="h-5 w-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-slate-800 group-hover:text-blue-600">Maintenance Status</h4>
-            <p className="text-[10px] text-slate-400">System health & schedules</p>
+            <h4 className="text-xs font-medium text-slate-800 group-hover:text-blue-600">Maintenance Status</h4>
+            <p className="text-[11px] text-slate-400">System health & schedules</p>
           </div>
         </button>
 
         <button
           onClick={() => navigate('/support/tickets')}
-          className="flex items-center gap-3 p-3.5 bg-white border border-slate-200/80 rounded-2xl hover:border-teal-500 hover:shadow-md transition-all text-left group cursor-pointer"
+          className="flex items-center gap-3 p-3.5 bg-white border border-slate-200/80 rounded-2xl hover:border-teal-500 transition-colors text-left group cursor-pointer"
         >
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 transition-transform">
             <Ticket className="h-5 w-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-slate-800 group-hover:text-indigo-600">Ticket Backlog</h4>
-            <p className="text-[10px] text-slate-400">View all support items</p>
+            <h4 className="text-xs font-medium text-slate-800 group-hover:text-indigo-600">Ticket Backlog</h4>
+            <p className="text-[11px] text-slate-400">View all support items</p>
           </div>
         </button>
 
         <button
           onClick={() => navigate('/support/contact')}
-          className="flex items-center gap-3 p-3.5 bg-white border border-slate-200/80 rounded-2xl hover:border-teal-500 hover:shadow-md transition-all text-left group cursor-pointer"
+          className="flex items-center gap-3 p-3.5 bg-white border border-slate-200/80 rounded-2xl hover:border-teal-500 transition-colors text-left group cursor-pointer"
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 transition-transform">
             <Headphones className="h-5 w-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-slate-800 group-hover:text-emerald-600">Contact Agents</h4>
-            <p className="text-[10px] text-slate-400">Direct technical helpdesk</p>
+            <h4 className="text-xs font-medium text-slate-800 group-hover:text-emerald-600">Contact Agents</h4>
+            <p className="text-[11px] text-slate-400">Direct technical helpdesk</p>
           </div>
         </button>
       </div>
@@ -709,7 +674,7 @@ export const SupportPage: React.FC = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search tickets by ID, subject, category, or requester..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:border-[#004848] transition-all"
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:border-[#004848] transition-colors"
               />
               {search && (
                 <button
@@ -774,7 +739,7 @@ export const SupportPage: React.FC = () => {
                     setPriorityFilter('All');
                     setSearch('');
                   }}
-                  className="px-2.5 py-1.5 text-[11px] font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 text-[11px] font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
                 >
                   Reset
                 </button>
@@ -786,12 +751,12 @@ export const SupportPage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
               <div>
-                <h3 className="text-xs font-bold text-slate-800">
+                <h3 className="text-xs font-medium text-slate-800">
                   {currentSubView === 'tickets' ? 'All Support Tickets' : 'Recent Support Tickets'}
                 </h3>
-                <p className="text-[10px] text-slate-400">Track and respond to live employee requests</p>
+                <p className="text-[11px] text-slate-400">Track and respond to live employee requests</p>
               </div>
-              <span className="text-[11px] font-bold text-[#004848] bg-teal-50 px-2.5 py-1 rounded-full border border-teal-100">
+              <span className="text-[11px] font-medium text-[#004848] bg-teal-50 px-2.5 py-1 rounded-sm border border-teal-100">
                 {filteredTickets.length} tickets matching
               </span>
             </div>
@@ -799,7 +764,7 @@ export const SupportPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-slate-500 font-extrabold uppercase text-[10px] tracking-wider">
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-slate-500 font-semibold text-[11px]">
                     <th className="py-3 px-4">Ticket ID</th>
                     <th className="py-3 px-4">Requester</th>
                     <th className="py-3 px-4">Subject</th>
@@ -816,7 +781,7 @@ export const SupportPage: React.FC = () => {
                       <td colSpan={8} className="py-12 text-center text-slate-400">
                         <div className="max-w-xs mx-auto space-y-2">
                           <LifeBuoy className="h-8 w-8 mx-auto text-slate-300" />
-                          <p className="font-bold text-slate-700">No support tickets found</p>
+                          <p className="font-medium text-slate-700">No support tickets found</p>
                           <p className="text-[11px] text-slate-400">
                             {tickets.length === 0
                               ? 'The support queue is clean. Create a ticket using the button above.'
@@ -832,23 +797,23 @@ export const SupportPage: React.FC = () => {
                         onClick={() => setSelectedTicket(ticket)}
                         className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
                       >
-                        <td className="py-3 px-4 font-mono font-bold text-[#004848]">{ticket.ticketNumber}</td>
+                        <td className="py-3 px-4 font-mono font-medium text-[#004848]">{ticket.ticketNumber}</td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0">
+                            <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-medium text-[11px] flex items-center justify-center shrink-0">
                               {ticket.requesterName.charAt(0)}
                             </div>
                             <div>
-                              <p className="font-bold text-slate-800 leading-tight group-hover:text-[#004848] transition-colors">
+                              <p className="font-medium text-slate-800 leading-tight group-hover:text-[#004848] transition-colors">
                                 {ticket.requesterName}
                               </p>
-                              <p className="text-[10px] text-slate-400">{ticket.department}</p>
+                              <p className="text-[11px] text-slate-400">{ticket.department}</p>
                             </div>
                           </div>
                         </td>
                         <td className="py-3 px-4 max-w-xs">
                           <p className="font-semibold text-slate-800 truncate">{ticket.subject}</p>
-                          <p className="text-[10px] text-slate-400 truncate">{ticket.description}</p>
+                          <p className="text-[11px] text-slate-400 truncate">{ticket.description}</p>
                         </td>
                         <td className="py-3 px-4 text-slate-600 font-semibold">{ticket.category}</td>
                         <td className="py-3 px-4">
@@ -864,7 +829,7 @@ export const SupportPage: React.FC = () => {
                           <div className="flex items-center justify-center">
                             <button
                               onClick={() => setSelectedTicket(ticket)}
-                              className="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-[#004848] text-[11px] font-bold hover:bg-[#004848] hover:text-white transition-all cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-[#004848] text-[11px] font-medium hover:bg-[#004848] hover:text-white transition-colors cursor-pointer flex items-center gap-1"
                             >
                               <Eye className="h-3 w-3" />
                               View
@@ -890,7 +855,7 @@ export const SupportPage: React.FC = () => {
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-emerald-900">Infrastructure Health Status</h3>
+                <h3 className="text-xs font-medium text-emerald-900">Infrastructure Health Status</h3>
                 <p className="text-[11px] text-emerald-700">
                   Real-time telemetry and scheduled maintenance windows across corporate clusters.
                 </p>
@@ -898,7 +863,7 @@ export const SupportPage: React.FC = () => {
             </div>
             <button
               onClick={() => setShowReportMaintModal(true)}
-              className="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-medium hover:bg-emerald-800 transition-colors cursor-pointer"
             >
               Report Maintenance Issue
             </button>
@@ -908,7 +873,7 @@ export const SupportPage: React.FC = () => {
             {maintenanceLogs.length === 0 ? (
               <div className="col-span-2 p-12 bg-white rounded-2xl border border-slate-200 text-center space-y-2">
                 <Server className="h-8 w-8 mx-auto text-slate-300" />
-                <p className="font-bold text-slate-700">No active maintenance records</p>
+                <p className="font-medium text-slate-700">No active maintenance records</p>
                 <p className="text-xs text-slate-400">All systems are fully operational with no pending incidents.</p>
               </div>
             ) : (
@@ -917,10 +882,10 @@ export const SupportPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Server className="h-4 w-4 text-[#004848]" />
-                      <h4 className="text-xs font-bold text-slate-800">{sys.system}</h4>
+                      <h4 className="text-xs font-medium text-slate-800">{sys.system}</h4>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                      className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold border ${
                         sys.status === 'Operational' || sys.status === 'Resolved'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : sys.status === 'In Progress'
@@ -932,17 +897,17 @@ export const SupportPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <h5 className="text-xs font-bold text-slate-700">{sys.title}</h5>
+                  <h5 className="text-xs font-medium text-slate-700">{sys.title}</h5>
                   <p className="text-[11px] text-slate-500 leading-relaxed">{sys.description}</p>
 
                   <div className="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                     <div>
                       <span className="text-slate-400">Target Uptime</span>
-                      <p className="font-bold text-slate-800">{sys.targetUptime || '99.9%'}</p>
+                      <p className="font-medium text-slate-800">{sys.targetUptime || '—'}</p>
                     </div>
                     <div>
                       <span className="text-slate-400">Reported By</span>
-                      <p className="font-bold text-slate-800">{sys.requestedBy}</p>
+                      <p className="font-medium text-slate-800">{sys.requestedBy}</p>
                     </div>
                   </div>
 
@@ -963,14 +928,14 @@ export const SupportPage: React.FC = () => {
         <div className="space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-extrabold text-slate-800">Frequently Asked Support Solutions</h2>
+              <h2 className="text-base font-semibold text-slate-800">Frequently Asked Support Solutions</h2>
               <p className="text-xs text-slate-500">
                 Browse solutions for MFA reset, hardware refresh, software provisioning, and SLAs.
               </p>
             </div>
             <button
               onClick={() => setShowCreateKbModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-[#004848] text-white text-xs font-bold hover:bg-[#003636] transition-colors cursor-pointer self-start flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-[#004848] text-white text-xs font-medium hover:bg-[#003636] transition-colors cursor-pointer self-start flex items-center gap-1.5"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Contribute Article</span>
@@ -983,7 +948,7 @@ export const SupportPage: React.FC = () => {
               <button
                 key={cat}
                 onClick={() => setKbCategoryFilter(cat)}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl font-medium transition-colors cursor-pointer ${
                   kbCategoryFilter === cat
                     ? 'bg-[#004848] text-white shadow-xs'
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -998,7 +963,7 @@ export const SupportPage: React.FC = () => {
             {filteredArticles.length === 0 ? (
               <div className="col-span-2 p-12 bg-white rounded-2xl border border-slate-200 text-center space-y-2">
                 <FileQuestion className="h-8 w-8 mx-auto text-slate-300" />
-                <p className="font-bold text-slate-700">No knowledge base articles found</p>
+                <p className="font-medium text-slate-700">No knowledge base articles found</p>
                 <p className="text-xs text-slate-400">Click &apos;Contribute Article&apos; above to publish documentation.</p>
               </div>
             ) : (
@@ -1006,27 +971,27 @@ export const SupportPage: React.FC = () => {
                 <div
                   key={art.id}
                   onClick={() => setSelectedArticle(art)}
-                  className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-2.5 hover:border-teal-500 hover:shadow-md transition-all cursor-pointer group"
+                  className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-2.5 hover:border-teal-500 transition-colors cursor-pointer group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100">
+                    <span className="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100">
                       {art.category}
                     </span>
-                    <div className="flex items-center gap-2 text-[10px] text-slate-400">
+                    <div className="flex items-center gap-2 text-[11px] text-slate-400">
                       <span>{art.viewCount} views</span>
-                      <span className="text-emerald-600 font-bold flex items-center gap-0.5">
+                      <span className="text-emerald-600 font-medium flex items-center gap-0.5">
                         <ThumbsUp className="h-2.5 w-2.5" /> {art.helpfulVotes}
                       </span>
                     </div>
                   </div>
-                  <h4 className="text-xs font-bold text-slate-900 group-hover:text-[#004848] transition-colors">
+                  <h4 className="text-xs font-medium text-slate-900 group-hover:text-[#004848] transition-colors">
                     {art.title}
                   </h4>
                   <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">{art.answer}</p>
                   {art.tags && art.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 pt-1">
                       {art.tags.map((t, tidx) => (
-                        <span key={tidx} className="text-[9px] font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
+                        <span key={tidx} className="text-[11px] font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
                           #{t}
                         </span>
                       ))}
@@ -1054,18 +1019,18 @@ export const SupportPage: React.FC = () => {
                         className="w-10 h-10 rounded-full object-cover border border-slate-200"
                       />
                     ) : (
-                      <div className="w-10 h-10 rounded-full bg-teal-100 text-[#004848] font-bold text-sm flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-full bg-teal-100 text-[#004848] font-medium text-sm flex items-center justify-center">
                         {agent.name.charAt(0)}
                       </div>
                     )}
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900">{agent.name}</h4>
+                      <h4 className="text-xs font-medium text-slate-900">{agent.name}</h4>
                       <p className="text-[11px] text-slate-500">{agent.role}</p>
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                      className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold border ${
                         agent.status === 'Online'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : agent.status === 'Busy'
@@ -1075,7 +1040,7 @@ export const SupportPage: React.FC = () => {
                     >
                       {agent.status}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-medium">
+                    <span className="text-[11px] text-slate-400 font-medium">
                       {agent.assignedTicketCount} active tickets
                     </span>
                   </div>
@@ -1105,7 +1070,7 @@ export const SupportPage: React.FC = () => {
                     setNewSubject(`Direct ticket for ${agent.name} - `);
                     setShowCreateModal(true);
                   }}
-                  className="w-full py-2 rounded-xl bg-teal-50 border border-teal-200 text-[#004848] text-xs font-bold hover:bg-[#004848] hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className="w-full py-2 rounded-xl bg-teal-50 border border-teal-200 text-[#004848] text-xs font-medium hover:bg-[#004848] hover:text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Send Ticket to {agent.name.split(' ')[0]}</span>
@@ -1121,16 +1086,16 @@ export const SupportPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[85vh]">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#002f2f] to-[#004848] text-white shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#004848] text-white shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
                   <Ticket className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className="text-sm font-medium text-white">
                     {selectedTicket.ticketNumber}: {selectedTicket.subject}
                   </h3>
-                  <p className="text-[10px] text-white/70">
+                  <p className="text-[11px] text-white/70">
                     Submitted by {selectedTicket.requesterName} ({selectedTicket.department}) • {selectedTicket.requesterEmail}
                   </p>
                 </div>
@@ -1149,7 +1114,7 @@ export const SupportPage: React.FC = () => {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 p-3.5 bg-slate-50 rounded-xl border border-slate-100 text-xs">
                 <div>
                   <span className="text-slate-400 font-medium">Category</span>
-                  <p className="font-bold text-slate-800 mt-0.5">{selectedTicket.category}</p>
+                  <p className="font-medium text-slate-800 mt-0.5">{selectedTicket.category}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Priority</span>
@@ -1168,7 +1133,7 @@ export const SupportPage: React.FC = () => {
                   <select
                     value={selectedTicket.assignedAgent || 'Unassigned'}
                     onChange={(e) => handleAssignAgent(selectedTicket.id, e.target.value)}
-                    className="mt-0.5 w-full text-[11px] font-bold text-slate-800 bg-white border border-slate-200 rounded px-1.5 py-0.5 focus:outline-hidden"
+                    className="mt-0.5 w-full text-[11px] font-medium text-slate-800 bg-white border border-slate-200 rounded px-1.5 py-0.5 focus:outline-hidden"
                   >
                     <option value="Unassigned">Unassigned</option>
                     {agents.map((a) => (
@@ -1182,7 +1147,7 @@ export const SupportPage: React.FC = () => {
 
               {/* Status Update Quick Bar */}
               <div className="flex items-center justify-between p-3 bg-teal-50/50 border border-teal-100 rounded-xl text-xs flex-wrap gap-2">
-                <span className="font-bold text-slate-700">Update Ticket Status:</span>
+                <span className="font-medium text-slate-700">Update Ticket Status:</span>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {(['Open', 'In Progress', 'Pending', 'Resolved', 'Closed', 'Reopened'] as const).map((st) => (
                     <button
@@ -1194,7 +1159,7 @@ export const SupportPage: React.FC = () => {
                           handleStatusChange(selectedTicket.id, st);
                         }
                       }}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                         selectedTicket.status === st
                           ? 'bg-[#004848] text-white shadow-xs'
                           : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -1209,7 +1174,7 @@ export const SupportPage: React.FC = () => {
               {/* Resolution prompt if resolving */}
               {resolutionPromptOpen && (
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
-                  <label className="text-xs font-bold text-emerald-900 block">
+                  <label className="text-xs font-medium text-emerald-900 block">
                     Provide Resolution Details / Closure Notes:
                   </label>
                   <input
@@ -1232,7 +1197,7 @@ export const SupportPage: React.FC = () => {
                         setResolutionPromptOpen(false);
                         setResolutionInput('');
                       }}
-                      className="px-3 py-1 text-xs font-bold bg-emerald-700 text-white rounded hover:bg-emerald-800"
+                      className="px-3 py-1 text-xs font-medium bg-emerald-700 text-white rounded hover:bg-emerald-800"
                     >
                       Confirm Resolution
                     </button>
@@ -1242,7 +1207,7 @@ export const SupportPage: React.FC = () => {
 
               {/* Description */}
               <div>
-                <span className="text-xs font-bold text-slate-700">Problem Description</span>
+                <span className="text-xs font-medium text-slate-700">Problem Description</span>
                 <p className="mt-1 p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-700 leading-relaxed">
                   {selectedTicket.description}
                 </p>
@@ -1251,7 +1216,7 @@ export const SupportPage: React.FC = () => {
               {/* Resolution details if exists */}
               {selectedTicket.resolutionDetails && (
                 <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs space-y-1">
-                  <span className="font-bold text-emerald-900 flex items-center gap-1">
+                  <span className="font-medium text-emerald-900 flex items-center gap-1">
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Resolution Details
                   </span>
                   <p className="text-emerald-800">{selectedTicket.resolutionDetails}</p>
@@ -1260,10 +1225,10 @@ export const SupportPage: React.FC = () => {
 
               {/* Modal Tabs: Comments / Internal Notes / History */}
               <div className="pt-2">
-                <div className="flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-bold">
+                <div className="flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-medium">
                   <button
                     onClick={() => setTicketModalTab('comments')}
-                    className={`px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
                       ticketModalTab === 'comments'
                         ? 'bg-teal-50 text-[#004848] border border-teal-200'
                         : 'text-slate-500 hover:text-slate-800'
@@ -1274,7 +1239,7 @@ export const SupportPage: React.FC = () => {
                   </button>
                   <button
                     onClick={() => setTicketModalTab('notes')}
-                    className={`px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
                       ticketModalTab === 'notes'
                         ? 'bg-amber-50 text-amber-800 border border-amber-200'
                         : 'text-slate-500 hover:text-slate-800'
@@ -1285,7 +1250,7 @@ export const SupportPage: React.FC = () => {
                   </button>
                   <button
                     onClick={() => setTicketModalTab('history')}
-                    className={`px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
                       ticketModalTab === 'history'
                         ? 'bg-indigo-50 text-indigo-800 border border-indigo-200'
                         : 'text-slate-500 hover:text-slate-800'
@@ -1308,10 +1273,10 @@ export const SupportPage: React.FC = () => {
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className="font-bold text-slate-900">
-                              {c.author} <span className="text-[10px] text-slate-400 font-normal">({c.role})</span>
+                            <span className="font-medium text-slate-900">
+                              {c.author} <span className="text-[11px] text-slate-400 font-normal">({c.role})</span>
                             </span>
-                            <span className="text-[10px] text-slate-400">{c.timestamp}</span>
+                            <span className="text-[11px] text-slate-400">{c.timestamp}</span>
                           </div>
                           <p className="text-slate-700 leading-relaxed">{c.text}</p>
                         </div>
@@ -1340,7 +1305,7 @@ export const SupportPage: React.FC = () => {
                         />
                         <button
                           type="submit"
-                          className="px-4 py-2 rounded-xl bg-[#004848] text-white text-xs font-bold hover:bg-[#003636] transition-colors cursor-pointer flex items-center gap-1"
+                          className="px-4 py-2 rounded-xl bg-[#004848] text-white text-xs font-medium hover:bg-[#003636] transition-colors cursor-pointer flex items-center gap-1"
                         >
                           <Send className="h-3.5 w-3.5" />
                           <span>Send</span>
@@ -1360,8 +1325,8 @@ export const SupportPage: React.FC = () => {
                         (selectedTicket.internalNotes || []).map((n) => (
                           <div key={n.id} className="p-3 bg-amber-50/50 border border-amber-100 rounded-xl text-xs">
                             <div className="flex items-center justify-between mb-1">
-                              <span className="font-bold text-amber-900">{n.author}</span>
-                              <span className="text-[10px] text-slate-400">
+                              <span className="font-medium text-amber-900">{n.author}</span>
+                              <span className="text-[11px] text-slate-400">
                                 {new Date(n.timestamp).toLocaleString()}
                               </span>
                             </div>
@@ -1381,7 +1346,7 @@ export const SupportPage: React.FC = () => {
                       />
                       <button
                         type="submit"
-                        className="px-4 py-2 rounded-xl bg-amber-700 text-white text-xs font-bold hover:bg-amber-800 transition-colors cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-amber-700 text-white text-xs font-medium hover:bg-amber-800 transition-colors cursor-pointer"
                       >
                         Save Note
                       </button>
@@ -1397,11 +1362,11 @@ export const SupportPage: React.FC = () => {
                         <div className="w-2 h-2 rounded-full bg-[#004848] mt-1.5 shrink-0" />
                         <div className="flex-1">
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-slate-800">{h.action}</span>
-                            <span className="text-[10px] text-slate-400">{new Date(h.timestamp).toLocaleString()}</span>
+                            <span className="font-medium text-slate-800">{h.action}</span>
+                            <span className="text-[11px] text-slate-400">{new Date(h.timestamp).toLocaleString()}</span>
                           </div>
                           <p className="text-slate-600 text-[11px]">{h.details}</p>
-                          <span className="text-[10px] text-slate-400">By {h.performedBy}</span>
+                          <span className="text-[11px] text-slate-400">By {h.performedBy}</span>
                         </div>
                       </div>
                     ))}
@@ -1414,7 +1379,7 @@ export const SupportPage: React.FC = () => {
             <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
               <button
                 onClick={() => setSelectedTicket(null)}
-                className="px-4 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
               >
                 Close Window
               </button>
@@ -1427,12 +1392,12 @@ export const SupportPage: React.FC = () => {
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#002f2f] to-[#004848] text-white">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#004848] text-white">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
                   <Plus className="h-4 w-4" />
                 </div>
-                <h3 className="text-sm font-bold text-white">Create New Support Ticket</h3>
+                <h3 className="text-sm font-medium text-white">Create New Support Ticket</h3>
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
@@ -1444,7 +1409,7 @@ export const SupportPage: React.FC = () => {
 
             <form onSubmit={handleCreateTicket} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Ticket Subject / Issue Title <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -1459,18 +1424,18 @@ export const SupportPage: React.FC = () => {
               {/* Instant KB Article Suggestions */}
               {suggestedArticles.length > 0 && (
                 <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#004848]">
-                    <Sparkles className="h-3.5 w-3.5" />
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-[#004848]">
+                    <Bot className="h-3.5 w-3.5" />
                     <span>Instant Solutions Found in Knowledge Base:</span>
                   </div>
                   {suggestedArticles.map((art) => (
                     <div
                       key={art.id}
                       onClick={() => setSelectedArticle(art)}
-                      className="text-xs p-2 bg-white rounded-lg border border-teal-100 hover:border-teal-400 cursor-pointer transition-all flex items-center justify-between"
+                      className="text-xs p-2 bg-white rounded-lg border border-teal-100 hover:border-teal-400 cursor-pointer transition-colors flex items-center justify-between"
                     >
-                      <span className="font-bold text-slate-800">{art.title}</span>
-                      <span className="text-[10px] text-teal-700 font-semibold">View Guide →</span>
+                      <span className="font-medium text-slate-800">{art.title}</span>
+                      <span className="text-[11px] text-teal-700 font-semibold">View Guide →</span>
                     </div>
                   ))}
                 </div>
@@ -1478,7 +1443,7 @@ export const SupportPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Category</label>
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value as TicketCategory)}
@@ -1495,7 +1460,7 @@ export const SupportPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Priority</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Priority</label>
                   <select
                     value={newPriority}
                     onChange={(e) => setNewPriority(e.target.value as TicketPriority)}
@@ -1511,7 +1476,7 @@ export const SupportPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Requester Name</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Requester Name</label>
                   <input
                     type="text"
                     value={newRequesterName}
@@ -1521,7 +1486,7 @@ export const SupportPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Requester Email <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1535,7 +1500,7 @@ export const SupportPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Department</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Department</label>
                   <input
                     type="text"
                     value={newDepartment}
@@ -1545,7 +1510,7 @@ export const SupportPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Assign To Agent</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Assign To Agent</label>
                   <select
                     value={selectedAssignedAgent}
                     onChange={(e) => setSelectedAssignedAgent(e.target.value)}
@@ -1562,7 +1527,7 @@ export const SupportPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Detailed Issue Description <span className="text-rose-500">*</span>
                 </label>
                 <textarea
@@ -1586,7 +1551,7 @@ export const SupportPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmittingTicket}
-                  className="px-5 py-2 text-xs font-bold text-white rounded-xl bg-[#004848] hover:bg-[#003636] shadow-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                  className="px-5 py-2 text-xs font-medium text-white rounded-xl bg-[#004848] hover:bg-[#003636] shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                 >
                   {isSubmittingTicket && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{isSubmittingTicket ? 'Submitting...' : 'Submit Ticket'}</span>
@@ -1604,7 +1569,7 @@ export const SupportPage: React.FC = () => {
             <div className="flex items-center justify-between px-6 py-4 bg-emerald-800 text-white">
               <div className="flex items-center gap-2">
                 <Wrench className="h-4 w-4" />
-                <h3 className="text-sm font-bold text-white">Report System Maintenance Issue</h3>
+                <h3 className="text-sm font-medium text-white">Report System Maintenance Issue</h3>
               </div>
               <button onClick={() => setShowReportMaintModal(false)} className="text-white/80 hover:text-white">
                 <X className="h-4 w-4" />
@@ -1613,7 +1578,7 @@ export const SupportPage: React.FC = () => {
 
             <form onSubmit={handleReportMaintenance} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Target Infrastructure / System <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -1627,7 +1592,7 @@ export const SupportPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Category</label>
                   <select
                     value={maintCategory}
                     onChange={(e) => setMaintCategory(e.target.value as any)}
@@ -1643,7 +1608,7 @@ export const SupportPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Priority</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Priority</label>
                   <select
                     value={maintPriority}
                     onChange={(e) => setMaintPriority(e.target.value as any)}
@@ -1658,7 +1623,7 @@ export const SupportPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Issue Summary <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -1671,7 +1636,7 @@ export const SupportPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Detailed Diagnostic Description <span className="text-rose-500">*</span>
                 </label>
                 <textarea
@@ -1693,7 +1658,7 @@ export const SupportPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white rounded-xl bg-emerald-700 hover:bg-emerald-800"
+                  className="px-5 py-2 text-xs font-medium text-white rounded-xl bg-emerald-700 hover:bg-emerald-800"
                 >
                   Submit Incident
                 </button>
@@ -1710,7 +1675,7 @@ export const SupportPage: React.FC = () => {
             <div className="flex items-center justify-between px-6 py-4 bg-[#004848] text-white">
               <div className="flex items-center gap-2">
                 <FileQuestion className="h-4 w-4" />
-                <h3 className="text-sm font-bold text-white">Publish Knowledge Base Guide</h3>
+                <h3 className="text-sm font-medium text-white">Publish Knowledge Base Guide</h3>
               </div>
               <button onClick={() => setShowCreateKbModal(false)} className="text-white/80 hover:text-white">
                 <X className="h-4 w-4" />
@@ -1719,7 +1684,7 @@ export const SupportPage: React.FC = () => {
 
             <form onSubmit={handleCreateArticle} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Article Title <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -1732,7 +1697,7 @@ export const SupportPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Category</label>
                 <select
                   value={kbCategory}
                   onChange={(e) => setKbCategory(e.target.value)}
@@ -1746,7 +1711,7 @@ export const SupportPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   User Question / Problem Statement <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -1759,7 +1724,7 @@ export const SupportPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Detailed Solution / Answer <span className="text-rose-500">*</span>
                 </label>
                 <textarea
@@ -1772,7 +1737,7 @@ export const SupportPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Tags (comma-separated)</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Tags (comma-separated)</label>
                 <input
                   type="text"
                   value={kbTags}
@@ -1792,7 +1757,7 @@ export const SupportPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white rounded-xl bg-[#004848] hover:bg-[#003636]"
+                  className="px-5 py-2 text-xs font-medium text-white rounded-xl bg-[#004848] hover:bg-[#003636]"
                 >
                   Publish Article
                 </button>
@@ -1808,10 +1773,10 @@ export const SupportPage: React.FC = () => {
           <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 bg-[#004848] text-white">
               <div>
-                <span className="text-[10px] uppercase font-bold text-teal-200 tracking-wider">
+                <span className="text-[11px] font-medium text-teal-200">
                   {selectedArticle.category}
                 </span>
-                <h3 className="text-sm font-bold text-white mt-0.5">{selectedArticle.title}</h3>
+                <h3 className="text-sm font-medium text-white mt-0.5">{selectedArticle.title}</h3>
               </div>
               <button onClick={() => setSelectedArticle(null)} className="text-white/80 hover:text-white">
                 <X className="h-4 w-4" />
@@ -1819,7 +1784,7 @@ export const SupportPage: React.FC = () => {
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="p-3 bg-teal-50 border border-teal-100 rounded-xl text-xs font-bold text-[#004848]">
+              <div className="p-3 bg-teal-50 border border-teal-100 rounded-xl text-xs font-medium text-[#004848]">
                 {selectedArticle.question}
               </div>
 
@@ -1832,13 +1797,13 @@ export const SupportPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleVoteArticle(selectedArticle.id, true)}
-                    className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-emerald-700 hover:bg-emerald-50 font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-emerald-700 hover:bg-emerald-50 font-medium flex items-center gap-1 cursor-pointer"
                   >
                     <ThumbsUp className="h-3 w-3" /> Yes ({selectedArticle.helpfulVotes})
                   </button>
                   <button
                     onClick={() => handleVoteArticle(selectedArticle.id, false)}
-                    className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-rose-50 font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-rose-50 font-medium flex items-center gap-1 cursor-pointer"
                   >
                     <ThumbsDown className="h-3 w-3" /> No ({selectedArticle.unhelpfulVotes || 0})
                   </button>
@@ -1849,7 +1814,7 @@ export const SupportPage: React.FC = () => {
             <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
               <button
                 onClick={() => setSelectedArticle(null)}
-                className="px-4 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-xl cursor-pointer"
+                className="px-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-xl cursor-pointer"
               >
                 Close
               </button>

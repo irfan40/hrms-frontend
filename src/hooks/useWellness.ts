@@ -1,28 +1,19 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import {
   wellnessFinancialService,
   wellnessDevelopmentService,
   wellnessHealthService,
   wellnessWorkplaceService,
   wellnessStatsService,
-  DEFAULT_EMPLOYEE_ID,
 } from '../services/wellnessService';
-import {
-  FinancialIncentive,
-  EmployeeDevelopment,
-  HealthWellness,
-  WorkplaceLifeBalance,
-  WellnessStatsSummary,
-  BonusStatus,
-  ClaimStatus,
-  FringeClaimStatus,
-  MentorshipStatus,
-  CareerGoalStatus,
-  CertificationStatus,
-} from '../types/wellness.types';
+import { getSession } from '../services/apiClient';
+import { FinancialIncentive, EmployeeDevelopment, HealthWellness, WorkplaceLifeBalance, WellnessStatsSummary, BonusStatus, ClaimStatus, FringeClaimStatus, MentorshipStatus, CertificationStatus } from '../types/wellness.types';
 import { useToast } from './useToast';
 
-export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
+/** Wellness records belong to the signed-in employee unless an id is passed. */
+export function useWellness(employeeIdArg?: string) {
+  const sessionUser = getSession()?.user;
+  const employeeId = employeeIdArg || sessionUser?.employeeId || sessionUser?.id || '';
   const { showToast } = useToast();
 
   // ---- Summary Stats ----
@@ -78,7 +69,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setFinancialLoading(true);
       const data = await wellnessFinancialService.createEsopGrant(employeeId, grantData);
       setFinancialIncentive(data);
-      showToast('ESOP grant created & 4-year vesting schedule generated!', 'success');
+      showToast('ESOP grant created & 4-year vesting schedule generated', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to create ESOP grant', 'error');
@@ -123,7 +114,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setFinancialLoading(true);
       const data = await wellnessFinancialService.addBonusPlan(employeeId, planData);
       setFinancialIncentive(data);
-      showToast('Performance bonus plan created successfully!', 'success');
+      showToast('Performance bonus plan created successfully', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to add bonus plan', 'error');
@@ -153,7 +144,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setFinancialLoading(true);
       const data = await wellnessFinancialService.addIncentive(employeeId, incentiveData);
       setFinancialIncentive(data);
-      showToast('Quarterly incentive program added!', 'success');
+      showToast('Quarterly incentive program added', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to add incentive program', 'error');
@@ -183,7 +174,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setFinancialLoading(true);
       const data = await wellnessFinancialService.addLiteracyProgram(employeeId, programData);
       setFinancialIncentive(data);
-      showToast('Financial literacy workshop created!', 'success');
+      showToast('Financial literacy workshop created', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to create workshop', 'error');
@@ -198,7 +189,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setFinancialLoading(true);
       const data = await wellnessFinancialService.enrollLiteracyProgram(employeeId, programId, registered);
       setFinancialIncentive(data);
-      showToast(registered ? 'Enrolled in financial literacy session!' : 'Registration cancelled', 'success');
+      showToast(registered ? 'Enrolled in financial literacy session' : 'Registration cancelled', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to update enrollment', 'error');
@@ -227,7 +218,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setDevelopmentLoading(true);
       const data = await wellnessDevelopmentService.addProgram(employeeId, programData);
       setDevelopment(data);
-      showToast('Learning program enrolled successfully!', 'success');
+      showToast('Learning program enrolled successfully', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to add learning program', 'error');
@@ -242,7 +233,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setDevelopmentLoading(true);
       const data = await wellnessDevelopmentService.updateProgram(employeeId, programId, programData);
       setDevelopment(data);
-      showToast('Learning program updated successfully!', 'success');
+      showToast('Learning program updated successfully', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to update learning program', 'error');
@@ -272,7 +263,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setDevelopmentLoading(true);
       const data = await wellnessDevelopmentService.addCertification(employeeId, certData);
       setDevelopment(data);
-      showToast('Certification added to your profile!', 'success');
+      showToast('Certification added to your profile', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to add certification', 'error');
@@ -287,7 +278,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setDevelopmentLoading(true);
       const data = await wellnessDevelopmentService.updateCertification(employeeId, certId, updateData);
       setDevelopment(data);
-      showToast('Certification record updated!', 'success');
+      showToast('Certification record updated', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to update certification', 'error');
@@ -317,7 +308,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setDevelopmentLoading(true);
       const data = await wellnessDevelopmentService.requestMentorship(employeeId, mentorshipData);
       setDevelopment(data);
-      showToast('Mentorship program requested successfully!', 'success');
+      showToast('Mentorship program requested successfully', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to request mentorship', 'error');
@@ -332,7 +323,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setDevelopmentLoading(true);
       const data = await wellnessDevelopmentService.addMentorshipSession(employeeId, sessionData);
       setDevelopment(data);
-      showToast('Mentorship session logged with notes & feedback!', 'success');
+      showToast('Mentorship session logged with notes & feedback', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to log mentorship session', 'error');
@@ -362,7 +353,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setDevelopmentLoading(true);
       const data = await wellnessDevelopmentService.addCareerGoal(employeeId, goalData);
       setDevelopment(data);
-      showToast('Career goal set with target milestones!', 'success');
+      showToast('Career goal set with target milestones', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to set career goal', 'error');
@@ -377,7 +368,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setDevelopmentLoading(true);
       const data = await wellnessDevelopmentService.updateCareerGoal(employeeId, goalId, goalData);
       setDevelopment(data);
-      showToast('Career goal updated!', 'success');
+      showToast('Career goal updated', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to update career goal', 'error');
@@ -421,7 +412,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setHealthLoading(true);
       const data = await wellnessHealthService.submitClaim(employeeId, claimData);
       setHealth(data);
-      showToast('Medical claim submitted successfully!', 'success');
+      showToast('Medical claim submitted successfully', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to submit claim', 'error');
@@ -493,7 +484,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setHealthLoading(true);
       const data = await wellnessHealthService.bookCounselling(employeeId, appointmentData);
       setHealth(data);
-      showToast('Confidential counselling session booked!', 'success');
+      showToast('Confidential counselling session booked', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to book session', 'error');
@@ -523,7 +514,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setHealthLoading(true);
       const data = await wellnessHealthService.logFitnessActivity(employeeId, activityData);
       setHealth(data);
-      showToast('Fitness activity logged & points credited!', 'success');
+      showToast('Fitness activity logged & points credited', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to log fitness activity', 'error');
@@ -538,7 +529,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setHealthLoading(true);
       const data = await wellnessHealthService.enrollFitnessChallenge(employeeId, challengeName, stepsGoal);
       setHealth(data);
-      showToast('Enrolled in wellness fitness challenge!', 'success');
+      showToast('Enrolled in wellness fitness challenge', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to enroll in challenge', 'error');
@@ -567,7 +558,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setWorkplaceLoading(true);
       const data = await wellnessWorkplaceService.requestScheduleChange(employeeId, requestData);
       setWorkplace(data);
-      showToast('Schedule change request submitted for review!', 'success');
+      showToast('Schedule change request submitted for review', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to request schedule change', 'error');
@@ -597,7 +588,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setWorkplaceLoading(true);
       const data = await wellnessWorkplaceService.requestPaidLeave(employeeId, leaveData);
       setWorkplace(data);
-      showToast('Paid leave request submitted!', 'success');
+      showToast('Paid leave request submitted', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to request leave', 'error');
@@ -627,7 +618,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setWorkplaceLoading(true);
       const res = await wellnessWorkplaceService.requestAccommodation(employeeId, data);
       setWorkplace(res);
-      showToast('Dormitory accommodation request submitted!', 'success');
+      showToast('Dormitory accommodation request submitted', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to submit accommodation request', 'error');
@@ -657,7 +648,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setWorkplaceLoading(true);
       const res = await wellnessWorkplaceService.requestChildCare(employeeId, data);
       setWorkplace(res);
-      showToast('Childcare assistance request submitted!', 'success');
+      showToast('Childcare assistance request submitted', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to submit childcare request', 'error');
@@ -687,7 +678,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setWorkplaceLoading(true);
       const res = await wellnessWorkplaceService.createFamilyEvent(employeeId, data);
       setWorkplace(res);
-      showToast('Family wellbeing event created!', 'success');
+      showToast('Family wellbeing event created', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to create family event', 'error');
@@ -701,7 +692,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
     try {
       const data = await wellnessWorkplaceService.registerFamilyEvent(employeeId, eventName);
       setWorkplace(data);
-      showToast('Event registration updated!', 'success');
+      showToast('Event registration updated', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to register for event', 'error');
@@ -714,7 +705,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setWorkplaceLoading(true);
       const res = await wellnessWorkplaceService.requestFamilySupport(employeeId, data);
       setWorkplace(res);
-      showToast('Family support request logged with wellbeing desk!', 'success');
+      showToast('Family support request logged with wellbeing desk', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to submit family support request', 'error');
@@ -729,7 +720,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setWorkplaceLoading(true);
       const data = await wellnessWorkplaceService.submitFringeClaim(employeeId, claimData);
       setWorkplace(data);
-      showToast('Fringe benefit claim submitted!', 'success');
+      showToast('Fringe benefit claim submitted', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to submit fringe claim', 'error');
@@ -756,7 +747,7 @@ export function useWellness(employeeId = DEFAULT_EMPLOYEE_ID) {
       setWorkplaceLoading(true);
       const data = await wellnessWorkplaceService.applyChildCareStipend(employeeId);
       setWorkplace(data);
-      showToast('Childcare stipend application active!', 'success');
+      showToast('Childcare stipend application active', 'success');
       return true;
     } catch (err: any) {
       showToast(err.message || 'Failed to apply for childcare stipend', 'error');

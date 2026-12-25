@@ -109,30 +109,30 @@ export const LeavePage: React.FC = () => {
 
   const getPillClass = (tabId: LeaveTabType) => {
     const isActive = tabId === activeTab;
-    return `px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+    return `px-5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
       isActive
-        ? 'bg-blue-50 text-[#0473b8] font-extrabold border border-blue-200 shadow-sm'
-        : 'bg-white text-slate-500 border border-slate-205 hover:bg-slate-50'
+        ? 'bg-blue-50 text-[#006666] font-semibold border border-blue-200 shadow-sm'
+        : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
     }`;
   };
 
   const getDropdownPillClass = (isActive: boolean) =>
-    `px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+    `px-5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
       isActive
-        ? 'bg-blue-50 text-[#0473b8] font-extrabold border border-blue-200 shadow-sm'
-        : 'bg-white text-slate-500 border border-slate-205 hover:bg-slate-50'
+        ? 'bg-blue-50 text-[#006666] font-semibold border border-blue-200 shadow-sm'
+        : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
     }`;
 
   return (
     <div className="space-y-6 max-w-6xl">
       {/* Title */}
       <div>
-        <h1 className="text-xl font-bold text-slate-900 m-0">Leave Management</h1>
+        <h1 className="text-xl font-medium text-slate-900 m-0">Leave Management</h1>
         <p className="text-xs text-slate-500 mt-1">Manage employee schedules, replacement shifts, leave entitlements, and time off requests.</p>
       </div>
 
       {/* Main Section Tabs */}
-      <div className="flex border-b border-slate-200 gap-3 text-xs font-bold text-slate-500 pb-1">
+      <div className="flex border-b border-slate-200 gap-3 text-xs font-medium text-slate-500 pb-1">
         {[
           { id: 'schedule', label: 'Schedule', icon: Calendar },
           { id: 'replacement', label: 'Replacement', icon: RefreshCw },
@@ -145,9 +145,9 @@ export const LeavePage: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setMainTab(tab.id as MainTabType)}
-              className={`flex items-center gap-2 pb-3 px-1 transition-all -mb-[1.5px] border-b-2 cursor-pointer ${
+              className={`flex items-center gap-2 pb-3 px-1 transition-colors -mb-[1.5px] border-b-2 cursor-pointer ${
                 isActive
-                  ? 'border-[#004848] text-[#004848] font-extrabold'
+                  ? 'border-[#004848] text-[#004848] font-semibold'
                   : 'border-transparent hover:text-slate-900'
               }`}
             >
@@ -207,7 +207,7 @@ export const LeavePage: React.FC = () => {
                       key={item.id}
                       onClick={() => handleEntitlementSelect(item.id)}
                       className={`w-full text-left px-4 py-2 text-xs font-semibold hover:bg-blue-50 transition-colors ${
-                        isEntitlementActive && entitlementSub === item.id ? 'text-[#0473b8] font-bold bg-blue-50/60' : 'text-slate-700'
+                        isEntitlementActive && entitlementSub === item.id ? 'text-[#006666] font-medium bg-blue-50/60' : 'text-slate-700'
                       }`}
                     >
                       {item.label}
@@ -234,7 +234,7 @@ export const LeavePage: React.FC = () => {
                       key={item.id}
                       onClick={() => handleReportSelect(item.id)}
                       className={`w-full text-left px-4 py-2 text-xs font-semibold hover:bg-blue-50 transition-colors ${
-                        isReportActive && reportSub === item.id ? 'text-[#0473b8] font-bold bg-blue-50/60' : 'text-slate-700'
+                        isReportActive && reportSub === item.id ? 'text-[#006666] font-medium bg-blue-50/60' : 'text-slate-700'
                       }`}
                     >
                       {item.label}
@@ -261,7 +261,7 @@ export const LeavePage: React.FC = () => {
                       key={item.id}
                       onClick={() => handleConfigSelect(item.id)}
                       className={`w-full text-left px-4 py-2 text-xs font-semibold hover:bg-blue-50 transition-colors ${
-                        isConfigActive && configSub === item.id ? 'text-[#0473b8] font-bold bg-blue-50/60' : 'text-slate-700'
+                        isConfigActive && configSub === item.id ? 'text-[#006666] font-medium bg-blue-50/60' : 'text-slate-700'
                       }`}
                     >
                       {item.label}

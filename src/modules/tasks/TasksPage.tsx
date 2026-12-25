@@ -1,25 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { 
-  CheckSquare, 
-  Plus, 
-  CheckCircle2, 
-  Search,
-  ChevronDown,
-  Calendar,
-  X,
-  Settings,
-  Loader2,
-  Trash2,
-  Edit3,
-  Clock,
-  User,
-  AlertCircle,
-  Filter,
-  Check,
-  Flag,
-  ArrowRight
-} from 'lucide-react';
+import { CheckSquare, Plus, CheckCircle2, Search, ChevronDown, Calendar, X, Loader2, Trash2, Edit3, Clock, AlertCircle, ArrowRight } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import { 
   taskService, 
@@ -88,7 +69,7 @@ export const TasksPage: React.FC = () => {
   const [formTaskType, setFormTaskType] = useState('Operational');
   const [formTaskColumn, setFormTaskColumn] = useState<TaskColumn>('new-task');
   const [formTaskPriority, setFormTaskPriority] = useState<TaskPriority>('Medium');
-  const [formTaskDueDate, setFormTaskDueDate] = useState('Dec 20');
+  const [formTaskDueDate, setFormTaskDueDate] = useState('');
   const [formTaskStartDate, setFormTaskStartDate] = useState('');
   const [formTaskAssigneeId, setFormTaskAssigneeId] = useState('');
   const [formTaskDescription, setFormTaskDescription] = useState('');
@@ -204,7 +185,7 @@ export const TasksPage: React.FC = () => {
         priority: 'Medium',
       });
       setKanbanTasks([created, ...kanbanTasks]);
-      toast.success(`Task "${inlineTaskName.trim()}" added to New task!`);
+      toast.success(`Task "${inlineTaskName.trim()}" added to New task`);
       setInlineTaskName('');
       setIsInlineTaskOpen(false);
       setIsDropdownOpen(false);
@@ -236,7 +217,7 @@ export const TasksPage: React.FC = () => {
         description: formTaskDescription.trim() || undefined,
       });
       setKanbanTasks([created, ...kanbanTasks]);
-      toast.success(`Task "${created.title}" created successfully!`);
+      toast.success(`Task "${created.title}" created successfully`);
       setShowTaskModal(false);
       setFormTaskTitle('');
       setFormTaskDescription('');
@@ -251,7 +232,7 @@ export const TasksPage: React.FC = () => {
     e.stopPropagation();
     setSelectedTask(task);
     setFormTaskTitle(task.title);
-    setFormTaskType(task.type || 'Operational');
+    setFormTaskType(task.type || '');
     setFormTaskColumn(task.column);
     setFormTaskPriority(task.priority || 'Medium');
     setFormTaskDueDate(task.dueDate || '');
@@ -284,7 +265,7 @@ export const TasksPage: React.FC = () => {
       });
       setKanbanTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
       if (selectedTask.id === updated.id) setSelectedTask(updated);
-      toast.success('Task updated successfully!');
+      toast.success('Task updated successfully');
       setShowEditTaskModal(false);
       taskService.getTaskCounts().then(setTaskCounts).catch(() => {});
     } catch (err: any) {
@@ -381,7 +362,7 @@ export const TasksPage: React.FC = () => {
       setTodoItems((prev) =>
         prev.map((t) => (t.id === id ? { ...t, completed: updated.completed } : t))
       );
-      toast.info(nextState ? 'Task marked completed!' : 'Task marked pending.');
+      toast.info(nextState ? 'Task marked completed' : 'Task marked pending.');
       taskService.getTodoStats().then(setTodoStats).catch(() => {});
     } catch (err: any) {
       // Revert
@@ -409,7 +390,7 @@ export const TasksPage: React.FC = () => {
       });
       setTodoItems([created, ...todoItems]);
       setNewTodoInput('');
-      toast.success('New todo item added!');
+      toast.success('New todo item added');
       taskService.getTodoStats().then(setTodoStats).catch(() => {});
     } catch (err: any) {
       toast.error(err.message || 'Failed to add todo');
@@ -429,7 +410,7 @@ export const TasksPage: React.FC = () => {
         description: selectedTodo.description,
       });
       setTodoItems((prev) => prev.map((t) => (t.id === selectedTodo.id ? updated : t)));
-      toast.success('Todo item updated!');
+      toast.success('Todo item updated');
       setShowEditTodoModal(false);
       setSelectedTodo(null);
     } catch (err: any) {
@@ -488,7 +469,7 @@ export const TasksPage: React.FC = () => {
           {/* Top Bar with Title & Right-Aligned Dark Blue Circular + Button */}
           <div className="bg-[#f8fafc] border border-slate-200 rounded-2xl p-4 shadow-xs flex justify-between items-center">
             <div>
-              <h1 className="text-lg font-bold text-slate-800 m-0">Task Management</h1>
+              <h1 className="text-lg font-medium text-slate-800 m-0">Task Management</h1>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
                 Kanban workflow: {taskCounts.total} tasks total ({taskCounts.inProgress} active, {taskCounts.completed} completed)
               </p>
@@ -499,7 +480,7 @@ export const TasksPage: React.FC = () => {
                 setShowTaskModal(true);
               }}
               title="Add New Task"
-              className="w-10 h-10 rounded-full bg-[#1e3a8a] text-white hover:bg-[#1d4ed8] shadow flex items-center justify-center cursor-pointer transition-all active:scale-95"
+              className="w-10 h-10 rounded-full bg-[#1e3a8a] text-white hover:bg-[#004848] shadow flex items-center justify-center cursor-pointer transition-colors active:scale-95"
             >
               <Plus className="h-5 w-5" />
             </button>
@@ -528,7 +509,7 @@ export const TasksPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2">
               {/* Type Filter */}
               <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
-                <span className="text-[11px] font-bold text-slate-500">Type:</span>
+                <span className="text-[11px] font-medium text-slate-500">Type:</span>
                 <select
                   value={taskTypeFilter}
                   onChange={(e) => setTaskTypeFilter(e.target.value)}
@@ -545,7 +526,7 @@ export const TasksPage: React.FC = () => {
 
               {/* Priority Filter */}
               <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
-                <span className="text-[11px] font-bold text-slate-500">Priority:</span>
+                <span className="text-[11px] font-medium text-slate-500">Priority:</span>
                 <select
                   value={taskPriorityFilter}
                   onChange={(e) => setTaskPriorityFilter(e.target.value)}
@@ -562,7 +543,7 @@ export const TasksPage: React.FC = () => {
               {/* Assignee Filter */}
               {employees.length > 0 && (
                 <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
-                  <span className="text-[11px] font-bold text-slate-500">Assignee:</span>
+                  <span className="text-[11px] font-medium text-slate-500">Assignee:</span>
                   <select
                     value={taskAssigneeFilter}
                     onChange={(e) => setTaskAssigneeFilter(e.target.value)}
@@ -596,9 +577,9 @@ export const TasksPage: React.FC = () => {
                     className="flex flex-col bg-white transition-colors"
                   >
                     {/* Centered Column Header */}
-                    <div className="py-3 px-4 text-center font-bold text-slate-900 text-sm border-b border-slate-200 bg-white flex items-center justify-center gap-2">
+                    <div className="py-3 px-4 text-center font-medium text-slate-900 text-sm border-b border-slate-200 bg-white flex items-center justify-center gap-2">
                       <span>{col.label}</span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600">
+                      <span className="px-2 py-0.5 rounded-sm text-[11px] font-semibold bg-slate-100 text-slate-600">
                         {colTasks.length}
                       </span>
                     </div>
@@ -616,7 +597,7 @@ export const TasksPage: React.FC = () => {
                               setIsDropdownOpen(false);
                               setIsCalendarOpen(false);
                             }}
-                            className="absolute top-3 right-3 w-6 h-6 rounded-full bg-slate-300/80 hover:bg-slate-300 text-slate-700 font-bold flex items-center justify-center transition-colors cursor-pointer"
+                            className="absolute top-3 right-3 w-6 h-6 rounded-full bg-slate-300/80 hover:bg-slate-300 text-slate-700 font-medium flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <X className="h-3.5 w-3.5 text-slate-700" />
                           </button>
@@ -645,7 +626,7 @@ export const TasksPage: React.FC = () => {
                                     setIsDropdownOpen((prev) => !prev);
                                     setIsCalendarOpen(false);
                                   }}
-                                  className="w-7 h-7 rounded-full border border-blue-400/40 bg-white/50 hover:bg-white flex items-center justify-center text-slate-700 transition-all cursor-pointer"
+                                  className="w-7 h-7 rounded-full border border-blue-400/40 bg-white/50 hover:bg-white flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
                                 >
                                   <ChevronDown className="h-4 w-4" />
                                 </button>
@@ -667,8 +648,8 @@ export const TasksPage: React.FC = () => {
                                           setIsDropdownOpen(false);
                                           toast.info(`Selected type: ${item.label}`);
                                         }}
-                                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer transition-all ${
-                                          selectedType === item.label ? 'bg-slate-50 font-bold text-slate-900' : ''
+                                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors ${
+                                          selectedType === item.label ? 'bg-slate-50 font-medium text-slate-900' : ''
                                         }`}
                                       >
                                         <span className={`w-3.5 h-3.5 rounded-sm ${item.color} shrink-0`}></span>
@@ -687,7 +668,7 @@ export const TasksPage: React.FC = () => {
                                     setIsCalendarOpen((prev) => !prev);
                                     setIsDropdownOpen(false);
                                   }}
-                                  className="w-7 h-7 rounded-full border border-blue-400/40 bg-white/50 hover:bg-white flex items-center justify-center text-slate-700 transition-all cursor-pointer"
+                                  className="w-7 h-7 rounded-full border border-blue-400/40 bg-white/50 hover:bg-white flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
                                 >
                                   <Calendar className="h-3.5 w-3.5" />
                                 </button>
@@ -695,7 +676,7 @@ export const TasksPage: React.FC = () => {
                                 {isCalendarOpen && (
                                   <div className="absolute top-9 left-0 z-30 w-64 bg-[#d9e6f6] border border-blue-200 rounded-2xl p-4 shadow-xl space-y-4 text-xs select-none animate-fade-in">
                                     <div className="flex justify-end items-center">
-                                      <span className="bg-black text-white px-3 py-1 text-xs font-bold rounded-lg tracking-wide">
+                                      <span className="bg-black text-white px-3 py-1 text-xs font-medium rounded-lg">
                                         December
                                       </span>
                                     </div>
@@ -723,9 +704,9 @@ export const TasksPage: React.FC = () => {
                                               setSelectedDateDay(dayNum);
                                               toast.info(`Due date set to Dec ${dayNum}`);
                                             }}
-                                            className={`h-7 flex items-center justify-center rounded-md font-semibold transition-all cursor-pointer ${
+                                            className={`h-7 flex items-center justify-center rounded-md font-semibold transition-colors cursor-pointer ${
                                               isSelected 
-                                                ? 'bg-black text-white font-extrabold shadow-sm' 
+                                                ? 'bg-black text-white font-semibold shadow-sm' 
                                                 : isWeekend 
                                                 ? 'text-blue-500 hover:bg-white/50' 
                                                 : 'text-slate-700 hover:bg-white/50'
@@ -760,7 +741,7 @@ export const TasksPage: React.FC = () => {
                                 )}
                               </div>
 
-                              <div className="w-7 h-7 rounded-full bg-[#3b82f6] text-white text-xs font-extrabold flex items-center justify-center shadow-xs">
+                              <div className="w-7 h-7 rounded-full bg-[#1f7f7f] text-white text-xs font-semibold flex items-center justify-center shadow-xs">
                                 K
                               </div>
                             </div>
@@ -768,7 +749,7 @@ export const TasksPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={handleSaveInlineTask}
-                              className="bg-[#1c397c] text-white font-bold text-xs px-5 py-1.5 rounded-full hover:bg-[#1d4ed8] cursor-pointer shadow-xs transition-all"
+                              className="bg-[#1c397c] text-white font-medium text-xs px-5 py-1.5 rounded-lg hover:bg-[#004848] cursor-pointer shadow-xs transition-colors"
                             >
                               Save
                             </button>
@@ -791,16 +772,16 @@ export const TasksPage: React.FC = () => {
                               setSelectedTask(task);
                               setShowTaskDetailsModal(true);
                             }}
-                            className="bg-white border border-slate-200 hover:border-blue-300 rounded-xl p-3.5 text-xs font-semibold text-slate-700 shadow-2xs hover:shadow-xs transition-all cursor-pointer space-y-2.5 group"
+                            className="bg-white border border-slate-200 hover:border-blue-300 rounded-xl p-3.5 text-xs font-semibold text-slate-700 shadow-2xs hover:shadow-xs transition-colors cursor-pointer space-y-2.5 group"
                           >
                             {/* Card Header: Type Pill & Priority Badge */}
                             <div className="flex items-center justify-between gap-1.5">
-                              <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${getTypeColor(task.type)}`}>
-                                {task.type || 'Operational'}
+                              <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getTypeColor(task.type)}`}>
+                                {task.type || '—'}
                               </span>
 
                               <div className="flex items-center gap-1">
-                                <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${getPriorityBadge(task.priority)}`}>
+                                <span className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${getPriorityBadge(task.priority)}`}>
                                   {task.priority || 'Medium'}
                                 </span>
 
@@ -816,7 +797,7 @@ export const TasksPage: React.FC = () => {
 
                             {/* Title & Description */}
                             <div>
-                              <p className="m-0 leading-relaxed text-slate-900 font-bold group-hover:text-blue-700 transition-colors">
+                              <p className="m-0 leading-relaxed text-slate-900 font-medium group-hover:text-blue-700 transition-colors">
                                 {task.title}
                               </p>
                               {task.description && (
@@ -836,18 +817,18 @@ export const TasksPage: React.FC = () => {
                               <div className="flex items-center gap-1.5">
                                 <div 
                                   title={task.assigneeName || 'Unassigned'}
-                                  className="w-5 h-5 rounded-full bg-blue-600 text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs"
+                                  className="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-semibold flex items-center justify-center shadow-xs"
                                 >
                                   {initials}
                                 </div>
-                                <span className="text-[10px] text-slate-600 font-medium max-w-[70px] truncate">
+                                <span className="text-[11px] text-slate-600 font-medium max-w-[70px] truncate">
                                   {task.assigneeName ? task.assigneeName.split(' ')[0] : 'Unassigned'}
                                 </span>
                               </div>
                             </div>
 
                             {/* Quick Stage Transition Helper */}
-                            <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px] opacity-0 group-hover:opacity-100 transition-opacity">
                               <span className="text-slate-400">Drag to move</span>
                               {col.id !== 'completed' && (
                                 <button
@@ -856,7 +837,7 @@ export const TasksPage: React.FC = () => {
                                     const next = col.id === 'new-task' ? 'scheduled' : col.id === 'scheduled' ? 'in-progress' : 'completed';
                                     moveTaskColumn(task.id, next);
                                   }}
-                                  className="text-blue-600 font-bold hover:underline flex items-center gap-0.5"
+                                  className="text-blue-600 font-medium hover:underline flex items-center gap-0.5"
                                 >
                                   <span>Move Next</span>
                                   <ArrowRight className="h-2.5 w-2.5" />
@@ -879,12 +860,12 @@ export const TasksPage: React.FC = () => {
       {isTodo && (
         <div className="space-y-6 max-w-4xl mx-auto">
           {/* Header Banner */}
-          <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] rounded-2xl p-6 text-white shadow-md">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-bold uppercase tracking-wider mb-2">
+          <div className="page-banner">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-medium mb-2">
               <CheckSquare className="h-3.5 w-3.5 text-teal-300" />
               <span>Personal & HR Checklist</span>
             </div>
-            <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">Todo List & Actions</h1>
+            <h1 className="text-xl md:text-2xl font-semibold text-white m-0">Todo List & Actions</h1>
             <p className="text-xs text-teal-100/80 mt-1">
               Personal checklist, statutory payroll cutoffs, exit formalities, and automated completion tracking.
             </p>
@@ -894,17 +875,17 @@ export const TasksPage: React.FC = () => {
           <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3">
             <div className="flex justify-between items-center">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 m-0">Daily Todo Completion Progress</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">Daily Todo Completion Progress</h3>
                 <p className="text-xs text-slate-500 font-semibold mt-0.5">
                   {completedTodosCount} of {todoItems.length} tasks finished
                 </p>
               </div>
-              <span className="text-xl font-extrabold text-[#004848]">{progressPercent}%</span>
+              <span className="text-xl font-semibold text-[#004848]">{progressPercent}%</span>
             </div>
 
             <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
               <div 
-                className="bg-gradient-to-r from-[#004848] to-[#007878] h-full rounded-full transition-all duration-500"
+                className="bg-[#004848] h-full rounded-full transition-colors duration-300"
                 style={{ width: `${progressPercent}%` }}
               ></div>
             </div>
@@ -921,7 +902,7 @@ export const TasksPage: React.FC = () => {
                   placeholder="Search todo tasks..."
                   value={todoSearch}
                   onChange={(e) => setTodoSearch(e.target.value)}
-                  className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-[#004848]"
+                  className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#004848]"
                 />
                 {todoSearch && (
                   <button onClick={() => setTodoSearch('')} className="absolute right-3 top-2.5 text-slate-400">
@@ -936,7 +917,7 @@ export const TasksPage: React.FC = () => {
                   <button
                     key={st}
                     onClick={() => setTodoStatusFilter(st)}
-                    className={`px-3 py-1.5 rounded-full font-bold transition-all border cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg font-medium transition-colors border cursor-pointer ${
                       todoStatusFilter === st
                         ? 'bg-[#004848] text-white border-transparent'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -950,14 +931,14 @@ export const TasksPage: React.FC = () => {
 
             {/* Category Filter Pills */}
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
-              <span className="text-slate-400 font-bold text-[11px]">Category:</span>
+              <span className="text-slate-400 font-medium text-[11px]">Category:</span>
               {['All', 'Payroll', 'Off-Boarding', 'Events', 'Compliance', 'General'].map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setTodoCategoryFilter(cat)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     todoCategoryFilter === cat
-                      ? 'bg-teal-100 text-teal-900 font-bold border border-teal-300'
+                      ? 'bg-teal-100 text-teal-900 font-medium border border-teal-300'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -975,11 +956,11 @@ export const TasksPage: React.FC = () => {
                 placeholder="+ Add a new todo item and press Enter..."
                 value={newTodoInput}
                 onChange={(e) => setNewTodoInput(e.target.value)}
-                className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-[#004848]"
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-800 outline-none focus:border-[#004848]"
               />
               <button 
                 type="submit"
-                className="px-6 py-2.5 bg-[#004848] text-white text-xs font-bold rounded-xl shadow-xs hover:bg-[#006666] cursor-pointer shrink-0"
+                className="px-6 py-2.5 bg-[#004848] text-white text-xs font-medium rounded-xl shadow-xs hover:bg-[#006666] cursor-pointer shrink-0"
               >
                 Add Task
               </button>
@@ -987,7 +968,7 @@ export const TasksPage: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 font-bold">Category:</span>
+                <span className="text-slate-500 font-medium">Category:</span>
                 <select
                   value={newTodoCategory}
                   onChange={(e) => setNewTodoCategory(e.target.value)}
@@ -1002,7 +983,7 @@ export const TasksPage: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 font-bold">Due:</span>
+                <span className="text-slate-500 font-medium">Due:</span>
                 <select
                   value={newTodoDueDate}
                   onChange={(e) => setNewTodoDueDate(e.target.value)}
@@ -1016,7 +997,7 @@ export const TasksPage: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 font-bold">Priority:</span>
+                <span className="text-slate-500 font-medium">Priority:</span>
                 <select
                   value={newTodoPriority}
                   onChange={(e) => setNewTodoPriority(e.target.value)}
@@ -1046,7 +1027,7 @@ export const TasksPage: React.FC = () => {
               todoItems.map((item) => (
                 <div 
                   key={item.id}
-                  className={`p-4 border rounded-xl flex items-center justify-between cursor-pointer transition-all group ${
+                  className={`p-4 border rounded-xl flex items-center justify-between cursor-pointer transition-colors group ${
                     item.completed ? 'bg-slate-50 border-slate-200 opacity-80' : 'bg-white border-slate-200 hover:border-[#004848]'
                   }`}
                 >
@@ -1055,13 +1036,13 @@ export const TasksPage: React.FC = () => {
                     onClick={() => toggleTodo(item.id)}
                     className="flex items-center gap-3 flex-1"
                   >
-                    <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all ${
+                    <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
                       item.completed ? 'bg-[#004848] border-[#004848] text-white' : 'border-slate-300'
                     }`}>
                       {item.completed && <CheckCircle2 className="h-3.5 w-3.5" />}
                     </div>
                     <div>
-                      <span className={`text-xs font-bold block ${item.completed ? 'line-through text-slate-400' : 'text-slate-900'}`}>
+                      <span className={`text-xs font-medium block ${item.completed ? 'line-through text-slate-400' : 'text-slate-900'}`}>
                         {item.title}
                       </span>
                       {item.description && (
@@ -1074,7 +1055,7 @@ export const TasksPage: React.FC = () => {
 
                   {/* Right: Category Badge, Due Date, Edit & Delete */}
                   <div className="flex items-center gap-3">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200">
+                    <span className="px-2.5 py-0.5 rounded-sm text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200">
                       {item.category}
                     </span>
 
@@ -1120,30 +1101,30 @@ export const TasksPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8 animate-scale-up">
             <div className="flex justify-between items-center border-b border-slate-150 pb-3">
-              <h3 className="text-sm font-extrabold text-slate-900 m-0">Create New Kanban Task</h3>
-              <button onClick={() => setShowTaskModal(false)} className="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+              <h3 className="text-sm font-semibold text-slate-900 m-0">Create New Kanban Task</h3>
+              <button onClick={() => setShowTaskModal(false)} className="text-slate-400 hover:text-slate-600 font-medium">✕</button>
             </div>
 
             <form onSubmit={handleCreateFullTask} className="space-y-3.5 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Task Title *</label>
+                <label className="block mb-1 font-medium text-slate-800">Task Title *</label>
                 <input 
                   type="text"
                   placeholder="e.g. Implement Multi-Region VPC Peering"
                   value={formTaskTitle}
                   onChange={(e) => setFormTaskTitle(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#1e3a8a]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#1e3a8a]"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Type</label>
+                  <label className="block mb-1 font-medium text-slate-800">Type</label>
                   <select
                     value={formTaskType}
                     onChange={(e) => setFormTaskType(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                   >
                     <option>Operational</option>
                     <option>Technical</option>
@@ -1154,11 +1135,11 @@ export const TasksPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Initial Column</label>
+                  <label className="block mb-1 font-medium text-slate-800">Initial Column</label>
                   <select
                     value={formTaskColumn}
                     onChange={(e: any) => setFormTaskColumn(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                   >
                     <option value="new-task">New task</option>
                     <option value="scheduled">Scheduled</option>
@@ -1170,11 +1151,11 @@ export const TasksPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Priority</label>
+                  <label className="block mb-1 font-medium text-slate-800">Priority</label>
                   <select
                     value={formTaskPriority}
                     onChange={(e: any) => setFormTaskPriority(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -1184,33 +1165,33 @@ export const TasksPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Due Date</label>
+                  <label className="block mb-1 font-medium text-slate-800">Due Date</label>
                   <input 
-                    type="text"
-                    placeholder="e.g. Dec 24, 2026"
+                    type="date"
+                    aria-label="Due Date"
                     value={formTaskDueDate}
                     onChange={(e) => setFormTaskDueDate(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Assigned Employee</label>
+                <label className="block mb-1 font-medium text-slate-800">Assigned Employee</label>
                 <select
                   value={formTaskAssigneeId}
                   onChange={(e) => setFormTaskAssigneeId(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                 >
                   <option value="">Unassigned</option>
                   {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>{emp.name} ({emp.department || 'Staff'})</option>
+                    <option key={emp.id} value={emp.id}>{emp.name}{emp.department ? ` (${emp.department})` : ''}</option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Task Description</label>
+                <label className="block mb-1 font-medium text-slate-800">Task Description</label>
                 <textarea 
                   rows={3}
                   placeholder="Detailed task specifications and requirements..."
@@ -1224,13 +1205,13 @@ export const TasksPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowTaskModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#1e3a8a] text-white font-bold rounded-xl text-xs hover:bg-[#1d4ed8]"
+                  className="px-5 py-2 bg-[#1e3a8a] text-white font-medium rounded-xl text-xs hover:bg-[#004848]"
                 >
                   Create Task
                 </button>
@@ -1246,38 +1227,38 @@ export const TasksPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-scale-up">
             <div className="flex justify-between items-start border-b border-slate-150 pb-3">
               <div>
-                <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-extrabold border ${getTypeColor(selectedTask.type)}`}>
-                  {selectedTask.type || 'Operational'}
+                <span className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${getTypeColor(selectedTask.type)}`}>
+                  {selectedTask.type || '—'}
                 </span>
-                <h3 className="text-base font-extrabold text-slate-900 mt-1 m-0">{selectedTask.title}</h3>
+                <h3 className="text-base font-semibold text-slate-900 mt-1 m-0">{selectedTask.title}</h3>
               </div>
-              <button onClick={() => setShowTaskDetailsModal(false)} className="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+              <button onClick={() => setShowTaskDetailsModal(false)} className="text-slate-400 hover:text-slate-600 font-medium">✕</button>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 rounded-xl p-3 border border-slate-200">
               <div>
                 <span className="text-slate-400 font-semibold block">Status Column</span>
-                <span className="font-bold text-slate-800 uppercase tracking-wide">{selectedTask.column}</span>
+                <span className="font-medium text-slate-800">{selectedTask.column}</span>
               </div>
               <div>
                 <span className="text-slate-400 font-semibold block">Priority</span>
-                <span className={`px-2 py-0.5 rounded font-extrabold text-[10px] border ${getPriorityBadge(selectedTask.priority)}`}>
+                <span className={`px-2 py-0.5 rounded font-semibold text-[11px] border ${getPriorityBadge(selectedTask.priority)}`}>
                   {selectedTask.priority || 'Medium'}
                 </span>
               </div>
               <div>
                 <span className="text-slate-400 font-semibold block">Due Date</span>
-                <span className="font-bold text-slate-800">{selectedTask.dueDate || 'None'}</span>
+                <span className="font-medium text-slate-800">{selectedTask.dueDate || 'None'}</span>
               </div>
               <div>
                 <span className="text-slate-400 font-semibold block">Assigned To</span>
-                <span className="font-bold text-slate-800">{selectedTask.assigneeName || 'Unassigned'}</span>
+                <span className="font-medium text-slate-800">{selectedTask.assigneeName || 'Unassigned'}</span>
               </div>
             </div>
 
             {selectedTask.description && (
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Description</span>
+                <span className="text-[11px] font-medium text-slate-400">Description</span>
                 <p className="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 m-0 leading-relaxed">
                   {selectedTask.description}
                 </p>
@@ -1286,13 +1267,13 @@ export const TasksPage: React.FC = () => {
 
             {/* Stage Selector */}
             <div className="space-y-1.5 pt-1">
-              <span className="text-[11px] font-bold text-slate-500">Move to Column:</span>
+              <span className="text-[11px] font-medium text-slate-500">Move to Column:</span>
               <div className="grid grid-cols-4 gap-1.5">
                 {(['new-task', 'scheduled', 'in-progress', 'completed'] as TaskColumn[]).map((colId) => (
                   <button
                     key={colId}
                     onClick={() => moveTaskColumn(selectedTask.id, colId)}
-                    className={`py-1.5 px-1 rounded-lg text-[11px] font-bold border transition-all text-center ${
+                    className={`py-1.5 px-1 rounded-lg text-[11px] font-medium border transition-colors text-center ${
                       selectedTask.column === colId
                         ? 'bg-[#1e3a8a] text-white border-transparent'
                         : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -1310,7 +1291,7 @@ export const TasksPage: React.FC = () => {
                   setShowTaskDetailsModal(false);
                   setShowDeleteTaskConfirm(true);
                 }}
-                className="px-3 py-1.5 text-red-600 hover:bg-red-50 rounded-xl text-xs font-bold"
+                className="px-3 py-1.5 text-red-600 hover:bg-red-50 rounded-xl text-xs font-medium"
               >
                 Delete Task
               </button>
@@ -1321,13 +1302,13 @@ export const TasksPage: React.FC = () => {
                     setShowTaskDetailsModal(false);
                     openEditTask(e, selectedTask);
                   }}
-                  className="px-4 py-2 bg-blue-50 text-blue-700 font-bold rounded-xl text-xs hover:bg-blue-100"
+                  className="px-4 py-2 bg-blue-50 text-blue-700 font-medium rounded-xl text-xs hover:bg-blue-100"
                 >
                   Edit Task
                 </button>
                 <button
                   onClick={() => setShowTaskDetailsModal(false)}
-                  className="px-4 py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-200"
+                  className="px-4 py-2 bg-slate-100 text-slate-700 font-medium rounded-xl text-xs hover:bg-slate-200"
                 >
                   Close
                 </button>
@@ -1342,29 +1323,29 @@ export const TasksPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8 animate-scale-up">
             <div className="flex justify-between items-center border-b border-slate-150 pb-3">
-              <h3 className="text-sm font-extrabold text-slate-900 m-0">Edit Kanban Task</h3>
-              <button onClick={() => setShowEditTaskModal(false)} className="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+              <h3 className="text-sm font-semibold text-slate-900 m-0">Edit Kanban Task</h3>
+              <button onClick={() => setShowEditTaskModal(false)} className="text-slate-400 hover:text-slate-600 font-medium">✕</button>
             </div>
 
             <form onSubmit={handleSaveEditTask} className="space-y-3.5 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Task Title *</label>
+                <label className="block mb-1 font-medium text-slate-800">Task Title *</label>
                 <input 
                   type="text"
                   value={formTaskTitle}
                   onChange={(e) => setFormTaskTitle(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#1e3a8a]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#1e3a8a]"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Type</label>
+                  <label className="block mb-1 font-medium text-slate-800">Type</label>
                   <select
                     value={formTaskType}
                     onChange={(e) => setFormTaskType(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                   >
                     <option>Operational</option>
                     <option>Technical</option>
@@ -1375,11 +1356,11 @@ export const TasksPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Priority</label>
+                  <label className="block mb-1 font-medium text-slate-800">Priority</label>
                   <select
                     value={formTaskPriority}
                     onChange={(e: any) => setFormTaskPriority(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -1391,21 +1372,21 @@ export const TasksPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Due Date</label>
+                  <label className="block mb-1 font-medium text-slate-800">Due Date</label>
                   <input 
                     type="text"
                     value={formTaskDueDate}
                     onChange={(e) => setFormTaskDueDate(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Assigned Employee</label>
+                  <label className="block mb-1 font-medium text-slate-800">Assigned Employee</label>
                   <select
                     value={formTaskAssigneeId}
                     onChange={(e) => setFormTaskAssigneeId(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                   >
                     <option value="">Unassigned</option>
                     {employees.map((emp) => (
@@ -1416,7 +1397,7 @@ export const TasksPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Description</label>
+                <label className="block mb-1 font-medium text-slate-800">Description</label>
                 <textarea 
                   rows={3}
                   value={formTaskDescription}
@@ -1429,13 +1410,13 @@ export const TasksPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowEditTaskModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#1e3a8a] text-white font-bold rounded-xl text-xs hover:bg-[#1d4ed8]"
+                  className="px-5 py-2 bg-[#1e3a8a] text-white font-medium rounded-xl text-xs hover:bg-[#004848]"
                 >
                   Save Changes
                 </button>
@@ -1450,29 +1431,29 @@ export const TasksPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-scale-up">
             <div className="flex justify-between items-center border-b border-slate-150 pb-3">
-              <h3 className="text-sm font-extrabold text-slate-900 m-0">Edit Todo Item</h3>
-              <button onClick={() => setShowEditTodoModal(false)} className="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+              <h3 className="text-sm font-semibold text-slate-900 m-0">Edit Todo Item</h3>
+              <button onClick={() => setShowEditTodoModal(false)} className="text-slate-400 hover:text-slate-600 font-medium">✕</button>
             </div>
 
             <form onSubmit={handleSaveEditTodo} className="space-y-3.5 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Task Title *</label>
+                <label className="block mb-1 font-medium text-slate-800">Task Title *</label>
                 <input 
                   type="text"
                   value={selectedTodo.title}
                   onChange={(e) => setSelectedTodo({ ...selectedTodo, title: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Category</label>
+                  <label className="block mb-1 font-medium text-slate-800">Category</label>
                   <select
                     value={selectedTodo.category}
                     onChange={(e) => setSelectedTodo({ ...selectedTodo, category: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                   >
                     <option>Payroll</option>
                     <option>Off-Boarding</option>
@@ -1483,18 +1464,18 @@ export const TasksPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Due Date</label>
+                  <label className="block mb-1 font-medium text-slate-800">Due Date</label>
                   <input 
                     type="text"
                     value={selectedTodo.dueDate}
                     onChange={(e) => setSelectedTodo({ ...selectedTodo, dueDate: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Description</label>
+                <label className="block mb-1 font-medium text-slate-800">Description</label>
                 <textarea 
                   rows={2}
                   value={selectedTodo.description || ''}
@@ -1507,13 +1488,13 @@ export const TasksPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowEditTodoModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#004848] text-white font-bold rounded-xl text-xs hover:bg-[#006666]"
+                  className="px-5 py-2 bg-[#004848] text-white font-medium rounded-xl text-xs hover:bg-[#006666]"
                 >
                   Save
                 </button>
@@ -1531,7 +1512,7 @@ export const TasksPage: React.FC = () => {
               <div className="p-2 bg-red-50 rounded-full">
                 <AlertCircle className="h-5 w-5" />
               </div>
-              <h3 className="text-sm font-extrabold text-slate-900 m-0">Confirm Deletion</h3>
+              <h3 className="text-sm font-semibold text-slate-900 m-0">Confirm Deletion</h3>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed m-0">
               Are you sure you want to delete task <strong>"{selectedTask.title}"</strong>? This will permanently remove it from the Kanban board.
@@ -1540,14 +1521,14 @@ export const TasksPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowDeleteTaskConfirm(false)}
-                className="px-4 py-1.5 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50"
+                className="px-4 py-1.5 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmDeleteTask}
-                className="px-4 py-1.5 bg-red-600 text-white font-bold rounded-xl text-xs hover:bg-red-700"
+                className="px-4 py-1.5 bg-red-600 text-white font-medium rounded-xl text-xs hover:bg-red-700"
               >
                 Delete Task
               </button>
@@ -1564,7 +1545,7 @@ export const TasksPage: React.FC = () => {
               <div className="p-2 bg-red-50 rounded-full">
                 <AlertCircle className="h-5 w-5" />
               </div>
-              <h3 className="text-sm font-extrabold text-slate-900 m-0">Confirm Deletion</h3>
+              <h3 className="text-sm font-semibold text-slate-900 m-0">Confirm Deletion</h3>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed m-0">
               Are you sure you want to delete todo item <strong>"{selectedTodo.title}"</strong>?
@@ -1573,14 +1554,14 @@ export const TasksPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowDeleteTodoConfirm(false)}
-                className="px-4 py-1.5 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50"
+                className="px-4 py-1.5 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmDeleteTodo}
-                className="px-4 py-1.5 bg-red-600 text-white font-bold rounded-xl text-xs hover:bg-red-700"
+                className="px-4 py-1.5 bg-red-600 text-white font-medium rounded-xl text-xs hover:bg-red-700"
               >
                 Delete Todo
               </button>

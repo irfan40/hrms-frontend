@@ -1,36 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { 
-  Calendar as CalendarIcon, 
-  ChevronLeft, 
-  ChevronRight, 
-  Plus, 
-  Clock, 
-  Users, 
-  Filter, 
-  MapPin, 
-  CheckCircle2, 
-  Sparkles,
-  Video,
-  AlertCircle,
-  Loader2,
-  Search,
-  CalendarDays,
-  Trash2,
-  Edit3,
-  ExternalLink,
-  Check,
-  X,
-  LayoutGrid,
-  List,
-  RotateCcw,
-  Briefcase,
-  AlertTriangle,
-  GraduationCap,
-  CalendarCheck,
-  ArrowRight
-} from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Plus, Clock, Users, Filter, MapPin, Video, Loader2, Search, CalendarDays, Trash2, Edit3, ExternalLink, Check, X, LayoutGrid, List, RotateCcw, Briefcase, AlertTriangle, CalendarCheck } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import { calendarService, CalendarEvent } from '../../services/calendarService';
+import { safeUrl } from '../../utils/safeUrl';
 
 export const CallenderPage: React.FC = () => {
   const toast = useToast();
@@ -64,15 +36,15 @@ export const CallenderPage: React.FC = () => {
     endDate: '',
     startTime: '10:00 AM',
     endTime: '11:00 AM',
-    location: 'Main Office',
+    location: '',
     isOnline: false,
     meetingLink: '',
     agenda: '',
-    organizer: 'Sarah Joseph (HR VP)',
-    attendees: 5,
+    organizer: '',
+    attendees: 0,
     description: '',
     priority: 'Medium',
-    department: 'Engineering',
+    department: '',
     assigneeName: '',
     // Category: Interview
     candidateName: '',
@@ -234,15 +206,15 @@ export const CallenderPage: React.FC = () => {
       endDate: '',
       startTime: '10:00 AM',
       endTime: '11:00 AM',
-      location: 'Main Office',
+      location: '',
       isOnline: false,
       meetingLink: '',
       agenda: '',
-      organizer: 'Sarah Joseph (HR VP)',
-      attendees: 5,
+      organizer: '',
+      attendees: 0,
       description: '',
       priority: 'Medium',
-      department: 'Engineering',
+      department: '',
       assigneeName: '',
       candidateName: '',
       interviewerName: '',
@@ -281,7 +253,7 @@ export const CallenderPage: React.FC = () => {
         endTime: formData.endTime,
         time: `${formData.startTime} - ${formData.endTime}`,
         type: formData.type,
-        location: formData.isOnline ? (formData.meetingLink || 'Online Meeting') : formData.location,
+        location: formData.isOnline ? (formData.meetingLink || '') : formData.location,
         isOnline: formData.isOnline,
         meetingLink: formData.meetingLink,
         agenda: formData.agenda,
@@ -305,11 +277,11 @@ export const CallenderPage: React.FC = () => {
 
       if (isEditing && selectedEvent) {
         const updated = await calendarService.updateEvent(selectedEvent.id, payload);
-        toast.success(`Event "${updated.title}" updated successfully!`);
+        toast.success(`Event "${updated.title}" updated successfully`);
         setSelectedEvent(updated);
       } else {
         const created = await calendarService.createEvent(payload);
-        toast.success(`Event "${created.title}" scheduled successfully!`);
+        toast.success(`Event "${created.title}" scheduled successfully`);
       }
 
       setShowEventModal(false);
@@ -392,27 +364,27 @@ export const CallenderPage: React.FC = () => {
       type: event.type || 'Meeting',
       date: event.date || '',
       endDate: event.endDate || '',
-      startTime: event.startTime || '10:00 AM',
-      endTime: event.endTime || '11:00 AM',
-      location: event.location || 'Main Office',
+      startTime: event.startTime || '',
+      endTime: event.endTime || '',
+      location: event.location || '',
       isOnline: !!event.isOnline,
       meetingLink: event.meetingLink || '',
       agenda: event.agenda || '',
-      organizer: event.organizer || 'Sarah Joseph (HR VP)',
+      organizer: event.organizer || '',
       attendees: event.attendees || 1,
       description: event.description || '',
       priority: event.priority || 'Medium',
-      department: event.department || 'Engineering',
+      department: event.department || '',
       assigneeName: event.assigneeName || '',
       candidateName: event.candidateName || '',
       interviewerName: event.interviewerName || '',
       jobPosition: event.jobPosition || '',
-      roundName: event.roundName || 'Technical Architecture Round',
+      roundName: event.roundName || '',
       interviewMode: event.interviewMode || 'Online',
       holidayType: event.holidayType || 'Public',
-      applicableScope: event.applicableScope || 'Company Wide',
+      applicableScope: event.applicableScope || '',
       repeatsAnnually: !!event.repeatsAnnually,
-      dueTime: event.dueTime || '11:59 PM',
+      dueTime: event.dueTime || '',
       status: event.status || 'Scheduled',
     });
     setSelectedEvent(event);
@@ -442,13 +414,13 @@ export const CallenderPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* 1. Header Banner */}
-      <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="page-banner flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-bold uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-medium mb-2">
             <CalendarIcon className="h-3.5 w-3.5 text-teal-300" />
             <span>Corporate Schedule & Operations</span>
           </div>
-          <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">Callender & Events Hub</h1>
+          <h1 className="text-xl md:text-2xl font-semibold text-white m-0">Callender & Events Hub</h1>
           <p className="text-xs text-teal-100/80 mt-1 max-w-2xl leading-relaxed">
             Manage company-wide schedules, meetings, candidate recruitment interviews, statutory holidays, and departmental project deadlines.
           </p>
@@ -457,7 +429,7 @@ export const CallenderPage: React.FC = () => {
         <div className="flex items-center gap-2.5 shrink-0">
           <button
             onClick={() => openCreateModal()}
-            className="px-5 py-2.5 bg-white text-[#004848] font-extrabold text-xs rounded-xl shadow-sm hover:bg-slate-100 transition-all flex items-center gap-2 cursor-pointer shrink-0"
+            className="px-5 py-2.5 bg-white text-[#004848] font-semibold text-xs rounded-xl shadow-sm hover:bg-slate-100 transition-colors flex items-center gap-2 cursor-pointer shrink-0"
           >
             <Plus className="h-4 w-4 text-[#004848]" />
             <span>Schedule New Event</span>
@@ -477,7 +449,7 @@ export const CallenderPage: React.FC = () => {
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-sm md:text-base font-extrabold text-slate-900 min-w-40 text-center select-none">
+            <span className="text-sm md:text-base font-semibold text-slate-900 min-w-40 text-center select-none">
               {currentMonthLabel}
             </span>
             <button 
@@ -489,7 +461,7 @@ export const CallenderPage: React.FC = () => {
             </button>
             <button
               onClick={handleToday}
-              className="ml-2 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition-colors cursor-pointer"
+              className="ml-2 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium rounded-lg border border-slate-200 transition-colors cursor-pointer"
             >
               Today
             </button>
@@ -503,7 +475,7 @@ export const CallenderPage: React.FC = () => {
               placeholder="Search by title, location, candidate, or organizer..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:bg-white focus:border-[#004848] text-slate-800 transition-all"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:bg-white focus:border-[#004848] text-slate-800 transition-colors"
             />
             {searchQuery && (
               <button 
@@ -519,9 +491,9 @@ export const CallenderPage: React.FC = () => {
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start lg:self-auto border border-slate-200">
             <button
               onClick={() => setViewMode('grid')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === 'grid' 
-                  ? 'bg-white text-[#004848] shadow-xs font-extrabold' 
+                  ? 'bg-white text-[#004848] shadow-xs font-semibold' 
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -530,9 +502,9 @@ export const CallenderPage: React.FC = () => {
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === 'list' 
-                  ? 'bg-white text-[#004848] shadow-xs font-extrabold' 
+                  ? 'bg-white text-[#004848] shadow-xs font-semibold' 
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -556,14 +528,14 @@ export const CallenderPage: React.FC = () => {
               <button
                 key={f.id}
                 onClick={() => setSelectedFilter(f.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all border cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border cursor-pointer flex items-center gap-1.5 ${
                   selectedFilter === f.id
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-xs'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-xs'
                     : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 <span>{f.label}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
+                <span className={`text-[11px] px-1.5 py-0.2 rounded-sm font-semibold ${
                   selectedFilter === f.id ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
                 }`}>
                   {f.count}
@@ -578,7 +550,7 @@ export const CallenderPage: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs font-bold text-slate-700 outline-none focus:border-[#004848] cursor-pointer"
+              className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs font-medium text-slate-700 outline-none focus:border-[#004848] cursor-pointer"
             >
               <option value="all">All Statuses</option>
               <option value="Scheduled">Scheduled</option>
@@ -598,7 +570,7 @@ export const CallenderPage: React.FC = () => {
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <CalendarDays className="h-4 w-4 text-[#004848]" />
-                <h3 className="text-sm font-bold text-slate-900 m-0">Monthly Schedule Overview</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">Monthly Schedule Overview</h3>
               </div>
               <span className="text-xs text-slate-500 font-semibold">
                 Click any date cell to filter agenda or schedule an event
@@ -606,7 +578,7 @@ export const CallenderPage: React.FC = () => {
             </div>
 
             {/* Weekdays header */}
-            <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-slate-500 pb-2 border-b border-slate-100">
+            <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-medium text-slate-500 pb-2 border-b border-slate-100">
               <span className="text-rose-600">Sun</span>
               <span>Mon</span>
               <span>Tue</span>
@@ -633,7 +605,7 @@ export const CallenderPage: React.FC = () => {
                     <div
                       key={idx}
                       onClick={() => setSelectedDate(isSelected ? null : cell.dateKey)}
-                      className={`min-h-24 p-2 border rounded-xl flex flex-col justify-between transition-all cursor-pointer ${
+                      className={`min-h-24 p-2 border rounded-xl flex flex-col justify-between transition-colors cursor-pointer ${
                         !cell.isCurrentMonth
                           ? 'bg-slate-50/50 border-slate-100 text-slate-300 opacity-60'
                           : isSelected
@@ -646,11 +618,11 @@ export const CallenderPage: React.FC = () => {
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className={`font-extrabold text-xs ${
+                        <span className={`font-semibold text-xs ${
                           isSelected
                             ? 'text-[#004848]'
                             : isToday
-                              ? 'text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded-full text-[10px]'
+                              ? 'text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded-sm text-[11px]'
                               : cell.isCurrentMonth
                                 ? 'text-slate-700'
                                 : 'text-slate-300'
@@ -658,7 +630,7 @@ export const CallenderPage: React.FC = () => {
                           {cell.dayNumber}
                         </span>
                         {hasEvents && (
-                          <span className="text-[9px] font-extrabold bg-[#004848] text-white px-1.5 py-0.2 rounded-full">
+                          <span className="text-[11px] font-semibold bg-[#004848] text-white px-1.5 py-0.2 rounded-sm">
                             {cell.events.length}
                           </span>
                         )}
@@ -673,14 +645,14 @@ export const CallenderPage: React.FC = () => {
                               e.stopPropagation();
                               openEventDetails(evt);
                             }}
-                            className={`px-1.5 py-0.5 rounded text-[9px] font-bold truncate flex items-center gap-1 border hover:opacity-90 ${getTypeColor(evt.type)}`}
+                            className={`px-1.5 py-0.5 rounded text-[11px] font-medium truncate flex items-center gap-1 border hover:opacity-90 ${getTypeColor(evt.type)}`}
                           >
                             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${getDotColor(evt.type)}`}></span>
                             <span className="truncate">{evt.title}</span>
                           </div>
                         ))}
                         {cell.events.length > 2 && (
-                          <span className="text-[8px] font-extrabold text-slate-500 block truncate">
+                          <span className="text-[11px] font-semibold text-slate-500 block truncate">
                             +{cell.events.length - 2} more
                           </span>
                         )}
@@ -697,7 +669,7 @@ export const CallenderPage: React.FC = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-slate-150 pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 m-0">
+                  <h3 className="text-sm font-medium text-slate-900 m-0">
                     {selectedDate ? `Events for ${selectedDate}` : `Upcoming Events (${displayedUpcomingEvents.length})`}
                   </h3>
                   <span className="text-[11px] text-slate-500 font-semibold">
@@ -707,12 +679,12 @@ export const CallenderPage: React.FC = () => {
                 {selectedDate ? (
                   <button
                     onClick={() => setSelectedDate(null)}
-                    className="text-xs font-bold text-teal-700 hover:text-teal-900 bg-teal-50 px-2 py-1 rounded-lg border border-teal-200 cursor-pointer"
+                    className="text-xs font-medium text-teal-700 hover:text-teal-900 bg-teal-50 px-2 py-1 rounded-lg border border-teal-200 cursor-pointer"
                   >
                     View All
                   </button>
                 ) : (
-                  <span className="text-xs font-bold text-[#004848] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                  <span className="text-xs font-medium text-[#004848] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-sm">
                     {displayedUpcomingEvents.length} Active
                   </span>
                 )}
@@ -721,7 +693,7 @@ export const CallenderPage: React.FC = () => {
               {selectedDate && (
                 <button
                   onClick={() => openCreateModal(selectedDate)}
-                  className="w-full py-2 bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#004848] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full py-2 bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#004848] font-medium text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Schedule Event on {selectedDate}</span>
@@ -733,7 +705,7 @@ export const CallenderPage: React.FC = () => {
                 {displayedUpcomingEvents.length === 0 ? (
                   <div className="p-8 text-center border border-dashed border-slate-200 rounded-xl space-y-2">
                     <CalendarCheck className="h-6 w-6 text-slate-400 mx-auto" />
-                    <div className="text-xs font-bold text-slate-700">No events scheduled</div>
+                    <div className="text-xs font-medium text-slate-700">No events scheduled</div>
                     <p className="text-[11px] text-slate-500 m-0">
                       {selectedDate 
                         ? `No scheduled items for ${selectedDate}. Click above to add one.` 
@@ -745,13 +717,13 @@ export const CallenderPage: React.FC = () => {
                     <div
                       key={evt.id}
                       onClick={() => openEventDetails(evt)}
-                      className="p-3.5 border border-slate-200 rounded-xl bg-slate-50/70 hover:bg-slate-50 space-y-2.5 transition-all cursor-pointer group hover:border-[#004848]/60 shadow-2xs"
+                      className="p-3.5 border border-slate-200 rounded-xl bg-slate-50/70 hover:bg-slate-50 space-y-2.5 transition-colors cursor-pointer group hover:border-[#004848]/60 shadow-2xs"
                     >
                       <div className="flex justify-between items-start gap-2">
-                        <h4 className="text-xs font-bold text-slate-900 m-0 leading-tight group-hover:text-[#004848] transition-colors">
+                        <h4 className="text-xs font-medium text-slate-900 m-0 leading-tight group-hover:text-[#004848] transition-colors">
                           {evt.title}
                         </h4>
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold border shrink-0 ${getTypeColor(evt.type)}`}>
+                        <span className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold border shrink-0 ${getTypeColor(evt.type)}`}>
                           {evt.type}
                         </span>
                       </div>
@@ -774,19 +746,19 @@ export const CallenderPage: React.FC = () => {
                           </div>
                         )}
                         {evt.candidateName && (
-                          <div className="text-[10px] text-purple-700 font-bold">
+                          <div className="text-[11px] text-purple-700 font-medium">
                             Candidate: {evt.candidateName} ({evt.jobPosition || 'Role'})
                           </div>
                         )}
                         {evt.assigneeName && (
-                          <div className="text-[10px] text-slate-600 font-bold">
+                          <div className="text-[11px] text-slate-600 font-medium">
                             Assignee: {evt.assigneeName} {evt.priority ? `• Priority: ${evt.priority}` : ''}
                           </div>
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/70 text-[10px]">
-                        <span className={`font-bold ${
+                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/70 text-[11px]">
+                        <span className={`font-medium ${
                           evt.status === 'Completed' ? 'text-emerald-700' :
                           evt.status === 'Cancelled' ? 'text-rose-700' :
                           evt.status === 'Rescheduled' ? 'text-amber-700' :
@@ -825,7 +797,7 @@ export const CallenderPage: React.FC = () => {
         /* 4. Table / List View Mode */
         <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
           <div className="p-4 border-b border-slate-150 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 m-0">
+            <h3 className="text-sm font-medium text-slate-900 m-0">
               Corporate Schedule List ({eventsList.length} Total Events)
             </h3>
             <span className="text-xs text-slate-500 font-semibold">
@@ -835,7 +807,7 @@ export const CallenderPage: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-semibold">
-              <thead className="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold border-b border-slate-200">
+              <thead className="bg-slate-50 text-slate-600 text-[11px] font-medium border-b border-slate-200">
                 <tr>
                   <th className="px-4 py-3">Event Title & Details</th>
                   <th className="px-4 py-3">Category</th>
@@ -857,22 +829,22 @@ export const CallenderPage: React.FC = () => {
                   eventsList.map((evt) => (
                     <tr key={evt.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-4 py-3.5">
-                        <div className="font-bold text-slate-900">{evt.title}</div>
+                        <div className="font-medium text-slate-900">{evt.title}</div>
                         {evt.description && (
-                          <div className="text-[10px] text-slate-500 line-clamp-1">{evt.description}</div>
+                          <div className="text-[11px] text-slate-500 line-clamp-1">{evt.description}</div>
                         )}
                         {evt.candidateName && (
-                          <div className="text-[10px] text-purple-700 font-bold">Candidate: {evt.candidateName}</div>
+                          <div className="text-[11px] text-purple-700 font-medium">Candidate: {evt.candidateName}</div>
                         )}
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getTypeColor(evt.type)}`}>
+                        <span className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold border ${getTypeColor(evt.type)}`}>
                           {evt.type}
                         </span>
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
-                        <div className="font-bold text-slate-800">{evt.date}</div>
-                        <div className="text-[10px] text-slate-500">{evt.time || 'All Day'}</div>
+                        <div className="font-medium text-slate-800">{evt.date}</div>
+                        <div className="text-[11px] text-slate-500">{evt.time || 'All Day'}</div>
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-1.5">
@@ -882,10 +854,10 @@ export const CallenderPage: React.FC = () => {
                       </td>
                       <td className="px-4 py-3.5">
                         <div>{evt.organizer || evt.interviewerName || evt.assigneeName || '—'}</div>
-                        <div className="text-[10px] text-slate-400">{evt.attendees || 1} Attendees</div>
+                        <div className="text-[11px] text-slate-400">{evt.attendees || 1} Attendees</div>
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        <span className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold ${
                           evt.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
                           evt.status === 'Cancelled' ? 'bg-rose-100 text-rose-800' :
                           evt.status === 'Rescheduled' ? 'bg-amber-100 text-amber-800' :
@@ -899,7 +871,7 @@ export const CallenderPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEventDetails(evt)}
-                            className="px-2.5 py-1 text-xs font-bold text-[#004848] bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-medium text-[#004848] bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors cursor-pointer"
                           >
                             Details
                           </button>
@@ -936,7 +908,7 @@ export const CallenderPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 my-8 animate-scale-up">
             <div className="flex justify-between items-center border-b border-slate-150 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 m-0">
+                <h3 className="text-sm font-medium text-slate-900 m-0">
                   {isEditing ? `Edit Event: ${selectedEvent?.title}` : 'Schedule New Corporate Event'}
                 </h3>
                 <p className="text-xs text-slate-500 m-0 mt-0.5">
@@ -945,7 +917,7 @@ export const CallenderPage: React.FC = () => {
               </div>
               <button 
                 onClick={() => setShowEventModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-lg font-bold p-1 cursor-pointer"
+                className="text-slate-400 hover:text-slate-600 text-lg font-medium p-1 cursor-pointer"
               >
                 ✕
               </button>
@@ -954,14 +926,14 @@ export const CallenderPage: React.FC = () => {
             <form onSubmit={handleSaveEvent} className="space-y-3.5 text-xs font-semibold text-slate-700">
               {/* Event Type / Category Selector */}
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Event Category</label>
+                <label className="block mb-1 font-medium text-slate-800">Event Category</label>
                 <div className="grid grid-cols-5 gap-1.5">
                   {['Meeting', 'Interview', 'Holiday', 'Deadline', 'General'].map((cat) => (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setFormData(prev => ({ ...prev, type: cat }))}
-                      className={`py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer text-center ${
+                      className={`py-1.5 rounded-xl text-xs font-medium transition-colors border cursor-pointer text-center ${
                         formData.type === cat
                           ? 'bg-[#004848] text-white border-[#004848] shadow-xs'
                           : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -975,7 +947,7 @@ export const CallenderPage: React.FC = () => {
 
               {/* Event Title */}
               <div>
-                <label className="block mb-1 font-bold text-slate-800">
+                <label className="block mb-1 font-medium text-slate-800">
                   {formData.type === 'Holiday' ? 'Holiday Name' : formData.type === 'Deadline' ? 'Deadline Title' : 'Event Title'} *
                 </label>
                 <input 
@@ -989,7 +961,7 @@ export const CallenderPage: React.FC = () => {
                   }
                   value={formData.title}
                   onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:bg-white focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:bg-white focus:border-[#004848]"
                   required
                 />
               </div>
@@ -997,33 +969,33 @@ export const CallenderPage: React.FC = () => {
               {/* Date & Times */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Date *</label>
+                  <label className="block mb-1 font-medium text-slate-800">Date *</label>
                   <input 
                     type="date"
                     value={formData.date}
                     onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Start Time</label>
+                  <label className="block mb-1 font-medium text-slate-800">Start Time</label>
                   <input 
                     type="text"
                     placeholder="10:00 AM"
                     value={formData.startTime}
                     onChange={(e) => setFormData(prev => ({ ...prev, startTime: e.target.value }))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">End Time</label>
+                  <label className="block mb-1 font-medium text-slate-800">End Time</label>
                   <input 
                     type="text"
                     placeholder="11:30 AM"
                     value={formData.endTime}
                     onChange={(e) => setFormData(prev => ({ ...prev, endTime: e.target.value }))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
               </div>
@@ -1032,7 +1004,7 @@ export const CallenderPage: React.FC = () => {
               {formData.type === 'Meeting' && (
                 <div className="space-y-3 p-3 bg-blue-50/50 rounded-xl border border-blue-200/60">
                   <div className="flex items-center gap-3">
-                    <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-blue-950">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-blue-950">
                       <input 
                         type="checkbox"
                         checked={formData.isOnline}
@@ -1044,7 +1016,7 @@ export const CallenderPage: React.FC = () => {
                   </div>
                   {formData.isOnline ? (
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Meeting Link (Zoom / Meet)</label>
+                      <label className="block mb-1 font-medium text-slate-800">Meeting Link (Zoom / Meet)</label>
                       <input 
                         type="url"
                         placeholder="https://zoom.us/j/123456789"
@@ -1055,7 +1027,7 @@ export const CallenderPage: React.FC = () => {
                     </div>
                   ) : (
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Physical Location / Room</label>
+                      <label className="block mb-1 font-medium text-slate-800">Physical Location / Room</label>
                       <input 
                         type="text"
                         placeholder="e.g. Conference Room Alpha (HQ Floor 2)"
@@ -1066,7 +1038,7 @@ export const CallenderPage: React.FC = () => {
                     </div>
                   )}
                   <div>
-                    <label className="block mb-1 font-bold text-slate-800">Meeting Agenda</label>
+                    <label className="block mb-1 font-medium text-slate-800">Meeting Agenda</label>
                     <textarea 
                       rows={2}
                       placeholder="Outline meeting talking points and desired outcomes..."
@@ -1082,7 +1054,7 @@ export const CallenderPage: React.FC = () => {
                 <div className="space-y-3 p-3 bg-purple-50/50 rounded-xl border border-purple-200/60">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Candidate Name *</label>
+                      <label className="block mb-1 font-medium text-slate-800">Candidate Name *</label>
                       <input 
                         type="text"
                         placeholder="Candidate Full Name"
@@ -1092,7 +1064,7 @@ export const CallenderPage: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Job Position</label>
+                      <label className="block mb-1 font-medium text-slate-800">Job Position</label>
                       <input 
                         type="text"
                         placeholder="e.g. Senior Backend Engineer"
@@ -1104,7 +1076,7 @@ export const CallenderPage: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Interviewer / Panel</label>
+                      <label className="block mb-1 font-medium text-slate-800">Interviewer / Panel</label>
                       <input 
                         type="text"
                         placeholder="e.g. Sarah Joseph, David Chen"
@@ -1114,11 +1086,11 @@ export const CallenderPage: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Interview Mode</label>
+                      <label className="block mb-1 font-medium text-slate-800">Interview Mode</label>
                       <select 
                         value={formData.interviewMode}
                         onChange={(e) => setFormData(prev => ({ ...prev, interviewMode: e.target.value }))}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none"
                       >
                         <option>Online</option>
                         <option>In-Person</option>
@@ -1133,11 +1105,11 @@ export const CallenderPage: React.FC = () => {
                 <div className="space-y-3 p-3 bg-emerald-50/50 rounded-xl border border-emerald-200/60">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Holiday Type</label>
+                      <label className="block mb-1 font-medium text-slate-800">Holiday Type</label>
                       <select 
                         value={formData.holidayType}
                         onChange={(e) => setFormData(prev => ({ ...prev, holidayType: e.target.value }))}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none"
                       >
                         <option>Public</option>
                         <option>Company</option>
@@ -1146,7 +1118,7 @@ export const CallenderPage: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Applicable Scope</label>
+                      <label className="block mb-1 font-medium text-slate-800">Applicable Scope</label>
                       <input 
                         type="text"
                         placeholder="e.g. Company Wide, APAC"
@@ -1156,7 +1128,7 @@ export const CallenderPage: React.FC = () => {
                       />
                     </div>
                   </div>
-                  <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-emerald-950">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-emerald-950">
                     <input 
                       type="checkbox"
                       checked={formData.repeatsAnnually}
@@ -1172,11 +1144,11 @@ export const CallenderPage: React.FC = () => {
                 <div className="space-y-3 p-3 bg-rose-50/50 rounded-xl border border-rose-200/60">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Priority Level</label>
+                      <label className="block mb-1 font-medium text-slate-800">Priority Level</label>
                       <select 
                         value={formData.priority}
                         onChange={(e) => setFormData(prev => ({ ...prev, priority: e.target.value }))}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none"
                       >
                         <option>Urgent</option>
                         <option>High</option>
@@ -1185,7 +1157,7 @@ export const CallenderPage: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Assigned Department</label>
+                      <label className="block mb-1 font-medium text-slate-800">Assigned Department</label>
                       <input 
                         type="text"
                         placeholder="e.g. Engineering, HR"
@@ -1196,7 +1168,7 @@ export const CallenderPage: React.FC = () => {
                     </div>
                   </div>
                   <div>
-                    <label className="block mb-1 font-bold text-slate-800">Assigned Staff / Owner</label>
+                    <label className="block mb-1 font-medium text-slate-800">Assigned Staff / Owner</label>
                     <input 
                       type="text"
                       placeholder="e.g. Sarah Joseph, Team Leads"
@@ -1211,29 +1183,29 @@ export const CallenderPage: React.FC = () => {
               {/* Attendees & Organizer */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Attendees Count</label>
+                  <label className="block mb-1 font-medium text-slate-800">Attendees Count</label>
                   <input 
                     type="number" 
                     min={1}
                     value={formData.attendees}
                     onChange={(e) => setFormData(prev => ({ ...prev, attendees: Number(e.target.value) || 1 }))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Organizer Name</label>
+                  <label className="block mb-1 font-medium text-slate-800">Organizer Name</label>
                   <input 
                     type="text" 
                     value={formData.organizer}
                     onChange={(e) => setFormData(prev => ({ ...prev, organizer: e.target.value }))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
               </div>
 
               {/* Description */}
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Description & Additional Notes</label>
+                <label className="block mb-1 font-medium text-slate-800">Description & Additional Notes</label>
                 <textarea 
                   rows={2}
                   placeholder="Additional context, reference documents, or special instructions..."
@@ -1248,14 +1220,14 @@ export const CallenderPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowEventModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 bg-[#004848] text-white font-bold rounded-xl text-xs hover:bg-[#003333] transition-all cursor-pointer shadow-sm disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-5 py-2 bg-[#004848] text-white font-medium rounded-xl text-xs hover:bg-[#003333] transition-colors cursor-pointer shadow-sm disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{isEditing ? 'Save Changes' : 'Schedule Event'}</span>
@@ -1273,20 +1245,20 @@ export const CallenderPage: React.FC = () => {
             <div className="flex justify-between items-start border-b border-slate-150 pb-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getTypeColor(selectedEvent.type)}`}>
+                  <span className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold border ${getTypeColor(selectedEvent.type)}`}>
                     {selectedEvent.type}
                   </span>
-                  <span className="text-[10px] font-bold text-slate-500">
+                  <span className="text-[11px] font-medium text-slate-500">
                     Status: <strong className="text-slate-800">{selectedEvent.status || 'Scheduled'}</strong>
                   </span>
                 </div>
-                <h3 className="text-base font-extrabold text-slate-900 m-0 leading-tight">
+                <h3 className="text-base font-semibold text-slate-900 m-0 leading-tight">
                   {selectedEvent.title}
                 </h3>
               </div>
               <button 
                 onClick={() => setSelectedEvent(null)}
-                className="text-slate-400 hover:text-slate-600 text-lg font-bold p-1 cursor-pointer"
+                className="text-slate-400 hover:text-slate-600 text-lg font-medium p-1 cursor-pointer"
               >
                 ✕
               </button>
@@ -1295,12 +1267,12 @@ export const CallenderPage: React.FC = () => {
             <div className="space-y-3 text-xs text-slate-700">
               <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 block uppercase">Scheduled Date</span>
-                  <div className="font-extrabold text-slate-900 mt-0.5">{selectedEvent.date}</div>
+                  <span className="text-[11px] font-medium text-slate-400 block">Scheduled Date</span>
+                  <div className="font-semibold text-slate-900 mt-0.5">{selectedEvent.date}</div>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 block uppercase">Time Slot</span>
-                  <div className="font-extrabold text-slate-900 mt-0.5">{selectedEvent.time || 'All Day'}</div>
+                  <span className="text-[11px] font-medium text-slate-400 block">Time Slot</span>
+                  <div className="font-semibold text-slate-900 mt-0.5">{selectedEvent.time || 'All Day'}</div>
                 </div>
               </div>
 
@@ -1308,8 +1280,8 @@ export const CallenderPage: React.FC = () => {
                 <div className="flex items-start gap-2">
                   <MapPin className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-slate-800">Location: </span>
-                    <span>{selectedEvent.location || 'Main Office'}</span>
+                    <span className="font-medium text-slate-800">Location: </span>
+                    <span>{selectedEvent.location || '—'}</span>
                   </div>
                 </div>
 
@@ -1317,10 +1289,10 @@ export const CallenderPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <Video className="h-4 w-4 text-blue-500 shrink-0" />
                     <a 
-                      href={selectedEvent.meetingLink} 
+                      href={safeUrl(selectedEvent.meetingLink)} 
                       target="_blank" 
                       rel="noreferrer"
-                      className="text-blue-600 hover:underline font-bold flex items-center gap-1"
+                      className="text-blue-600 hover:underline font-medium flex items-center gap-1"
                     >
                       <span>Join Virtual Meeting</span>
                       <ExternalLink className="h-3 w-3" />
@@ -1331,7 +1303,7 @@ export const CallenderPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <Users className="h-4 w-4 text-slate-400 shrink-0" />
                   <div>
-                    <span className="font-bold text-slate-800">Attendees: </span>
+                    <span className="font-medium text-slate-800">Attendees: </span>
                     <span>{selectedEvent.attendees || 1} Registered</span>
                   </div>
                 </div>
@@ -1339,29 +1311,29 @@ export const CallenderPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <Briefcase className="h-4 w-4 text-slate-400 shrink-0" />
                   <div>
-                    <span className="font-bold text-slate-800">Organizer: </span>
-                    <span>{selectedEvent.organizer || 'HR Department'}</span>
+                    <span className="font-medium text-slate-800">Organizer: </span>
+                    <span>{selectedEvent.organizer || '—'}</span>
                   </div>
                 </div>
               </div>
 
               {selectedEvent.agenda && (
                 <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100 space-y-1">
-                  <span className="text-[10px] font-extrabold text-blue-900 uppercase">Agenda Outline</span>
+                  <span className="text-[11px] font-semibold text-blue-900">Agenda Outline</span>
                   <p className="text-xs text-blue-950 m-0 leading-relaxed font-medium">{selectedEvent.agenda}</p>
                 </div>
               )}
 
               {selectedEvent.description && (
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Description</span>
+                  <span className="text-[11px] font-medium text-slate-400">Description</span>
                   <p className="text-xs text-slate-600 m-0 leading-relaxed">{selectedEvent.description}</p>
                 </div>
               )}
 
               {selectedEvent.notes && (
                 <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-200/80 text-[11px] text-amber-900">
-                  <span className="font-bold">Log Notes: </span>{selectedEvent.notes}
+                  <span className="font-medium">Log Notes: </span>{selectedEvent.notes}
                 </div>
               )}
             </div>
@@ -1373,7 +1345,7 @@ export const CallenderPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleQuickStatusChange(selectedEvent, 'Completed')}
-                    className="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-xl text-xs font-bold transition-colors cursor-pointer border border-emerald-200 flex items-center gap-1"
+                    className="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-xl text-xs font-medium transition-colors cursor-pointer border border-emerald-200 flex items-center gap-1"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>Complete</span>
@@ -1383,7 +1355,7 @@ export const CallenderPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleQuickStatusChange(selectedEvent, 'Cancelled')}
-                    className="px-3 py-1.5 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors cursor-pointer border border-rose-200"
+                    className="px-3 py-1.5 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-medium transition-colors cursor-pointer border border-rose-200"
                   >
                     Cancel
                   </button>
@@ -1396,13 +1368,13 @@ export const CallenderPage: React.FC = () => {
                   onClick={() => {
                     setRescheduleData({
                       date: selectedEvent.date,
-                      startTime: selectedEvent.startTime || '10:00 AM',
-                      endTime: selectedEvent.endTime || '11:00 AM',
+                      startTime: selectedEvent.startTime || '',
+                      endTime: selectedEvent.endTime || '',
                       notes: '',
                     });
                     setShowRescheduleModal(true);
                   }}
-                  className="px-3 py-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1"
+                  className="px-3 py-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 rounded-xl text-xs font-medium transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>Reschedule</span>
@@ -1410,7 +1382,7 @@ export const CallenderPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openEditModal(selectedEvent)}
-                  className="px-3 py-1.5 bg-[#004848] text-white hover:bg-[#003333] rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1"
+                  className="px-3 py-1.5 bg-[#004848] text-white hover:bg-[#003333] rounded-xl text-xs font-medium transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <Edit3 className="h-3 w-3" />
                   <span>Edit Event</span>
@@ -1427,12 +1399,12 @@ export const CallenderPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-scale-up">
             <div className="flex justify-between items-center border-b border-slate-150 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 m-0">Reschedule Event</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">Reschedule Event</h3>
                 <p className="text-xs text-slate-500 m-0 mt-0.5">{selectedEvent.title}</p>
               </div>
               <button 
                 onClick={() => setShowRescheduleModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-lg font-bold p-1 cursor-pointer"
+                className="text-slate-400 hover:text-slate-600 text-lg font-medium p-1 cursor-pointer"
               >
                 ✕
               </button>
@@ -1440,39 +1412,39 @@ export const CallenderPage: React.FC = () => {
 
             <form onSubmit={handleRescheduleSubmit} className="space-y-3.5 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">New Scheduled Date *</label>
+                <label className="block mb-1 font-medium text-slate-800">New Scheduled Date *</label>
                 <input 
                   type="date"
                   value={rescheduleData.date}
                   onChange={(e) => setRescheduleData(prev => ({ ...prev, date: e.target.value }))}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Start Time</label>
+                  <label className="block mb-1 font-medium text-slate-800">Start Time</label>
                   <input 
                     type="text"
                     value={rescheduleData.startTime}
                     onChange={(e) => setRescheduleData(prev => ({ ...prev, startTime: e.target.value }))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">End Time</label>
+                  <label className="block mb-1 font-medium text-slate-800">End Time</label>
                   <input 
                     type="text"
                     value={rescheduleData.endTime}
                     onChange={(e) => setRescheduleData(prev => ({ ...prev, endTime: e.target.value }))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Reason for Rescheduling / Notes</label>
+                <label className="block mb-1 font-medium text-slate-800">Reason for Rescheduling / Notes</label>
                 <textarea 
                   rows={2}
                   placeholder="e.g. Moved due to client availability conflict..."
@@ -1486,14 +1458,14 @@ export const CallenderPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowRescheduleModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 bg-[#004848] text-white font-bold rounded-xl text-xs hover:bg-[#003333] transition-all cursor-pointer shadow-sm disabled:opacity-50"
+                  className="px-5 py-2 bg-[#004848] text-white font-medium rounded-xl text-xs hover:bg-[#003333] transition-colors cursor-pointer shadow-sm disabled:opacity-50"
                 >
                   Confirm Reschedule
                 </button>
@@ -1511,7 +1483,7 @@ export const CallenderPage: React.FC = () => {
               <AlertTriangle className="h-6 w-6 text-rose-600" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 m-0">Confirm Delete Event</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Confirm Delete Event</h3>
               <p className="text-xs text-slate-500 mt-1 m-0">
                 Are you sure you want to remove <strong className="text-slate-800">"{deleteConfirmEvent.title}"</strong> from the corporate schedule?
               </p>
@@ -1520,14 +1492,14 @@ export const CallenderPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDeleteConfirmEvent(null)}
-                className="px-4 py-2 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50 cursor-pointer"
               >
                 No, Keep
               </button>
               <button
                 type="button"
                 onClick={handleDeleteEvent}
-                className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-medium rounded-xl text-xs transition-colors cursor-pointer"
               >
                 Yes, Delete
               </button>

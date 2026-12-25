@@ -92,7 +92,7 @@ export default function DataPersonalization() {
           usedPercentage: cleanedPct,
         })
       }
-      showToast('Cleaned 0.15 GB of temporary cached data!', 'success')
+      showToast('Cleaned 0.15 GB of temporary cached data', 'success')
       setStorageModalOpen(false)
     }, 600)
   }
@@ -225,7 +225,7 @@ export default function DataPersonalization() {
               onClick={() => setTimelineModalOpen(true)}
               title="Search activity"
             >
-              <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#f0f4f9', color: '#1a73e8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#f0f4f9', color: '#006666', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <HistoryIcon />
               </div>
               <span>Search activity</span>
@@ -235,7 +235,7 @@ export default function DataPersonalization() {
               onClick={() => setTimelineModalOpen(true)}
               title="Maps timeline"
             >
-              <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#f0f4f9', color: '#1a73e8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#f0f4f9', color: '#006666', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <MapPinIcon />
               </div>
               <span>Maps</span>
@@ -245,7 +245,7 @@ export default function DataPersonalization() {
               onClick={() => navigate('/dashboard')}
               title="Dashboard apps"
             >
-              <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#f0f4f9', color: '#1a73e8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#f0f4f9', color: '#006666', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <GridIcon />
               </div>
               <span>Play Store</span>
@@ -255,7 +255,7 @@ export default function DataPersonalization() {
               onClick={() => navigate('/dashboard')}
               title="YouTube integration"
             >
-              <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#f0f4f9', color: '#1a73e8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#f0f4f9', color: '#006666', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <PlayVideoIcon />
               </div>
               <span>YouTube</span>
@@ -265,7 +265,7 @@ export default function DataPersonalization() {
               onClick={() => navigate('/support')}
               title="Company Mail & Support"
             >
-              <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#f0f4f9', color: '#1a73e8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#f0f4f9', color: '#006666', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <BellIcon />
               </div>
               <span>Mail</span>
@@ -433,14 +433,14 @@ export default function DataPersonalization() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 14 }}>
               <strong>Total Usage</strong>
-              <span>{storage?.usedGb || 0.68} GB of {storage?.totalGb || 15} GB ({storage?.usedPercentage || 4}%)</span>
+              <span>{storage?.usedGb || 0.68} GB of {storage?.totalGb ?? 0} GB ({storage?.usedPercentage ?? 0}%)</span>
             </div>
             <div style={{ height: 10, width: '100%', background: '#e2e8f0', borderRadius: 999, overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',
-                  width: `${Math.min(100, storage?.usedPercentage || 4)}%`,
-                  background: 'linear-gradient(90deg, #004848, #007878)',
+                  width: `${Math.min(100, storage?.usedPercentage ?? 0)}%`,
+                  background: '#006666',
                   borderRadius: 999,
                   transition: 'width 0.3s ease',
                 }}
@@ -450,15 +450,15 @@ export default function DataPersonalization() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', background: '#f8fafc', borderRadius: 10 }}>
-              <span>📁 Google Drive & Shared Documents</span>
+              <span>Google Drive & Shared Documents</span>
               <strong>0.42 GB</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', background: '#f8fafc', borderRadius: 10 }}>
-              <span>✉️ Gmail & Email Attachments</span>
+              <span>Gmail & Email Attachments</span>
               <strong>0.21 GB</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', background: '#f8fafc', borderRadius: 10 }}>
-              <span>🖼️ Media & Photo Files</span>
+              <span>Media & Photo Files</span>
               <strong>0.05 GB</strong>
             </div>
           </div>
@@ -478,7 +478,7 @@ export default function DataPersonalization() {
             <Button
               variant="primary"
               onClick={() => {
-                showToast('Privacy Checkup completed and saved!', 'success')
+                showToast('Privacy Checkup completed and saved', 'success')
                 setPrivacyModalOpen(false)
               }}
             >
@@ -608,7 +608,7 @@ export default function DataPersonalization() {
             />
           </div>
           <div style={{ padding: 12, background: '#f8fafc', borderRadius: 8, fontSize: 12, color: '#475569' }}>
-            💡 <strong>Topics you like:</strong> Technology, Cloud Computing, Productivity Software, HR Management.
+            <strong>Topics you like:</strong> Technology, Cloud Computing, Productivity Software, HR Management.
           </div>
         </div>
       </Modal>
@@ -623,7 +623,7 @@ export default function DataPersonalization() {
             <Button
               variant="outline"
               onClick={() => {
-                showToast('All recent browsing and search activity cleared!', 'success')
+                showToast('All recent browsing and search activity cleared', 'success')
                 setTimelineModalOpen(false)
               }}
             >
@@ -692,7 +692,7 @@ export default function DataPersonalization() {
             </div>
           </div>
           <div style={{ padding: 12, background: '#fef2f2', borderRadius: 8, fontSize: 12, color: '#991b1b' }}>
-            ⚠️ <strong>Inactive Account Manager:</strong> You can designate a trusted contact to be notified if your account becomes inactive for 6 months.
+            <strong>Inactive Account Manager:</strong> You can designate a trusted contact to be notified if your account becomes inactive for 6 months.
           </div>
         </div>
       </Modal>
@@ -706,7 +706,7 @@ export default function DataPersonalization() {
           <Button
             variant="primary"
             onClick={() => {
-              showToast('Web preferences updated successfully!', 'success')
+              showToast('Web preferences updated successfully', 'success')
               setWebPrefsModalOpen(false)
             }}
           >

@@ -51,7 +51,7 @@ export const LanguagePackagesTab: React.FC = () => {
       const updated = [...langPackages, trimmed];
       await adminService.updateConfiguration({ languagePackages: updated });
       setLangPackages(updated);
-      toast.success(`Language package "${trimmed}" added!`);
+      toast.success(`Language package "${trimmed}" added`);
       setNewPackageName('');
       setModalOpen(false);
     } catch (err: any) {
@@ -91,17 +91,17 @@ export const LanguagePackagesTab: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Language Packages</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Language Packages</h2>
 
-      <div className="bg-slate-100 border border-slate-205 rounded-xl p-5 space-y-3">
+      <div className="bg-slate-100 border border-slate-200 rounded-xl p-5 space-y-3">
         <div className="flex justify-between items-center pb-1">
-          <div className="text-[10px] font-bold text-slate-500">
+          <div className="text-[11px] font-medium text-slate-500">
             ({langPackages.length}) Records Found
           </div>
           <button
             type="button"
             onClick={() => { setNewPackageName(''); setModalOpen(true); }}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-[10px] font-bold rounded-md shadow-xs transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-[11px] font-medium rounded-md shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="h-3 w-3" />
             <span>Add Package</span>
@@ -109,7 +109,7 @@ export const LanguagePackagesTab: React.FC = () => {
         </div>
 
         {/* Table headers */}
-        <div className="grid grid-cols-12 px-4 py-1 text-[10px] font-extrabold text-slate-505 uppercase tracking-wider">
+        <div className="grid grid-cols-12 px-4 py-1 text-[11px] font-semibold text-slate-500">
           <span className="col-span-10">Language Packages</span>
           <span className="col-span-2 text-right pr-4">Actions</span>
         </div>
@@ -120,7 +120,7 @@ export const LanguagePackagesTab: React.FC = () => {
             Loading language packages...
           </div>
         ) : langPackages.length === 0 ? (
-          <div className="bg-white rounded-lg border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">
+          <div className="bg-white rounded-lg border border-slate-200 p-8 text-center text-xs font-medium text-slate-400">
             No language packages installed.
           </div>
         ) : (
@@ -128,16 +128,16 @@ export const LanguagePackagesTab: React.FC = () => {
             {langPackages.map((langName) => (
               <div
                 key={langName}
-                className="grid grid-cols-12 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm text-xs font-bold text-slate-800"
+                className="grid grid-cols-12 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm text-xs font-medium text-slate-800"
               >
-                <span className="col-span-10 text-slate-755">{langName}</span>
+                <span className="col-span-10 text-slate-700">{langName}</span>
 
                 <div className="col-span-2 flex justify-end pr-2">
                   <div className="grid grid-cols-2 gap-1 select-none">
                     <button
                       type="button"
                       onClick={() => toast.info(`Translation editor for ${langName}`)}
-                      className="p-1.5 text-slate-400 hover:text-[#0473b8] transition-colors cursor-pointer"
+                      className="p-1.5 text-slate-400 hover:text-[#006666] transition-colors cursor-pointer"
                       title="Translate"
                     >
                       <Languages className="h-4 w-4" />
@@ -153,7 +153,7 @@ export const LanguagePackagesTab: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleExport(langName)}
-                      className="p-1.5 text-slate-400 hover:text-[#0473b8] transition-colors cursor-pointer"
+                      className="p-1.5 text-slate-400 hover:text-[#006666] transition-colors cursor-pointer"
                       title="Export Package"
                     >
                       <Download className="h-4 w-4" />
@@ -161,7 +161,7 @@ export const LanguagePackagesTab: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toast.info(`Configure translation keys for ${langName}`)}
-                      className="w-6 h-6 rounded-full bg-[#d0d3d7] hover:bg-slate-350 flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
+                      className="w-6 h-6 rounded-full bg-[#d0d3d7] hover:bg-slate-300 flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
                       title="Configure Keys"
                     >
                       <Key className="h-3.5 w-3.5" />
@@ -181,8 +181,8 @@ export const LanguagePackagesTab: React.FC = () => {
           <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-scale-up">
             <div className="flex justify-between items-center pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Languages className="w-4 h-4 text-[#0473b8]" />
-                <h3 className="text-sm font-bold text-slate-900 m-0">Add Language Package</h3>
+                <Languages className="w-4 h-4 text-[#006666]" />
+                <h3 className="text-sm font-medium text-slate-900 m-0">Add Language Package</h3>
               </div>
               <button
                 type="button"
@@ -193,7 +193,7 @@ export const LanguagePackagesTab: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleAddPackage} className="space-y-4 text-xs font-bold text-slate-700">
+            <form onSubmit={handleAddPackage} className="space-y-4 text-xs font-medium text-slate-700">
               <div>
                 <label className="block mb-1">Language Name <span className="text-rose-500">*</span></label>
                 <input
@@ -210,14 +210,14 @@ export const LanguagePackagesTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 font-bold"
+                  className="px-4 py-2 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white font-bold rounded-lg shadow-sm disabled:opacity-50"
+                  className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white font-medium rounded-lg shadow-sm disabled:opacity-50"
                 >
                   {saving ? "Adding..." : "Add Package"}
                 </button>

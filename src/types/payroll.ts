@@ -39,6 +39,7 @@ export interface PayrollRecord {
     remainingBalance?: number;
     repaymentSchedule?: string;
     installmentsRemaining?: number;
+    reason?: string;
   };
   payOnRequestDetails?: {
     requestedAmount?: number;

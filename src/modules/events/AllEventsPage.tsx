@@ -1,26 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  SlidersHorizontal,
-  Plus,
-  Edit2,
-  Share2,
-  Trash2,
-  Calendar,
-  Clock,
-  MapPin,
-  RefreshCw,
-  X,
-  CheckCircle2,
-  Circle,
-  Search,
-  Eye,
-  Building,
-  User,
-  Users,
-  DollarSign,
-  Tag,
-  AlertCircle
-} from 'lucide-react';
+import { Plus, Edit2, Share2, Trash2, Calendar, Clock, MapPin, RefreshCw, X, CheckCircle2, Circle, Search, Eye, Building, Users, DollarSign } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../hooks/useToast';
 import { eventService } from '../../services/eventService';
@@ -48,7 +27,7 @@ export const AllEventsPage: React.FC = () => {
   const [selectedEventId, setSelectedEventId] = useState('');
   const [taskName, setTaskName] = useState('');
   const [taskDue, setTaskDue] = useState('');
-  const [taskAssignee, setTaskAssignee] = useState('Sarah Jo');
+  const [taskAssignee, setTaskAssignee] = useState('');
 
   // Details Modal
   const [detailsEvent, setDetailsEvent] = useState<(ICompanyEvent & { id: string }) | null>(null);
@@ -237,7 +216,7 @@ export const AllEventsPage: React.FC = () => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2 select-none">
           <div>
-            <h1 className="text-xl font-bold text-slate-900 m-0">All Events</h1>
+            <h1 className="text-xl font-medium text-slate-900 m-0">All Events</h1>
             <p className="text-xs text-slate-500 mt-0.5">Manage corporate events, scheduling, attendees, and operational checklists.</p>
           </div>
           <div className="flex items-center gap-2">
@@ -250,7 +229,7 @@ export const AllEventsPage: React.FC = () => {
             </button>
             <button
               onClick={() => navigate('/events/add')}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm cursor-pointer transition-colors"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm cursor-pointer transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Event</span>
@@ -268,7 +247,7 @@ export const AllEventsPage: React.FC = () => {
               placeholder="Search events by title or keywords..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#0473b8] font-medium text-slate-700"
+              className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#006666] font-medium text-slate-700"
             />
           </div>
 
@@ -280,7 +259,7 @@ export const AllEventsPage: React.FC = () => {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none focus:border-[#0473b8]"
+                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 outline-none focus:border-[#006666]"
               >
                 <option value="All">All Statuses</option>
                 <option value="Planing">Planning</option>
@@ -297,7 +276,7 @@ export const AllEventsPage: React.FC = () => {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none focus:border-[#0473b8]"
+                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 outline-none focus:border-[#006666]"
               >
                 <option value="All">All Types</option>
                 <option value="Conference">Conference</option>
@@ -315,7 +294,7 @@ export const AllEventsPage: React.FC = () => {
               <select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none focus:border-[#0473b8]"
+                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 outline-none focus:border-[#006666]"
               >
                 <option value="All">All Departments</option>
                 <option value="Engineering">Engineering</option>
@@ -327,7 +306,7 @@ export const AllEventsPage: React.FC = () => {
               </select>
             </div>
 
-            <span className="text-xs font-bold text-slate-500 pl-2 border-l border-slate-200">
+            <span className="text-xs font-medium text-slate-500 pl-2 border-l border-slate-200">
               {events.length} Event{events.length !== 1 ? 's' : ''}
             </span>
           </div>
@@ -350,7 +329,7 @@ export const AllEventsPage: React.FC = () => {
               return (
                 <div
                   key={e.id}
-                  className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4 hover:shadow-md transition-all relative flex flex-col justify-between"
+                  className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4 transition-colors relative flex flex-col justify-between"
                 >
                   <div>
                     {/* Header Status & Action Buttons */}
@@ -358,7 +337,7 @@ export const AllEventsPage: React.FC = () => {
                       <select
                         value={e.status}
                         onChange={(ev) => handleUpdateStatus(e.id, ev.target.value as any)}
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded border outline-none cursor-pointer ${
+                        className={`text-[11px] font-medium px-2 py-0.5 rounded border outline-none cursor-pointer ${
                           e.status === 'In Progress'
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : e.status === 'Up coming' || e.status === 'Upcoming'
@@ -380,7 +359,7 @@ export const AllEventsPage: React.FC = () => {
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => setDetailsEvent(e)}
-                          className="text-slate-400 hover:text-[#0473b8] transition p-1 cursor-pointer"
+                          className="text-slate-400 hover:text-[#006666] transition p-1 cursor-pointer"
                           title="View Details"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -404,11 +383,11 @@ export const AllEventsPage: React.FC = () => {
 
                     {/* Event Details */}
                     <div className="space-y-3 cursor-pointer" onClick={() => setDetailsEvent(e)}>
-                      <h3 className="text-xs font-bold text-slate-900 m-0 leading-normal hover:text-[#0473b8] transition-colors">
+                      <h3 className="text-xs font-medium text-slate-900 m-0 leading-normal hover:text-[#006666] transition-colors">
                         {e.title}
                       </h3>
 
-                      <div className="space-y-1.5 text-[11px] font-bold text-slate-500">
+                      <div className="space-y-1.5 text-[11px] font-medium text-slate-500">
                         <div className="flex items-center gap-2">
                           <Calendar className="h-3.5 w-3.5 text-blue-500 flex-shrink-0" />
                           <span>{e.startDate} {e.endDate && e.endDate !== e.startDate ? `to ${e.endDate}` : ''}</span>
@@ -429,27 +408,22 @@ export const AllEventsPage: React.FC = () => {
                     {/* Attendees & Department */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <div className="flex -space-x-1.5 overflow-hidden">
-                          <img className="inline-block h-5 w-5 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" alt="" />
-                          <img className="inline-block h-5 w-5 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" alt="" />
-                          <img className="inline-block h-5 w-5 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" alt="" />
-                        </div>
-                        <span className="text-[10px] font-extrabold text-slate-500 bg-slate-100 rounded-full px-1.5 py-0.5">
-                          {e.attendeeCount || 10}+
+                        <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 rounded-sm px-1.5 py-0.5">
+                          {e.attendeeCount ?? 0} attending
                         </span>
                       </div>
-                      <span className="text-[10px] font-semibold text-slate-400 truncate max-w-[120px]">{e.department}</span>
+                      <span className="text-[11px] font-semibold text-slate-400 truncate max-w-[120px]">{e.department}</span>
                     </div>
 
                     {/* Progress bar */}
                     <div className="space-y-1">
-                      <div className="flex justify-between text-[10px] font-bold text-slate-500">
+                      <div className="flex justify-between text-[11px] font-medium text-slate-500">
                         <span>Progress</span>
                         <span>{totalTasks > 0 ? `${completedTasks}/${totalTasks} Tasks (${progressPercent}%)` : (e.progress || `${progressPercent}%`)}</span>
                       </div>
                       <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                         <div
-                          className="bg-blue-600 h-1.5 rounded-full transition-all duration-500"
+                          className="bg-blue-600 h-1.5 rounded-full transition-colors duration-300"
                           style={{ width: `${progressPercent}%` }}
                         />
                       </div>
@@ -462,7 +436,7 @@ export const AllEventsPage: React.FC = () => {
                           setSelectedEventId(e.id);
                           setShowTaskModal(true);
                         }}
-                        className="hover:text-blue-600 transition flex items-center gap-1 text-[11px] font-bold cursor-pointer"
+                        className="hover:text-blue-600 transition flex items-center gap-1 text-[11px] font-medium cursor-pointer"
                       >
                         <Plus className="h-3 w-3" />
                         <span>Task</span>
@@ -490,13 +464,13 @@ export const AllEventsPage: React.FC = () => {
       <div className="space-y-4 pt-6 border-t border-slate-200">
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-base font-bold text-slate-900 m-0">Events Task Overview</h2>
+            <h2 className="text-base font-medium text-slate-900 m-0">Events Task Overview</h2>
             <p className="text-xs text-slate-500 mt-0.5">Operational tasks and action items across scheduled events</p>
           </div>
 
           <button
             onClick={() => setShowTaskModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm cursor-pointer transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm cursor-pointer transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Tasks</span>
@@ -509,9 +483,9 @@ export const AllEventsPage: React.FC = () => {
             <button
               key={tab}
               onClick={() => setActiveTaskTab(tab)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+              className={`px-4 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                 activeTaskTab === tab
-                  ? 'bg-blue-50 text-[#0473b8] border-blue-200 font-extrabold shadow-xs'
+                  ? 'bg-blue-50 text-[#006666] border-blue-200 font-semibold shadow-xs'
                   : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'
               }`}
             >
@@ -523,7 +497,7 @@ export const AllEventsPage: React.FC = () => {
         {/* Card Row list Table */}
         <div className="space-y-3">
           {/* Table Headers */}
-          <div className="grid grid-cols-12 px-4 py-2 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+          <div className="grid grid-cols-12 px-4 py-2 text-[11px] font-semibold text-slate-400">
             <span className="col-span-4">Task Name</span>
             <span className="col-span-3">Event / Due Date</span>
             <span className="col-span-2">Assignee</span>
@@ -543,7 +517,7 @@ export const AllEventsPage: React.FC = () => {
                 return (
                   <div
                     key={(t.id || t.name) + t.due}
-                    className="grid grid-cols-12 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-xs text-xs font-bold text-slate-800 hover:border-blue-300 transition-all"
+                    className="grid grid-cols-12 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-xs text-xs font-medium text-slate-800 hover:border-blue-300 transition-colors"
                   >
                     <div className="col-span-4 flex items-center gap-2.5 pr-2">
                       <button
@@ -564,14 +538,14 @@ export const AllEventsPage: React.FC = () => {
 
                     <div className="col-span-3">
                       <span className="text-slate-700 font-semibold block">{t.due}</span>
-                      <span className="text-[10px] text-slate-400 truncate block font-normal">{t.eventTitle}</span>
+                      <span className="text-[11px] text-slate-400 truncate block font-normal">{t.eventTitle}</span>
                     </div>
 
                     <span className="col-span-2 text-slate-500 font-semibold truncate">{t.assignee}</span>
 
                     <div className="col-span-2">
                       <span
-                        className={`text-[9px] font-bold px-2 py-0.5 rounded border inline-block ${
+                        className={`text-[11px] font-medium px-2 py-0.5 rounded border inline-block ${
                           t.status === 'Completed'
                             ? 'bg-blue-50 text-blue-700 border-blue-100'
                             : t.status === 'In Progress'
@@ -606,10 +580,10 @@ export const AllEventsPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0473b8] bg-blue-50 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-medium text-[#006666] bg-blue-50 px-2 py-0.5 rounded">
                   {detailsEvent.eventType}
                 </span>
-                <h3 className="text-base font-extrabold text-slate-900 mt-1 m-0">{detailsEvent.title}</h3>
+                <h3 className="text-base font-semibold text-slate-900 mt-1 m-0">{detailsEvent.title}</h3>
               </div>
               <button
                 onClick={() => setDetailsEvent(null)}
@@ -621,7 +595,7 @@ export const AllEventsPage: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-slate-400 block">Date & Time</span>
+                <span className="text-[11px] font-medium text-slate-400 block">Date & Time</span>
                 <div className="font-semibold text-slate-800 flex items-center gap-1.5">
                   <Calendar className="h-3.5 w-3.5 text-blue-500" />
                   <span>{detailsEvent.startDate} {detailsEvent.endDate && detailsEvent.endDate !== detailsEvent.startDate ? `- ${detailsEvent.endDate}` : ''}</span>
@@ -633,7 +607,7 @@ export const AllEventsPage: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-slate-400 block">Venue & Mode</span>
+                <span className="text-[11px] font-medium text-slate-400 block">Venue & Mode</span>
                 <div className="font-semibold text-slate-800 flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 text-emerald-500" />
                   <span className="truncate">{detailsEvent.venue || 'TBD'}</span>
@@ -644,7 +618,7 @@ export const AllEventsPage: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-slate-400 block">Department & Capacity</span>
+                <span className="text-[11px] font-medium text-slate-400 block">Department & Capacity</span>
                 <div className="font-semibold text-slate-800 flex items-center gap-1.5">
                   <Building className="h-3.5 w-3.5 text-indigo-500" />
                   <span>{detailsEvent.department}</span>
@@ -656,13 +630,13 @@ export const AllEventsPage: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-slate-400 block">Budget & Status</span>
-                <div className="font-bold text-slate-800 flex items-center gap-1.5">
+                <span className="text-[11px] font-medium text-slate-400 block">Budget & Status</span>
+                <div className="font-medium text-slate-800 flex items-center gap-1.5">
                   <DollarSign className="h-3.5 w-3.5 text-emerald-600" />
                   <span>${Number(detailsEvent.budget || 0).toLocaleString()}</span>
                 </div>
                 <div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold border bg-slate-50 text-slate-700 border-slate-200">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-medium border bg-slate-50 text-slate-700 border-slate-200">
                     Status: {detailsEvent.status}
                   </span>
                 </div>
@@ -671,7 +645,7 @@ export const AllEventsPage: React.FC = () => {
 
             {detailsEvent.description && (
               <div className="space-y-1 text-xs">
-                <span className="text-[11px] font-bold text-slate-400 block">Description</span>
+                <span className="text-[11px] font-medium text-slate-400 block">Description</span>
                 <p className="text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-150 leading-relaxed m-0 font-medium">
                   {detailsEvent.description}
                 </p>
@@ -681,13 +655,13 @@ export const AllEventsPage: React.FC = () => {
             {/* Tasks checklist inside modal */}
             <div className="space-y-2 pt-2 border-t border-slate-150">
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold text-slate-800">Event Operational Tasks</span>
+                <span className="text-xs font-medium text-slate-800">Event Operational Tasks</span>
                 <button
                   onClick={() => {
                     setSelectedEventId(detailsEvent.id);
                     setShowTaskModal(true);
                   }}
-                  className="text-xs font-bold text-[#0473b8] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-medium text-[#006666] hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="h-3 w-3" /> Add Task
                 </button>
@@ -728,7 +702,7 @@ export const AllEventsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDetailsEvent(null)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer"
               >
                 Close
               </button>
@@ -739,7 +713,7 @@ export const AllEventsPage: React.FC = () => {
                   setDetailsEvent(null);
                   handleOpenEdit(ev);
                 }}
-                className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition flex items-center gap-1.5"
+                className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition flex items-center gap-1.5"
               >
                 <Edit2 className="h-3.5 w-3.5" />
                 <span>Edit Event</span>
@@ -754,7 +728,7 @@ export const AllEventsPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
-              <h3 className="text-sm font-extrabold text-slate-900 m-0">Edit Event</h3>
+              <h3 className="text-sm font-semibold text-slate-900 m-0">Edit Event</h3>
               <button
                 onClick={() => setEditEvent(null)}
                 className="p-1 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
@@ -765,23 +739,23 @@ export const AllEventsPage: React.FC = () => {
 
             <form onSubmit={handleSaveEdit} className="space-y-3.5 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Event Title *</label>
+                <label className="block mb-1 font-medium text-slate-800">Event Title *</label>
                 <input
                   type="text"
                   required
                   value={editFormData.title || ''}
                   onChange={(e) => setEditFormData({ ...editFormData, title: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Event Type</label>
+                  <label className="block mb-1 font-medium text-slate-800">Event Type</label>
                   <select
                     value={editFormData.eventType || 'Conference'}
                     onChange={(e) => setEditFormData({ ...editFormData, eventType: e.target.value as any })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   >
                     <option value="Conference">Conference</option>
                     <option value="Workshop">Workshop</option>
@@ -792,73 +766,73 @@ export const AllEventsPage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Department</label>
+                  <label className="block mb-1 font-medium text-slate-800">Department</label>
                   <input
                     type="text"
                     value={editFormData.department || ''}
                     onChange={(e) => setEditFormData({ ...editFormData, department: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Start Date *</label>
+                  <label className="block mb-1 font-medium text-slate-800">Start Date *</label>
                   <input
                     type="date"
                     required
                     value={editFormData.startDate || ''}
                     onChange={(e) => setEditFormData({ ...editFormData, startDate: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">End Date</label>
+                  <label className="block mb-1 font-medium text-slate-800">End Date</label>
                   <input
                     type="date"
                     value={editFormData.endDate || ''}
                     onChange={(e) => setEditFormData({ ...editFormData, endDate: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Start Time</label>
+                  <label className="block mb-1 font-medium text-slate-800">Start Time</label>
                   <input
                     type="text"
                     placeholder="e.g. 09:00 AM"
                     value={editFormData.startTime || ''}
                     onChange={(e) => setEditFormData({ ...editFormData, startTime: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">End Time</label>
+                  <label className="block mb-1 font-medium text-slate-800">End Time</label>
                   <input
                     type="text"
                     placeholder="e.g. 05:00 PM"
                     value={editFormData.endTime || ''}
                     onChange={(e) => setEditFormData({ ...editFormData, endTime: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Venue / Location</label>
+                  <label className="block mb-1 font-medium text-slate-800">Venue / Location</label>
                   <input
                     type="text"
                     value={editFormData.venue || ''}
                     onChange={(e) => setEditFormData({ ...editFormData, venue: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Budget ($)</label>
+                  <label className="block mb-1 font-medium text-slate-800">Budget ($)</label>
                   <input
                     type="number"
                     min="0"
@@ -874,17 +848,17 @@ export const AllEventsPage: React.FC = () => {
                         },
                       });
                     }}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Status</label>
+                <label className="block mb-1 font-medium text-slate-800">Status</label>
                 <select
                   value={editFormData.status || 'Planing'}
                   onChange={(e) => setEditFormData({ ...editFormData, status: e.target.value as any })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                 >
                   <option value="Planing">Planning</option>
                   <option value="Up coming">Upcoming</option>
@@ -898,13 +872,13 @@ export const AllEventsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditEvent(null)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition"
+                  className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition"
                 >
                   Save Changes
                 </button>
@@ -919,7 +893,7 @@ export const AllEventsPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
-              <h3 className="text-sm font-extrabold text-slate-900 m-0">Add Task to Event</h3>
+              <h3 className="text-sm font-semibold text-slate-900 m-0">Add Task to Event</h3>
               <button
                 onClick={() => setShowTaskModal(false)}
                 className="p-1 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
@@ -930,11 +904,11 @@ export const AllEventsPage: React.FC = () => {
 
             <form onSubmit={handleAddTask} className="space-y-3.5 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Target Event *</label>
+                <label className="block mb-1 font-medium text-slate-800">Target Event *</label>
                 <select
                   value={selectedEventId}
                   onChange={(e) => setSelectedEventId(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                 >
                   {events.map((ev) => (
                     <option key={ev.id} value={ev.id}>
@@ -945,36 +919,36 @@ export const AllEventsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Task Name *</label>
+                <label className="block mb-1 font-medium text-slate-800">Task Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Confirm catering & dietary requirements"
                   value={taskName}
                   onChange={(e) => setTaskName(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Due Date *</label>
+                  <label className="block mb-1 font-medium text-slate-800">Due Date *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. July 24, 2026"
                     value={taskDue}
                     onChange={(e) => setTaskDue(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Assignee</label>
+                  <label className="block mb-1 font-medium text-slate-800">Assignee</label>
                   <input
                     type="text"
                     value={taskAssignee}
                     onChange={(e) => setTaskAssignee(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
               </div>
@@ -983,13 +957,13 @@ export const AllEventsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowTaskModal(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition"
+                  className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition"
                 >
                   Add Task
                 </button>

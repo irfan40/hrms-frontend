@@ -1,18 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  ShieldAlert, 
-  Search, 
-  Filter, 
-  CheckCircle2, 
-  AlertTriangle, 
-  XCircle, 
-  Smartphone, 
-  Key, 
-  Clock, 
-  Download,
-  Terminal,
-  Activity
-} from 'lucide-react';
+import { Search, Filter, CheckCircle2, AlertTriangle, XCircle, Terminal, Activity } from 'lucide-react';
 import { AppActivityLog, ActivityCategory, ActivityStatus } from '../../../types/employeeApp.types';
 
 interface AppActivityAuditTabProps {
@@ -46,11 +33,11 @@ export const AppActivityAuditTab: React.FC<AppActivityAuditTabProps> = ({
   const getStatusIcon = (status: ActivityStatus) => {
     switch (status) {
       case 'Success':
-        return <span className="inline-flex items-center gap-1 text-emerald-700 font-bold"><CheckCircle2 className="w-3.5 h-3.5" /> Success</span>;
+        return <span className="inline-flex items-center gap-1 text-emerald-700 font-medium"><CheckCircle2 className="w-3.5 h-3.5" /> Success</span>;
       case 'Warning':
-        return <span className="inline-flex items-center gap-1 text-amber-700 font-bold"><AlertTriangle className="w-3.5 h-3.5" /> Warning</span>;
+        return <span className="inline-flex items-center gap-1 text-amber-700 font-medium"><AlertTriangle className="w-3.5 h-3.5" /> Warning</span>;
       case 'Failure':
-        return <span className="inline-flex items-center gap-1 text-rose-700 font-bold"><XCircle className="w-3.5 h-3.5" /> Failure</span>;
+        return <span className="inline-flex items-center gap-1 text-rose-700 font-medium"><XCircle className="w-3.5 h-3.5" /> Failure</span>;
       default:
         return <span>{status}</span>;
     }
@@ -60,15 +47,15 @@ export const AppActivityAuditTab: React.FC<AppActivityAuditTabProps> = ({
     const formatted = category.replace(/_/g, ' ');
     switch (category) {
       case 'Auth':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Auth</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Auth</span>;
       case 'Access_Change':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Access Change</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-teal-50 text-teal-700 border border-teal-200">Access Change</span>;
       case 'Security_Event':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Security</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">Security</span>;
       case 'Broadcast':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Broadcast</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-200">Broadcast</span>;
       case 'Config_Change':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Config</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">Config</span>;
       default:
         return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">{formatted}</span>;
     }
@@ -86,14 +73,14 @@ export const AppActivityAuditTab: React.FC<AppActivityAuditTabProps> = ({
               placeholder="Search audit trail, IP address, user..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-[#004848] transition-all"
+              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-[#004848] transition-colors"
             />
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => onFetchActivityLogs({ search: searchTerm, category: categoryFilter, status: statusFilter })}
-              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Activity className="w-4 h-4 text-[#004848]" />
               <span>Refresh Log Feed</span>
@@ -141,7 +128,7 @@ export const AppActivityAuditTab: React.FC<AppActivityAuditTabProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-medium text-slate-500">
                 <th className="py-3.5 px-4">Event Action & User</th>
                 <th className="py-3.5 px-4">Category</th>
                 <th className="py-3.5 px-4">Audit Details</th>
@@ -170,7 +157,7 @@ export const AppActivityAuditTab: React.FC<AppActivityAuditTabProps> = ({
                   <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 px-4 font-sans">
                       <div>
-                        <p className="font-bold text-slate-900">{log.action}</p>
+                        <p className="font-medium text-slate-900">{log.action}</p>
                         {log.employeeName && (
                           <p className="text-[11px] text-slate-500 font-mono mt-0.5">
                             {log.employeeName} {log.employeeId ? `(${log.employeeId})` : ''}
@@ -185,14 +172,14 @@ export const AppActivityAuditTab: React.FC<AppActivityAuditTabProps> = ({
 
                     <td className="py-3.5 px-4 font-sans">
                       <p className="text-slate-600 max-w-sm line-clamp-2 leading-relaxed text-xs">
-                        {log.details || 'System event recorded.'}
+                        {log.details || '—'}
                       </p>
                     </td>
 
                     <td className="py-3.5 px-4">
                       <div className="text-[11px] text-slate-600">
-                        <p className="font-semibold text-slate-800">{log.deviceType || 'Mobile Session'}</p>
-                        <p className="text-slate-400 text-[10px]">{log.ipAddress || '192.168.1.1'}</p>
+                        <p className="font-semibold text-slate-800">{log.deviceType || '—'}</p>
+                        <p className="text-slate-400 text-[11px]">{log.ipAddress || '—'}</p>
                       </div>
                     </td>
 
@@ -202,7 +189,7 @@ export const AppActivityAuditTab: React.FC<AppActivityAuditTabProps> = ({
 
                     <td className="py-3.5 px-4 text-right text-slate-500 text-[11px] font-sans">
                       <p className="font-medium text-slate-700">{new Date(log.createdAt).toLocaleDateString()}</p>
-                      <p className="text-[10px] text-slate-400">{new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
+                      <p className="text-[11px] text-slate-400">{new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
                     </td>
                   </tr>
                 ))

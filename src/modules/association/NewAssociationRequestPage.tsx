@@ -1,24 +1,5 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  Search,
-  X,
-  Eye,
-  CheckCircle2,
-  XCircle,
-  Building2,
-  Calendar,
-  Layers,
-  History,
-  FileText,
-  Paperclip,
-  Loader2,
-  ArrowRight,
-  Shield,
-  User,
-} from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { ChevronLeft, ChevronRight, Plus, Search, X, Eye, CheckCircle2, XCircle, History, FileText, Paperclip, Loader2, ArrowRight } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import Button from '../../components/common/Button';
 import Loader from '../../components/common/Loader';
@@ -28,6 +9,8 @@ import {
   AssociationItem,
   CreateAssociationData,
 } from '../../services/associationService';
+import { UserAvatar } from '../../components/common/UserAvatar';
+import { useDepartmentNames } from '../../hooks/useLookupOptions';
 
 const ASSOCIATION_TYPES = [
   'All Types',
@@ -40,21 +23,8 @@ const ASSOCIATION_TYPES = [
   'Other',
 ];
 
-const DEPARTMENTS = [
-  'All Departments',
-  'Engineering',
-  'Marketing',
-  'Product Design',
-  'Finance',
-  'HR',
-  'Operations',
-  'Recruitment',
-  'Sales',
-  'Customer Success',
-  'Legal',
-];
-
 export const NewAssociationRequestPage: React.FC = () => {
+  const DEPARTMENTS = ['All Departments', ...useDepartmentNames()];
   const toast = useToast();
   const [currentPage, setCurrentPage] = useState(1);
   const [requests, setRequests] = useState<AssociationItem[]>([]);
@@ -213,7 +183,7 @@ export const NewAssociationRequestPage: React.FC = () => {
       };
 
       await associationService.createRequest(data);
-      toast.success('New association request submitted successfully!');
+      toast.success('New association request submitted successfully');
       setIsCreateModalOpen(false);
       resetCreateForm();
       setCurrentPage(1);
@@ -257,9 +227,9 @@ export const NewAssociationRequestPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-slate-900 m-0">New Association Request</h1>
+            <h1 className="text-xl font-medium text-slate-900 m-0">New Association Request</h1>
             {totalCount > 0 && (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-amber-50 text-amber-700 border border-amber-200">
                 {totalCount} Pending
               </span>
             )}
@@ -274,7 +244,7 @@ export const NewAssociationRequestPage: React.FC = () => {
             resetCreateForm();
             setIsCreateModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003636] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003636] text-white text-xs font-medium rounded-xl shadow-xs transition-colors cursor-pointer self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Create Request</span>
@@ -295,7 +265,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                 setCurrentPage(1);
               }}
               placeholder="Search by requester, department, or details..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:border-[#004848] transition-all"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:border-[#004848] transition-colors"
             />
             {search && (
               <button
@@ -342,7 +312,7 @@ export const NewAssociationRequestPage: React.FC = () => {
             {hasActiveFilters && (
               <button
                 onClick={resetFilters}
-                className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
               >
                 Clear Filters
               </button>
@@ -368,38 +338,31 @@ export const NewAssociationRequestPage: React.FC = () => {
           {requests.map((req) => (
             <div
               key={req.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4 hover:shadow-md transition-all"
+              className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4 transition-colors"
             >
               {/* Header info */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center font-bold text-xs text-slate-650 shrink-0">
-                    <img
-                      src={
-                        req.requesterAvatar ||
-                        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80'
-                      }
-                      alt={req.name || req.employeeName}
-                      className="h-full w-full object-cover"
-                    />
+                  <div className="h-9 w-9 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center font-medium text-xs text-slate-600 shrink-0">
+                    <UserAvatar name={req.name || req.employeeName} src={req.requesterAvatar} className="w-full h-full" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-slate-800 leading-none">
+                      <h4 className="text-xs font-medium text-slate-800 leading-none">
                         {req.name || req.employeeName}
                       </h4>
                       {req.associationCode && (
-                        <span className="text-[10px] font-mono font-bold text-[#004848] bg-[#004848]/5 px-1.5 py-0.5 rounded">
+                        <span className="text-[11px] font-mono font-medium text-[#004848] bg-[#004848]/5 px-1.5 py-0.5 rounded">
                           {req.associationCode}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[10px] text-slate-400 font-bold">
+                      <span className="text-[11px] text-slate-400 font-medium">
                         {req.date || req.dateRequested}
                       </span>
                       {req.department && (
-                        <span className="text-[10px] text-slate-500 font-medium">
+                        <span className="text-[11px] text-slate-500 font-medium">
                           • {req.department}
                         </span>
                       )}
@@ -408,23 +371,23 @@ export const NewAssociationRequestPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                    {req.associationType || 'Collaboration'}
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-blue-50 text-blue-700 border border-blue-200">
+                    {req.associationType || '—'}
                   </span>
                   {req.targetDepartment && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-sm bg-slate-100 text-slate-700 border border-slate-200">
                       <ArrowRight className="h-2.5 w-2.5 text-slate-400" />
                       {req.targetDepartment}
                     </span>
                   )}
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-sm bg-amber-50 text-amber-700 border border-amber-200">
                     Pending
                   </span>
                 </div>
               </div>
 
               {/* Description Body */}
-              <p className="text-xs font-bold text-slate-405 leading-relaxed">
+              <p className="text-xs font-medium text-slate-400 leading-relaxed">
                 {req.text || req.requestDetails}
               </p>
 
@@ -434,7 +397,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                   {req.attachments.map((att, i) => (
                     <span
                       key={i}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-[10px] text-slate-600 font-medium"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-[11px] text-slate-600 font-medium"
                     >
                       <Paperclip className="h-2.5 w-2.5 text-slate-400" />
                       {att}
@@ -465,7 +428,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                       setRejectionReasonError('');
                       setConfirmRejectTarget(req);
                     }}
-                    className="px-6 py-2 border border-[#0473b8] hover:bg-blue-50/50 text-[#0473b8] text-xs font-bold rounded-lg cursor-pointer transition-all bg-white disabled:opacity-50"
+                    className="px-6 py-2 border border-[#006666] hover:bg-blue-50/50 text-[#006666] text-xs font-medium rounded-lg cursor-pointer transition-colors bg-white disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -498,10 +461,10 @@ export const NewAssociationRequestPage: React.FC = () => {
             <button
               key={page}
               onClick={() => setCurrentPage(page)}
-              className={`px-3 py-1 text-xs font-bold border rounded-md transition-colors ${
+              className={`px-3 py-1 text-xs font-medium border rounded-md transition-colors ${
                 currentPage === page
-                  ? 'bg-blue-50 text-[#0473b8] border-blue-200 font-extrabold shadow-sm'
-                  : 'bg-white text-slate-650 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-blue-50 text-[#006666] border-blue-200 font-semibold shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
               }`}
             >
               {page}
@@ -522,14 +485,14 @@ export const NewAssociationRequestPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#003636] to-[#004848] text-white">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#004848] text-white">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
                   <Plus className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold">New Association Request</h2>
-                  <p className="text-[10px] text-white/70">Submit an inhouse asset / department association request</p>
+                  <h2 className="text-base font-medium">New Association Request</h2>
+                  <p className="text-[11px] text-white/70">Submit an inhouse asset / department association request</p>
                 </div>
               </div>
               <button
@@ -544,7 +507,7 @@ export const NewAssociationRequestPage: React.FC = () => {
             <form onSubmit={handleCreateSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Employee Name <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -557,12 +520,12 @@ export const NewAssociationRequestPage: React.FC = () => {
                     } focus:outline-hidden focus:border-[#004848]`}
                   />
                   {formErrors.employeeName && (
-                    <p className="text-[10px] text-rose-500 mt-1">{formErrors.employeeName}</p>
+                    <p className="text-[11px] text-rose-500 mt-1">{formErrors.employeeName}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Employee ID
                   </label>
                   <input
@@ -577,7 +540,7 @@ export const NewAssociationRequestPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Requester Department
                   </label>
                   <select
@@ -594,7 +557,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Target Department / Asset
                   </label>
                   <input
@@ -609,7 +572,7 @@ export const NewAssociationRequestPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Association Type
                   </label>
                   <select
@@ -626,7 +589,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Duration (Months)
                   </label>
                   <select
@@ -643,7 +606,7 @@ export const NewAssociationRequestPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Purpose & Justification Details <span className="text-rose-500">*</span>
                 </label>
                 <textarea
@@ -656,12 +619,12 @@ export const NewAssociationRequestPage: React.FC = () => {
                   } focus:outline-hidden focus:border-[#004848]`}
                 />
                 {formErrors.details && (
-                  <p className="text-[10px] text-rose-500 mt-1">{formErrors.details}</p>
+                  <p className="text-[11px] text-rose-500 mt-1">{formErrors.details}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Attachments / References
                 </label>
                 <div className="flex gap-2">
@@ -675,7 +638,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleAddAttachment}
-                    className="px-3 py-2 text-xs font-bold text-[#004848] bg-[#004848]/10 hover:bg-[#004848]/20 rounded-xl"
+                    className="px-3 py-2 text-xs font-medium text-[#004848] bg-[#004848]/10 hover:bg-[#004848]/20 rounded-xl"
                   >
                     Add
                   </button>
@@ -715,7 +678,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white rounded-xl bg-gradient-to-r from-[#003636] to-[#004848] hover:opacity-95 shadow-sm transition-all"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-medium text-white rounded-xl bg-[#004848] hover:opacity-95 shadow-sm transition-colors"
                 >
                   {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Submit Request</span>
@@ -730,14 +693,14 @@ export const NewAssociationRequestPage: React.FC = () => {
       {viewRequest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#003636] to-[#004848] text-white">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#004848] text-white">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
                   <FileText className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold">Association Request Details</h3>
-                  <span className="text-[10px] text-white/70 font-mono">
+                  <h3 className="text-base font-medium">Association Request Details</h3>
+                  <span className="text-[11px] text-white/70 font-mono">
                     {viewRequest.associationCode || viewRequest.id}
                   </span>
                 </div>
@@ -754,21 +717,21 @@ export const NewAssociationRequestPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-100">
                 <div>
                   <span className="text-slate-400 font-medium">Requester</span>
-                  <p className="font-bold text-slate-800 text-xs mt-0.5">{viewRequest.name || viewRequest.employeeName}</p>
-                  <p className="text-[10px] text-slate-500">{viewRequest.department}</p>
+                  <p className="font-medium text-slate-800 text-xs mt-0.5">{viewRequest.name || viewRequest.employeeName}</p>
+                  <p className="text-[11px] text-slate-500">{viewRequest.department}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Target Department</span>
-                  <p className="font-bold text-slate-800 text-xs mt-0.5">{viewRequest.targetDepartment || 'General'}</p>
-                  <p className="text-[10px] text-slate-500">{viewRequest.associatedEntity || 'Huremaso Global Tech'}</p>
+                  <p className="font-medium text-slate-800 text-xs mt-0.5">{viewRequest.targetDepartment || 'General'}</p>
+                  <p className="text-[11px] text-slate-500">{viewRequest.associatedEntity || '—'}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Association Type</span>
-                  <p className="font-bold text-slate-800 text-xs mt-0.5">{viewRequest.associationType}</p>
+                  <p className="font-medium text-slate-800 text-xs mt-0.5">{viewRequest.associationType}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Date Requested</span>
-                  <p className="font-bold text-slate-800 text-xs mt-0.5">{viewRequest.date || viewRequest.dateRequested}</p>
+                  <p className="font-medium text-slate-800 text-xs mt-0.5">{viewRequest.date || viewRequest.dateRequested}</p>
                 </div>
               </div>
 
@@ -781,7 +744,7 @@ export const NewAssociationRequestPage: React.FC = () => {
 
               {/* Audit History */}
               <div>
-                <div className="flex items-center gap-1.5 font-bold text-slate-700 text-xs mb-2">
+                <div className="flex items-center gap-1.5 font-medium text-slate-700 text-xs mb-2">
                   <History className="h-3.5 w-3.5 text-slate-500" />
                   <span>Audit History</span>
                 </div>
@@ -791,8 +754,8 @@ export const NewAssociationRequestPage: React.FC = () => {
                       <div key={i} className="relative text-[11px]">
                         <div className="absolute -left-[27px] top-0.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#004848]" />
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-800">{h.action}</span>
-                          <span className="text-[10px] text-slate-400">
+                          <span className="font-medium text-slate-800">{h.action}</span>
+                          <span className="text-[11px] text-slate-400">
                             {h.timestamp ? new Date(h.timestamp).toLocaleString() : ''}
                           </span>
                         </div>
@@ -829,7 +792,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                     setRejectionReasonError('');
                     setConfirmRejectTarget(viewRequest);
                   }}
-                  className="px-5 py-2 border border-[#0473b8] hover:bg-blue-50/50 text-[#0473b8] text-xs font-bold rounded-lg cursor-pointer bg-white"
+                  className="px-5 py-2 border border-[#006666] hover:bg-blue-50/50 text-[#006666] text-xs font-medium rounded-lg cursor-pointer bg-white"
                 >
                   Cancel / Reject
                 </button>
@@ -852,7 +815,7 @@ export const NewAssociationRequestPage: React.FC = () => {
           <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 space-y-3.5">
             <div className="flex items-center gap-2.5 text-emerald-700">
               <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-              <h3 className="font-bold text-sm text-slate-900">Accept Association Request</h3>
+              <h3 className="font-medium text-sm text-slate-900">Accept Association Request</h3>
             </div>
             <p className="text-xs text-slate-600">
               Are you sure you want to approve and activate the association request from{' '}
@@ -861,7 +824,7 @@ export const NewAssociationRequestPage: React.FC = () => {
             </p>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 mb-1">
+              <label className="block text-[11px] font-medium text-slate-700 mb-1">
                 Approval Notes (Optional)
               </label>
               <textarea
@@ -886,7 +849,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                 type="button"
                 onClick={handleAcceptConfirm}
                 disabled={actionInProgress !== null}
-                className="px-4 py-1.5 text-xs font-bold text-white rounded-xl bg-emerald-600 hover:bg-emerald-700 shadow-xs"
+                className="px-4 py-1.5 text-xs font-medium text-white rounded-xl bg-emerald-600 hover:bg-emerald-700 shadow-xs"
               >
                 {actionInProgress !== null ? 'Accepting...' : 'Confirm Accept'}
               </button>
@@ -901,7 +864,7 @@ export const NewAssociationRequestPage: React.FC = () => {
           <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 space-y-3.5">
             <div className="flex items-center gap-2.5 text-rose-700">
               <XCircle className="h-5 w-5 text-rose-600" />
-              <h3 className="font-bold text-sm text-slate-900">Reject Association Request</h3>
+              <h3 className="font-medium text-sm text-slate-900">Reject Association Request</h3>
             </div>
             <p className="text-xs text-slate-600">
               Are you sure you want to decline the association request from{' '}
@@ -909,7 +872,7 @@ export const NewAssociationRequestPage: React.FC = () => {
             </p>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 mb-1">
+              <label className="block text-[11px] font-medium text-slate-700 mb-1">
                 Rejection Reason <span className="text-rose-500">*</span>
               </label>
               <textarea
@@ -925,7 +888,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                 } focus:outline-hidden focus:border-[#004848]`}
               />
               {rejectionReasonError && (
-                <p className="text-[10px] text-rose-500 mt-1">{rejectionReasonError}</p>
+                <p className="text-[11px] text-rose-500 mt-1">{rejectionReasonError}</p>
               )}
             </div>
 
@@ -942,7 +905,7 @@ export const NewAssociationRequestPage: React.FC = () => {
                 type="button"
                 onClick={handleRejectConfirm}
                 disabled={actionInProgress !== null}
-                className="px-4 py-1.5 text-xs font-bold text-white rounded-xl bg-rose-600 hover:bg-rose-700 shadow-xs"
+                className="px-4 py-1.5 text-xs font-medium text-white rounded-xl bg-rose-600 hover:bg-rose-700 shadow-xs"
               >
                 {actionInProgress !== null ? 'Rejecting...' : 'Confirm Reject'}
               </button>

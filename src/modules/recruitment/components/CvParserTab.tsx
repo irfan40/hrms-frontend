@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, X, MoreVertical, Upload, FileText, CheckCircle2, Eye, Sparkles, User, Briefcase, GraduationCap, Mail, Phone, Calendar } from 'lucide-react';
+import { Search, X, Upload, CheckCircle2, Eye, Mail, Phone, Bot } from 'lucide-react';
 import { useToast } from '../../../hooks/useToast';
 import Modal from '../../../components/common/Modal';
 import { recruitmentService } from '../../../services/recruitmentService';
@@ -45,7 +45,7 @@ export const CvParserTab: React.FC = () => {
           data.map((item: any) => ({
             id: item.id || item._id,
             name: item.candidateName || item.name || 'Candidate',
-            title: item.role || item.position || 'Software Engineer',
+            title: item.role || item.position || '',
             modified: item.updatedAt
               ? `Last modified: ${new Date(item.updatedAt).toLocaleDateString()}`
               : 'Last modified: 2 days ago',
@@ -58,15 +58,7 @@ export const CvParserTab: React.FC = () => {
           }))
         );
       } else {
-        // Fallback seed display
-        setCvsList([
-          { id: 'cv-1', name: 'Aarav Nair', title: 'Senior Full Stack Engineer', modified: 'Last modified: 1 day ago', skills: ['React', 'TypeScript', 'Node.js', 'AWS'], experienceYears: 5.5, education: 'B.Tech CSE - NIT Calicut', email: 'aarav.nair@example.com', phone: '+91 98471 23091' },
-          { id: 'cv-2', name: 'Diya Menon', title: 'DevOps & Cloud Architect', modified: 'Last modified: 2 days ago', skills: ['Kubernetes', 'AWS', 'Terraform', 'Docker'], experienceYears: 6.0, education: 'M.Tech Cloud - BITS Pilani', email: 'diya.menon@example.com', phone: '+91 97455 88210' },
-          { id: 'cv-3', name: 'Karthik Varma', title: 'Lead UI/UX Product Designer', modified: 'Last modified: 3 days ago', skills: ['Figma', 'Design Systems', 'TailwindCSS'], experienceYears: 4.5, education: 'B.Des - NID', email: 'karthik.v@example.com', phone: '+91 94460 77123' },
-          { id: 'cv-4', name: 'Sneha Rachel Thomas', title: 'Backend Engineer', modified: 'Last modified: 4 days ago', skills: ['Node.js', 'Python', 'FastAPI', 'Redis'], experienceYears: 3.5, education: 'B.Tech IT - CUSAT', email: 'sneha.r@example.com', phone: '+91 98950 11942' },
-          { id: 'cv-5', name: 'Rohan Deshmukh', title: 'AI / Machine Learning Engineer', modified: 'Last modified: 5 days ago', skills: ['Python', 'PyTorch', 'LangChain', 'LLMs'], experienceYears: 4.0, education: 'M.S. AI - IIT Madras', email: 'rohan.d@example.com', phone: '+91 99201 34988' },
-          { id: 'cv-6', name: 'Ananya S.', title: 'QA Automation Engineer', modified: 'Last modified: 6 days ago', skills: ['Playwright', 'Jest', 'Cypress', 'TypeScript'], experienceYears: 3.0, education: 'B.Sc CS - MG University', email: 'ananya.s@example.com', phone: '+91 97471 62900' },
-        ]);
+        setCvsList([]);
       }
     } catch (err) {
       console.warn('Could not load CVs from backend', err);
@@ -120,7 +112,7 @@ export const CvParserTab: React.FC = () => {
   const handleParseCvSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rawCvText.trim()) {
-      toast.error('Please paste resume text or content to parse!');
+      toast.error('Please paste resume text or content to parse');
       return;
     }
     try {
@@ -149,7 +141,7 @@ export const CvParserTab: React.FC = () => {
       toast.info('Please select one or more CVs from the list to parse.');
       return;
     }
-    toast.success(`Batch AI CV parsing completed for ${selectedIds.length} candidate profile(s)!`);
+    toast.success(`Batch AI CV parsing completed for ${selectedIds.length} candidate profile(s)`);
   };
 
   return (
@@ -158,14 +150,14 @@ export const CvParserTab: React.FC = () => {
       {/* Top Banner / Upload trigger */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-bold text-slate-900 m-0">AI CV Parser &amp; Skill Extraction</h2>
+          <h2 className="text-base font-medium text-slate-900 m-0">AI CV Parser &amp; Skill Extraction</h2>
           <p className="text-xs text-slate-500 font-semibold mt-0.5">
             Automated entity extraction and skill ontology mapping from candidate resumes.
           </p>
         </div>
         <button
           onClick={() => setIsUploadModalOpen(true)}
-          className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
         >
           <Upload className="h-3.5 w-3.5" />
           <span>Upload &amp; Parse CV</span>
@@ -173,8 +165,8 @@ export const CvParserTab: React.FC = () => {
       </div>
 
       {/* Card 1: Search Form layout */}
-      <div className="bg-white border border-slate-205 rounded-xl p-5 shadow-sm space-y-4">
-        <h3 className="text-sm font-bold text-slate-900 m-0">Search</h3>
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+        <h3 className="text-sm font-medium text-slate-900 m-0">Search</h3>
 
         <div className="relative">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -183,12 +175,12 @@ export const CvParserTab: React.FC = () => {
             placeholder="Search candidate, job title, skills........"
             value={cvSearchText}
             onChange={(e) => setCvSearchText(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-slate-200 bg-white rounded-lg text-xs font-semibold text-slate-900 outline-none focus:border-slate-350"
+            className="w-full pl-10 pr-4 py-2 border border-slate-200 bg-white rounded-lg text-xs font-semibold text-slate-900 outline-none focus:border-slate-300"
           />
         </div>
 
         {/* Tags row 1: Recommendations */}
-        <div className="flex flex-wrap gap-2.5 items-center text-[10px] font-bold text-slate-600 pt-1">
+        <div className="flex flex-wrap gap-2.5 items-center text-[11px] font-medium text-slate-600 pt-1">
           {cvSuggestions.map((s, idx) => (
             <button
               key={`${s}-${idx}`}
@@ -200,7 +192,7 @@ export const CvParserTab: React.FC = () => {
           ))}
           <button
             onClick={() => handleAddActivePill('Qualification')}
-            className="w-5 h-5 rounded-full bg-blue-50 border border-blue-200 text-blue-500 flex items-center justify-center font-bold text-xs cursor-pointer hover:bg-blue-100"
+            className="w-5 h-5 rounded-full bg-blue-50 border border-blue-200 text-blue-500 flex items-center justify-center font-medium text-xs cursor-pointer hover:bg-blue-100"
             title="Add pill"
           >
             +
@@ -208,9 +200,9 @@ export const CvParserTab: React.FC = () => {
         </div>
 
         {/* Tags row 2: Selected active filter pills with cross */}
-        <div className="flex flex-wrap gap-2.5 items-center text-[10px] font-bold text-slate-800">
+        <div className="flex flex-wrap gap-2.5 items-center text-[11px] font-medium text-slate-800">
           {cvActivePills.map((p) => (
-            <div key={p} className="flex items-center gap-1.5 bg-slate-105 border border-slate-200 px-3 py-1.5 rounded-md">
+            <div key={p} className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-md">
               <span>{p}</span>
               <button onClick={() => handleRemoveActivePill(p)} className="p-0.5 text-slate-400 hover:text-slate-700 cursor-pointer">
                 <X className="h-3 w-3" />
@@ -226,15 +218,15 @@ export const CvParserTab: React.FC = () => {
               setCvSearchText('');
               setCvActivePills(['Age', 'Skill', 'Qualification']);
             }}
-            className="px-6 py-2.5 border border-[#0473b8] bg-white hover:bg-blue-50/50 text-[#0473b8] text-xs font-bold rounded-lg transition-colors cursor-pointer"
+            className="px-6 py-2.5 border border-[#006666] bg-white hover:bg-blue-50/50 text-[#006666] text-xs font-medium rounded-lg transition-colors cursor-pointer"
           >
             Cancel
           </button>
           <button
             onClick={() => {
-              toast.success(`Filter criteria applied: ${filteredCvs.length} candidate CV(s) found!`);
+              toast.success(`Filter criteria applied: ${filteredCvs.length} candidate CV(s) found`);
             }}
-            className="px-6 py-2.5 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+            className="px-6 py-2.5 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
           >
             Parse
           </button>
@@ -242,10 +234,10 @@ export const CvParserTab: React.FC = () => {
       </div>
 
       {/* Card 2: CV List parsed items */}
-      <div className="bg-white border border-slate-205 rounded-xl p-5 shadow-sm space-y-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900 m-0">List all CV's ({filteredCvs.length})</h3>
-          <span className="text-[11px] font-bold text-slate-400">
+          <h3 className="text-sm font-medium text-slate-900 m-0">List all CV's ({filteredCvs.length})</h3>
+          <span className="text-[11px] font-medium text-slate-400">
             {selectedIds.length} selected
           </span>
         </div>
@@ -258,22 +250,22 @@ export const CvParserTab: React.FC = () => {
                 selectedIds.includes(cv.id) ? 'border-blue-300 bg-blue-50/20' : 'border-slate-150'
               }`}
             >
-              <div className="flex items-center gap-4 text-xs font-bold">
+              <div className="flex items-center gap-4 text-xs font-medium">
                 <input
                   type="checkbox"
                   checked={selectedIds.includes(cv.id)}
                   onChange={() => handleToggleSelect(cv.id)}
-                  className="rounded border-slate-350 text-blue-600 focus:ring-blue-400 h-4 w-4 shrink-0 cursor-pointer"
+                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-400 h-4 w-4 shrink-0 cursor-pointer"
                 />
                 <div className="space-y-0.5">
-                  <div className="text-slate-905 font-bold cursor-pointer hover:text-blue-600" onClick={() => setViewingCv(cv)}>
+                  <div className="text-slate-900 font-medium cursor-pointer hover:text-blue-600" onClick={() => setViewingCv(cv)}>
                     {cv.name}
                   </div>
-                  <div className="text-[10px] text-slate-400 font-bold">{cv.title}</div>
+                  <div className="text-[11px] text-slate-400 font-medium">{cv.title}</div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 text-[10px] font-bold text-slate-400">
+              <div className="flex items-center gap-4 text-[11px] font-medium text-slate-400">
                 <span>{cv.modified}</span>
                 <button
                   onClick={() => setViewingCv(cv)}
@@ -296,7 +288,7 @@ export const CvParserTab: React.FC = () => {
         <div className="flex justify-end pt-2">
           <button
             onClick={handleBatchParse}
-            className="px-6 py-2.5 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+            className="px-6 py-2.5 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
           >
             Parse
           </button>
@@ -316,7 +308,7 @@ export const CvParserTab: React.FC = () => {
             </p>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Resume File Name (Optional)</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Resume File Name (Optional)</label>
               <input
                 type="text"
                 placeholder="e.g. Resume_Aarav_Nair_2026.pdf"
@@ -327,7 +319,7 @@ export const CvParserTab: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Raw Resume Content / Text *</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Raw Resume Content / Text *</label>
               <textarea
                 required
                 rows={10}
@@ -342,16 +334,16 @@ export const CvParserTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsUploadModalOpen(false)}
-                className="px-4 py-2 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isParsing}
-                className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white rounded-lg text-xs font-bold cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white rounded-lg text-xs font-medium cursor-pointer flex items-center gap-1.5"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Bot className="h-3.5 w-3.5" />
                 <span>{isParsing ? 'Parsing with AI...' : 'Parse & Extract Entities'}</span>
               </button>
             </div>
@@ -370,10 +362,10 @@ export const CvParserTab: React.FC = () => {
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900">{viewingCv.name}</h4>
-                  <p className="text-xs text-slate-500 font-bold">{viewingCv.title}</p>
+                  <h4 className="text-sm font-medium text-slate-900">{viewingCv.name}</h4>
+                  <p className="text-xs text-slate-500 font-medium">{viewingCv.title}</p>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200">
+                <span className="px-2.5 py-0.5 rounded-sm text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                   AI Parsed
                 </span>
               </div>
@@ -396,7 +388,7 @@ export const CvParserTab: React.FC = () => {
 
             {viewingCv.summary && (
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Summary</label>
+                <label className="block text-[11px] font-medium text-slate-500 mb-1">Summary</label>
                 <p className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-slate-700">
                   {viewingCv.summary}
                 </p>
@@ -404,13 +396,13 @@ export const CvParserTab: React.FC = () => {
             )}
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+              <label className="block text-[11px] font-medium text-slate-500 mb-1">
                 Extracted Skills ({viewingCv.skills?.length || 0})
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {viewingCv.skills && viewingCv.skills.length > 0 ? (
                   viewingCv.skills.map((sk) => (
-                    <span key={sk} className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[10px] flex items-center gap-1">
+                    <span key={sk} className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium text-[11px] flex items-center gap-1">
                       <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                       {sk}
                     </span>
@@ -423,19 +415,19 @@ export const CvParserTab: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-500 uppercase">Experience</span>
-                <p className="font-bold text-slate-800 mt-0.5">{viewingCv.experienceYears || 0} Years</p>
+                <span className="text-[11px] font-medium text-slate-500">Experience</span>
+                <p className="font-medium text-slate-800 mt-0.5">{viewingCv.experienceYears || 0} Years</p>
               </div>
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-500 uppercase">Education</span>
-                <p className="font-bold text-slate-800 mt-0.5">{viewingCv.education || 'N/A'}</p>
+                <span className="text-[11px] font-medium text-slate-500">Education</span>
+                <p className="font-medium text-slate-800 mt-0.5">{viewingCv.education || 'N/A'}</p>
               </div>
             </div>
 
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setViewingCv(null)}
-                className="px-4 py-2 bg-[#0473b8] text-white rounded-lg text-xs font-bold hover:bg-[#03629e] cursor-pointer"
+                className="px-4 py-2 bg-[#006666] text-white rounded-lg text-xs font-medium hover:bg-[#004848] cursor-pointer"
               >
                 Close
               </button>

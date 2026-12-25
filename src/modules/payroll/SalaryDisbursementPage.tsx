@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, RefreshCw, DollarSign, TrendingUp, CheckCircle2, Clock, Plus, ChevronLeft, ChevronRight, Eye, Printer, Send, CreditCard, User } from 'lucide-react';
+import { Search, RefreshCw, DollarSign, TrendingUp, CheckCircle2, Clock, Plus, ChevronLeft, ChevronRight, Eye, Printer, Send, CreditCard } from 'lucide-react';
 import { salaryDisbursementService, getEmployees } from '../../services/payrollService';
 import { SalaryDisbursement, DisbursementSummary, EmployeeReference } from '../../types/payroll';
 import Loader from '../../components/common/Loader';
@@ -8,9 +8,9 @@ import Badge from '../../components/common/Badge';
 import Modal from '../../components/common/Modal';
 import { useToast } from '../../hooks/useToast';
 import PayrollAIFloat from './PayrollAIFloat';
+import { useDepartmentNames } from '../../hooks/useLookupOptions';
 
 const STATUSES = ['All', 'Paid', 'Pending', 'Processing', 'Failed'];
-const DEPARTMENTS = ['All', 'Marketing', 'Engineering', 'Sales', 'HR', 'Operations', 'Finance', 'Product'];
 const METHODS = ['Bank Transfer', 'Cash', 'Cheque', 'Stripe', 'PayPal'];
 const PAGE_SIZE = 10;
 
@@ -44,6 +44,7 @@ const statusBadgeVariant = (status: string) => {
 };
 
 export const SalaryDisbursementPage: React.FC = () => {
+  const DEPARTMENTS = ['All', ...useDepartmentNames()];
   const toast = useToast();
   const [items, setItems] = useState<SalaryDisbursement[]>([]);
   const [total, setTotal] = useState(0);
@@ -145,7 +146,7 @@ export const SalaryDisbursementPage: React.FC = () => {
         method: form.method as any,
         notes: form.notes || undefined,
       });
-      toast.success('Disbursement record created!');
+      toast.success('Disbursement record created');
       setShowModal(false);
       setForm(initialForm);
       setSelectedEmpId('');
@@ -193,7 +194,7 @@ export const SalaryDisbursementPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 m-0">Salary Disbursement</h1>
+          <h1 className="text-xl font-medium text-slate-900 m-0">Salary Disbursement</h1>
           <p className="text-xs text-slate-500 mt-1">Manage and execute salary payments via Bank Transfer, Cash, Cheque, Stripe, and PayPal.</p>
         </div>
         <button
@@ -203,7 +204,7 @@ export const SalaryDisbursementPage: React.FC = () => {
             setFormErrors({});
             setShowModal(true);
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white text-xs font-bold rounded-lg shadow-sm hover:opacity-90 cursor-pointer shrink-0"
+          className="flex items-center gap-2 px-4 py-2 bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm hover:opacity-90 cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" />
           Add Record
@@ -224,8 +225,8 @@ export const SalaryDisbursementPage: React.FC = () => {
                 <Icon className={`h-5 w-5 ${color}`} />
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{label}</p>
-                <p className={`text-sm font-extrabold ${color}`}>{value}</p>
+                <p className="text-[11px] font-medium text-slate-500">{label}</p>
+                <p className={`text-sm font-semibold ${color}`}>{value}</p>
               </div>
             </div>
           ))}
@@ -274,7 +275,7 @@ export const SalaryDisbursementPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm text-slate-700">
-              <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+              <thead className="bg-slate-50 text-xs font-medium text-slate-500 border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-4">Employee</th>
                   <th className="px-6 py-4">Department</th>
@@ -292,13 +293,13 @@ export const SalaryDisbursementPage: React.FC = () => {
                   <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="font-semibold text-slate-800">{item.employeeName}</div>
-                      <div className="text-[10px] text-slate-400">{item.disbursementId || item.id}</div>
+                      <div className="text-[11px] text-slate-400">{item.disbursementId || item.id}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-500">{item.department}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-600 font-medium">{item.period}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-xs font-semibold text-slate-700">${item.grossAmount.toLocaleString()}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-xs text-rose-600 font-medium">-${item.deductions.toLocaleString()}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-xs font-bold text-emerald-700">${item.netAmount.toLocaleString()}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-xs font-medium text-emerald-700">${item.netAmount.toLocaleString()}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-600 font-medium">
                       <span className="px-2 py-0.5 bg-slate-100 rounded text-[11px]">{item.method}</span>
                     </td>
@@ -310,7 +311,7 @@ export const SalaryDisbursementPage: React.FC = () => {
                         {item.status === 'Pending' ? (
                           <button
                             onClick={() => openDisburseModal(item)}
-                            className="flex items-center gap-1.5 px-3 py-1 bg-[#004848] text-white text-xs font-bold rounded-lg hover:bg-[#003333] cursor-pointer"
+                            className="flex items-center gap-1.5 px-3 py-1 bg-[#004848] text-white text-xs font-medium rounded-lg hover:bg-[#003333] cursor-pointer"
                           >
                             <Send className="h-3 w-3" />
                             Disburse
@@ -350,7 +351,7 @@ export const SalaryDisbursementPage: React.FC = () => {
                 <button
                   key={p}
                   onClick={() => setPage(p)}
-                  className={`px-3 py-1 text-xs font-bold border rounded-md cursor-pointer ${
+                  className={`px-3 py-1 text-xs font-medium border rounded-md cursor-pointer ${
                     page === p ? 'bg-[#004848] text-white border-[#004848]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
@@ -403,7 +404,7 @@ export const SalaryDisbursementPage: React.FC = () => {
                   formErrors.employeeName ? 'border-red-400' : 'border-slate-200'
                 }`}
               />
-              {formErrors.employeeName && <p className="text-[10px] text-red-500 mt-1">{formErrors.employeeName}</p>}
+              {formErrors.employeeName && <p className="text-[11px] text-red-500 mt-1">{formErrors.employeeName}</p>}
             </div>
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Department</label>
@@ -459,7 +460,7 @@ export const SalaryDisbursementPage: React.FC = () => {
                   formErrors.grossAmount ? 'border-red-400' : 'border-slate-200'
                 }`}
               />
-              {formErrors.grossAmount && <p className="text-[10px] text-red-500 mt-1">{formErrors.grossAmount}</p>}
+              {formErrors.grossAmount && <p className="text-[11px] text-red-500 mt-1">{formErrors.grossAmount}</p>}
             </div>
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Deductions (USD)</label>
@@ -477,7 +478,7 @@ export const SalaryDisbursementPage: React.FC = () => {
           {form.grossAmount && (
             <div className="bg-slate-50 rounded-lg p-3 text-xs font-semibold text-slate-700 flex justify-between items-center">
               <span>Calculated Net Payout:</span>
-              <span className="text-emerald-700 font-extrabold text-sm">
+              <span className="text-emerald-700 font-semibold text-sm">
                 ${Math.max(0, Number(form.grossAmount) - (Number(form.deductions) || 0)).toLocaleString()}
               </span>
             </div>
@@ -497,14 +498,14 @@ export const SalaryDisbursementPage: React.FC = () => {
           <div className="flex justify-end gap-3 pt-2">
             <button
               onClick={() => setShowModal(false)}
-              className="px-5 py-2 border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-5 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleCreate}
               disabled={isSubmitting}
-              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg cursor-pointer disabled:opacity-60"
+              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg cursor-pointer disabled:opacity-60"
             >
               {isSubmitting ? 'Creating...' : 'Create Record'}
             </button>
@@ -521,12 +522,12 @@ export const SalaryDisbursementPage: React.FC = () => {
         {disburseTarget && (
           <div className="space-y-4 text-xs">
             <div className="bg-teal-50 border border-teal-100 rounded-lg p-3 space-y-1">
-              <p className="font-bold text-[#004848] text-sm">Disburse Salary to {disburseTarget.employeeName}</p>
+              <p className="font-medium text-[#004848] text-sm">Disburse Salary to {disburseTarget.employeeName}</p>
               <div className="flex justify-between text-slate-700 pt-1">
                 <span>Period: <strong>{disburseTarget.period}</strong></span>
                 <span>Method: <strong>{disburseTarget.method}</strong></span>
               </div>
-              <div className="flex justify-between text-slate-900 font-bold text-sm pt-1 border-t border-teal-200/50">
+              <div className="flex justify-between text-slate-900 font-medium text-sm pt-1 border-t border-teal-200/50">
                 <span>Total Net Payout:</span>
                 <span className="text-emerald-700">${disburseTarget.netAmount.toLocaleString()}</span>
               </div>
@@ -557,14 +558,14 @@ export const SalaryDisbursementPage: React.FC = () => {
             <div className="flex justify-end gap-3 pt-2">
               <button
                 onClick={() => setDisburseTarget(null)}
-                className="px-5 py-2 border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 cursor-pointer"
+                className="px-5 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmDisburse}
                 disabled={isDisbursing}
-                className="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
+                className="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
               >
                 <CreditCard className="h-4 w-4" />
                 {isDisbursing ? 'Processing...' : 'Confirm & Disburse'}
@@ -585,39 +586,39 @@ export const SalaryDisbursementPage: React.FC = () => {
             <div ref={receiptRef} className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
-                  <h3 className="font-extrabold text-slate-900 text-base">HUREMASO HRMS</h3>
-                  <p className="text-[10px] text-slate-400">Official Salary Payment Receipt</p>
+                  <h3 className="font-semibold text-slate-900 text-base">HUREMASO HRMS</h3>
+                  <p className="text-[11px] text-slate-400">Official Salary Payment Receipt</p>
                 </div>
                 <div className="text-right">
                   <Badge variant="success" size="sm">PAID</Badge>
-                  <p className="text-[10px] font-mono text-slate-400 mt-1">{receiptItem.disbursementId || receiptItem.id}</p>
+                  <p className="text-[11px] font-mono text-slate-400 mt-1">{receiptItem.disbursementId || receiptItem.id}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-[11px]">
                 <div>
                   <span className="text-slate-400 font-medium">Employee Name</span>
-                  <p className="font-bold text-slate-800">{receiptItem.employeeName}</p>
+                  <p className="font-medium text-slate-800">{receiptItem.employeeName}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Department</span>
-                  <p className="font-bold text-slate-800">{receiptItem.department}</p>
+                  <p className="font-medium text-slate-800">{receiptItem.department}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Pay Period</span>
-                  <p className="font-bold text-slate-800">{receiptItem.period}</p>
+                  <p className="font-medium text-slate-800">{receiptItem.period}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Disbursed Date</span>
-                  <p className="font-bold text-slate-800">{receiptItem.disbursedAt || new Date().toLocaleDateString()}</p>
+                  <p className="font-medium text-slate-800">{receiptItem.disbursedAt || new Date().toLocaleDateString()}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Payment Method</span>
-                  <p className="font-bold text-slate-800">{receiptItem.method}</p>
+                  <p className="font-medium text-slate-800">{receiptItem.method}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Transaction Reference</span>
-                  <p className="font-mono font-bold text-slate-800">{receiptItem.transactionReference || 'N/A'}</p>
+                  <p className="font-mono font-medium text-slate-800">{receiptItem.transactionReference || 'N/A'}</p>
                 </div>
               </div>
 
@@ -630,7 +631,7 @@ export const SalaryDisbursementPage: React.FC = () => {
                   <span>Total Deductions:</span>
                   <span className="font-semibold">-${receiptItem.deductions.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-slate-900 font-extrabold text-sm border-t border-slate-100 pt-2">
+                <div className="flex justify-between text-slate-900 font-semibold text-sm border-t border-slate-100 pt-2">
                   <span>Total Net Paid:</span>
                   <span className="text-emerald-700">${receiptItem.netAmount.toLocaleString()}</span>
                 </div>
@@ -646,13 +647,13 @@ export const SalaryDisbursementPage: React.FC = () => {
             <div className="flex justify-end gap-3 pt-2">
               <button
                 onClick={handlePrintReceipt}
-                className="flex items-center gap-1.5 px-4 py-2 border border-slate-300 rounded-lg text-slate-700 font-bold hover:bg-slate-50 cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 border border-slate-300 rounded-lg text-slate-700 font-medium hover:bg-slate-50 cursor-pointer"
               >
                 <Printer className="h-4 w-4" /> Print Receipt
               </button>
               <button
                 onClick={() => setReceiptItem(null)}
-                className="px-5 py-2 bg-[#004848] text-white font-bold rounded-lg cursor-pointer"
+                className="px-5 py-2 bg-[#004848] text-white font-medium rounded-lg cursor-pointer"
               >
                 Done
               </button>

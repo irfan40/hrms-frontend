@@ -1,46 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
-import {
-  UserMinus,
-  Sparkles,
-  FileText,
-  Laptop,
-  User,
-  Award,
-  Globe,
-  ShieldCheck,
-  BarChart3,
-  Send,
-  CheckCircle2,
-  Clock,
-  Download,
-  Lock,
-  FileCheck,
-  Car,
-  Plane,
-  DollarSign,
-  Briefcase,
-  History,
-  AlertCircle,
-  CheckSquare,
-  RotateCcw,
-  TrendingUp,
-  Activity,
-  Layers,
-  Heart,
-  Plus,
-  RefreshCw,
-  Search,
-  Check,
-  X,
-  CreditCard,
-  Building,
-  UserCheck,
-  Phone,
-  Mail,
-  Edit3,
-  Trash2
-} from 'lucide-react';
+import { UserMinus, User, Send, Download, History, Plus, RefreshCw, Check, X, Bot } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import Modal from '../../components/common/Modal';
 import {
@@ -175,17 +135,17 @@ export const EmployeeOffBoardingPage: React.FC = () => {
   // Sync active record with document studio inputs
   useEffect(() => {
     if (selectedRecord) {
-      setDocNoticeDuration(selectedRecord.documents?.resignationLetter?.noticeDuration || '30 Days (Standard)');
-      setDocReasonText(selectedRecord.documents?.resignationLetter?.reason || 'Pursuing higher studies & career transition');
+      setDocNoticeDuration(selectedRecord.documents?.resignationLetter?.noticeDuration || '');
+      setDocReasonText(selectedRecord.documents?.resignationLetter?.reason || '');
       setResignationDateInput(selectedRecord.documents?.resignationLetter?.resignationDate || selectedRecord.resignationDate || new Date().toISOString().split('T')[0]);
       setLastWorkingDateInput(selectedRecord.documents?.resignationLetter?.lastWorkingDate || selectedRecord.lastWorkingDate || selectedRecord.exitDate || '');
       setResignationLetterBody(selectedRecord.documents?.resignationLetter?.letterContent ||
-        `Dear Management,\n\nPlease accept this letter as formal notification of my resignation from the position of ${selectedRecord.role} at Huremaso Global, effective ${selectedRecord.exitDate}.\n\nNotice Period: ${selectedRecord.documents?.resignationLetter?.noticeDuration || '30 Days'}\nReason: ${selectedRecord.documents?.resignationLetter?.reason || 'Career transition'}\n\nThank you for the guidance and opportunities during my tenure.\n\nSincerely,\n${selectedRecord.employeeName}`);
+        `Dear Management,\n\nPlease accept this letter as formal notification of my resignation from the position of ${selectedRecord.role} at Huremaso Global, effective ${selectedRecord.exitDate}.\n\nNotice Period: ${selectedRecord.documents?.resignationLetter?.noticeDuration || '—'}\nReason: ${selectedRecord.documents?.resignationLetter?.reason || '—'}\n\nThank you for the guidance and opportunities during my tenure.\n\nSincerely,\n${selectedRecord.employeeName}`);
 
-      setTermType(selectedRecord.documents?.terminationLetter?.terminationType || selectedRecord.separationType || 'Mutual Separation Agreement');
-      setTermReasonText(selectedRecord.documents?.terminationLetter?.terminationReason || 'Organizational restructuring agreement');
+      setTermType(selectedRecord.documents?.terminationLetter?.terminationType || selectedRecord.separationType || '');
+      setTermReasonText(selectedRecord.documents?.terminationLetter?.terminationReason || '');
       setTermEffectiveDate(selectedRecord.documents?.terminationLetter?.effectiveDate || selectedRecord.exitDate || '');
-      setSeveranceText(selectedRecord.documents?.terminationLetter?.severanceDetails || 'Includes 2 months severance pay, COBRA health continuation, and standard release.');
+      setSeveranceText(selectedRecord.documents?.terminationLetter?.severanceDetails || '');
       setTerminationLetterBody(selectedRecord.documents?.terminationLetter?.letterContent ||
         `Dear ${selectedRecord.employeeName},\n\nThis letter confirms your separation from Huremaso Global from the position of ${selectedRecord.role}, effective ${selectedRecord.exitDate}.\n\nSeparation Type: ${selectedRecord.separationType}\nSeverance Details: 2 Months Severance Pay & COBRA Health Continuation.\n\nSincerely,\nHuremaso HR Operations`);
     }
@@ -235,7 +195,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
       });
       setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
       setResignationLetterBody(generatedContent);
-      toast.success(autoSubmit ? `Resignation letter approved for ${selectedRecord.employeeName}!` : `Resignation letter drafted & saved!`);
+      toast.success(autoSubmit ? `Resignation letter approved for ${selectedRecord.employeeName}!` : `Resignation letter drafted & saved`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to draft resignation letter';
       toast.error(msg);
@@ -262,7 +222,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
       });
       setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
       setTerminationLetterBody(generatedContent);
-      toast.success(autoIssue ? `Termination letter issued for ${selectedRecord.employeeName}!` : `Termination letter drafted & saved!`);
+      toast.success(autoIssue ? `Termination letter issued for ${selectedRecord.employeeName}!` : `Termination letter drafted & saved`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to draft termination letter';
       toast.error(msg);
@@ -288,7 +248,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
         history: [...currentHistory, historyItem],
       });
       setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-      toast.success('Career milestone added to timeline!');
+      toast.success('Career milestone added to timeline');
       setShowAddMilestoneModal(false);
       setNewMilestonePosition('');
       setNewMilestoneDetail('');
@@ -313,7 +273,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
         appraisals: [...currentAppraisals, appraisalItem],
       });
       setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-      toast.success('Retrospective appraisal feedback recorded!');
+      toast.success('Retrospective appraisal feedback recorded');
       setShowAddAppraisalModal(false);
       setNewAppraisalFeedback('');
       setNewAppraisalAchievements('');
@@ -340,7 +300,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
         references: [...currentRefs, refItem],
       });
       setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-      toast.success('Professional reference contact recorded!');
+      toast.success('Professional reference contact recorded');
       setShowAddReferenceModal(false);
       setNewRefName('');
       setNewRefContact('');
@@ -457,7 +417,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
         totalDeductions: (selectedRecord.assets?.totalDeductions || 0) + cost,
       });
       setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-      toast.success(`Missing asset logged & $${cost} deduction applied to F&F!`);
+      toast.success(`Missing asset logged & $${cost} deduction applied to F&F`);
       setShowAddMissingAssetModal(false);
       setNewMissingName('');
       setNewMissingExplanation('');
@@ -476,7 +436,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
         inspectionPassed: true,
       });
       setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-      toast.success('IT & Asset Clearance signed off successfully!');
+      toast.success('IT & Asset Clearance signed off successfully');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to sign off IT clearance';
       toast.error(msg);
@@ -516,7 +476,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
     try {
       const updated = await offboardingService.updateCustomFields(selectedRecord.id, [...currentFields, newField]);
       setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-      toast.success(`Custom field "${newField.label}" saved!`);
+      toast.success(`Custom field "${newField.label}" saved`);
       setShowAddCustomFieldModal(false);
       setNewCustomKey('');
       setNewCustomLabel('');
@@ -576,13 +536,13 @@ export const EmployeeOffBoardingPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Top Banner */}
-      <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="page-banner flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-bold uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-medium mb-2">
             <UserMinus className="h-3.5 w-3.5 text-teal-300" />
             <span>Off-Boarding & Separation Hub</span>
           </div>
-          <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">
+          <h1 className="text-xl md:text-2xl font-semibold text-white m-0">
             {isDocument && 'Off-Boarding Document Studio'}
             {isPerformance && 'Performance Retrospective'}
             {isSettlement && 'Final Financial Settlement (F&F)'}
@@ -599,7 +559,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
         <div className="flex items-center gap-2.5 self-start md:self-auto">
           <button
             onClick={() => setShowNewModal(true)}
-            className="px-4 py-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-xs rounded-xl shadow transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Initiate Offboarding</span>
@@ -621,12 +581,12 @@ export const EmployeeOffBoardingPage: React.FC = () => {
             <User className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Offboarding Case</div>
+            <div className="text-[11px] font-medium text-slate-500">Active Offboarding Case</div>
             <div className="flex items-center gap-2">
               <select
                 value={selectedRecordId}
                 onChange={(e) => setSelectedRecordId(e.target.value)}
-                className="font-extrabold text-slate-900 bg-transparent text-sm outline-none cursor-pointer border-b border-dashed border-slate-300 pb-0.5 focus:border-[#004848]"
+                className="font-semibold text-slate-900 bg-transparent text-sm outline-none cursor-pointer border-b border-dashed border-slate-300 pb-0.5 focus:border-[#004848]"
               >
                 {records.map((rec) => (
                   <option key={rec.id || rec._id} value={rec.id || rec._id}>
@@ -640,7 +600,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                 <select
                   value={selectedRecord.status}
                   onChange={(e) => handleUpdateRecordStatus(e.target.value as OffboardingStatus)}
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border outline-none cursor-pointer ${
+                  className={`px-2.5 py-0.5 rounded-sm text-[11px] font-semibold border outline-none cursor-pointer ${
                     selectedRecord.status === 'Completed' || selectedRecord.status === 'Settled'
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : selectedRecord.status === 'Cancelled'
@@ -701,9 +661,9 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <button
                 key={t.id}
                 onClick={() => setDocTab(t.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                   docTab === t.id
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -717,42 +677,42 @@ export const EmployeeOffBoardingPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-150 pb-3">
-                  <div className="flex items-center gap-2 text-purple-700 font-bold text-xs">
-                    <Sparkles className="h-4 w-4 text-purple-600" />
-                    <span className="text-sm font-extrabold text-slate-900">AI Resignation Letter Studio</span>
+                  <div className="flex items-center gap-2 text-purple-700 font-medium text-xs">
+                    <Bot className="h-4 w-4 text-purple-600" />
+                    <span className="text-sm font-semibold text-slate-900">AI Resignation Letter Studio</span>
                   </div>
-                  <span className="px-3 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-full text-[11px] font-extrabold">Legal AI Studio</span>
+                  <span className="px-3 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-sm text-[11px] font-semibold">Legal AI Studio</span>
                 </div>
 
                 <div className="space-y-3.5 text-xs font-semibold text-slate-700">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Employee Name</label>
+                      <label className="block mb-1 font-medium text-slate-800">Employee Name</label>
                       <input
                         type="text"
                         disabled
                         value={selectedRecord?.employeeName || ''}
-                        className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 cursor-not-allowed"
+                        className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 cursor-not-allowed"
                       />
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Role / Position</label>
+                      <label className="block mb-1 font-medium text-slate-800">Role / Position</label>
                       <input
                         type="text"
                         disabled
                         value={selectedRecord?.role || ''}
-                        className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 cursor-not-allowed"
+                        className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 cursor-not-allowed"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Notice Period</label>
+                      <label className="block mb-1 font-medium text-slate-800">Notice Period</label>
                       <select
                         value={docNoticeDuration}
                         onChange={(e) => setDocNoticeDuration(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                       >
                         <option>30 Days (Standard)</option>
                         <option>60 Days (Executive)</option>
@@ -761,38 +721,38 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Resignation Date</label>
+                      <label className="block mb-1 font-medium text-slate-800">Resignation Date</label>
                       <input
                         type="text"
                         value={resignationDateInput}
                         onChange={(e) => setResignationDateInput(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                       />
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Last Working Date</label>
+                      <label className="block mb-1 font-medium text-slate-800">Last Working Date</label>
                       <input
                         type="text"
                         value={lastWorkingDateInput}
                         onChange={(e) => setLastWorkingDateInput(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block mb-1 font-bold text-slate-800">Resignation Reason</label>
+                    <label className="block mb-1 font-medium text-slate-800">Resignation Reason</label>
                     <input
                       type="text"
                       value={docReasonText}
                       onChange={(e) => setDocReasonText(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                     />
                   </div>
 
                   <div>
                     <div className="flex justify-between items-center mb-1">
-                      <label className="font-bold text-slate-800">Editable Resignation Letter Body</label>
+                      <label className="font-medium text-slate-800">Editable Resignation Letter Body</label>
                       <span className="text-[11px] text-purple-600 font-semibold">Editable Draft</span>
                     </div>
                     <textarea
@@ -807,15 +767,15 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                     <button
                       onClick={() => handleDraftResignation(false)}
                       disabled={isDraftingDoc}
-                      className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 bg-[#004848] hover: text-white font-medium text-xs rounded-xl shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
-                      <Sparkles className="h-4 w-4" />
+                      <Bot className="h-4 w-4" />
                       <span>{isDraftingDoc ? 'Drafting...' : 'Save Draft Content'}</span>
                     </button>
                     <button
                       onClick={() => handleDraftResignation(true)}
                       disabled={isDraftingDoc}
-                      className="px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium text-xs rounded-xl shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <Check className="h-4 w-4" />
                       <span>Submit & Approve Resignation</span>
@@ -826,18 +786,18 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
               {/* Status Card */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-                <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Document Status & Export</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Document Status & Export</h3>
                 <div className="space-y-3 text-xs">
                   <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
                     <div className="text-slate-400 font-semibold">Resignation Status</div>
-                    <div className="text-sm font-extrabold text-purple-700">
+                    <div className="text-sm font-semibold text-purple-700">
                       {selectedRecord?.documents?.resignationLetter?.status || 'Drafted'}
                     </div>
                   </div>
                   <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
                     <div className="text-slate-400 font-semibold">Effective Last Day</div>
-                    <div className="font-bold text-slate-800">
-                      {selectedRecord?.documents?.resignationLetter?.lastWorkingDate || selectedRecord?.exitDate || '30 Days Notice'}
+                    <div className="font-medium text-slate-800">
+                      {selectedRecord?.documents?.resignationLetter?.lastWorkingDate || selectedRecord?.exitDate || '—'}
                     </div>
                   </div>
                   <button
@@ -850,7 +810,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                       a.click();
                       toast.success(`Resignation document downloaded for ${selectedRecord?.employeeName}`);
                     }}
-                    className="w-full py-2.5 bg-[#004848] hover:bg-[#006666] text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2.5 bg-[#004848] hover:bg-[#006666] text-white font-medium text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Download className="h-4 w-4" />
                     <span>Download Resignation Letter</span>
@@ -865,30 +825,30 @@ export const EmployeeOffBoardingPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-150 pb-3">
-                  <div className="flex items-center gap-2 text-purple-700 font-bold text-xs">
-                    <Sparkles className="h-4 w-4 text-purple-600" />
-                    <span className="text-sm font-extrabold text-slate-900">AI Termination Letter Generator</span>
+                  <div className="flex items-center gap-2 text-purple-700 font-medium text-xs">
+                    <Bot className="h-4 w-4 text-purple-600" />
+                    <span className="text-sm font-semibold text-slate-900">AI Termination Letter Generator</span>
                   </div>
-                  <span className="px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-full text-[11px] font-extrabold">Executive Separation</span>
+                  <span className="px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-sm text-[11px] font-semibold">Executive Separation</span>
                 </div>
 
                 <div className="space-y-3.5 text-xs font-semibold text-slate-700">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Target Employee</label>
+                      <label className="block mb-1 font-medium text-slate-800">Target Employee</label>
                       <input
                         type="text"
                         disabled
                         value={`${selectedRecord?.employeeName || ''} (${selectedRecord?.role || ''})`}
-                        className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 cursor-not-allowed"
+                        className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 cursor-not-allowed"
                       />
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Termination Type</label>
+                      <label className="block mb-1 font-medium text-slate-800">Termination Type</label>
                       <select
                         value={termType}
                         onChange={(e) => setTermType(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                       >
                         <option>Mutual Separation Agreement</option>
                         <option>Redundancy / Structural Restructure</option>
@@ -901,27 +861,27 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Termination Reason</label>
+                      <label className="block mb-1 font-medium text-slate-800">Termination Reason</label>
                       <input
                         type="text"
                         value={termReasonText}
                         onChange={(e) => setTermReasonText(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                       />
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Effective Termination Date</label>
+                      <label className="block mb-1 font-medium text-slate-800">Effective Termination Date</label>
                       <input
                         type="text"
                         value={termEffectiveDate}
                         onChange={(e) => setTermEffectiveDate(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block mb-1 font-bold text-slate-800">Severance & Separation Clauses</label>
+                    <label className="block mb-1 font-medium text-slate-800">Severance & Separation Clauses</label>
                     <textarea
                       rows={2}
                       value={severanceText}
@@ -932,7 +892,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
                   <div>
                     <div className="flex justify-between items-center mb-1">
-                      <label className="font-bold text-slate-800">Editable Termination Letter Body</label>
+                      <label className="font-medium text-slate-800">Editable Termination Letter Body</label>
                       <span className="text-[11px] text-purple-600 font-semibold">Editable Draft</span>
                     </div>
                     <textarea
@@ -947,15 +907,15 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                     <button
                       onClick={() => handleDraftTermination(false)}
                       disabled={isDraftingDoc}
-                      className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 bg-[#004848] hover: text-white font-medium text-xs rounded-xl shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
-                      <Sparkles className="h-4 w-4" />
+                      <Bot className="h-4 w-4" />
                       <span>{isDraftingDoc ? 'Drafting...' : 'Save Draft Content'}</span>
                     </button>
                     <button
                       onClick={() => handleDraftTermination(true)}
                       disabled={isDraftingDoc}
-                      className="px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium text-xs rounded-xl shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <Send className="h-4 w-4" />
                       <span>Issue Official Termination Letter</span>
@@ -966,17 +926,17 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
               {/* Status Card */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-                <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Termination Status & Export</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Termination Status & Export</h3>
                 <div className="space-y-3 text-xs">
                   <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
                     <div className="text-slate-400 font-semibold">Separation Status</div>
-                    <div className="text-sm font-extrabold text-red-700">
+                    <div className="text-sm font-semibold text-red-700">
                       {selectedRecord?.documents?.terminationLetter?.status || 'Drafted'}
                     </div>
                   </div>
                   <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
                     <div className="text-slate-400 font-semibold">Effective Date</div>
-                    <div className="font-bold text-slate-800">
+                    <div className="font-medium text-slate-800">
                       {selectedRecord?.documents?.terminationLetter?.effectiveDate || selectedRecord?.exitDate || 'Pending'}
                     </div>
                   </div>
@@ -990,7 +950,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                       a.click();
                       toast.success(`Termination document downloaded for ${selectedRecord?.employeeName}`);
                     }}
-                    className="w-full py-2.5 bg-[#004848] hover:bg-[#006666] text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2.5 bg-[#004848] hover:bg-[#006666] text-white font-medium text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Download className="h-4 w-4" />
                     <span>Download Termination Document</span>
@@ -1015,9 +975,9 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <button
                 key={t.id}
                 onClick={() => setPerfTab(t.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                   perfTab === t.id
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -1030,12 +990,12 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {perfTab === 'history' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-150 pb-3">
-                <h3 className="text-sm font-bold text-slate-900 m-0">
+                <h3 className="text-sm font-medium text-slate-900 m-0">
                   Career Progression & Promotions Timeline for {selectedRecord?.employeeName}
                 </h3>
                 <button
                   onClick={() => setShowAddMilestoneModal(true)}
-                  className="px-3 py-1.5 bg-[#004848] hover:bg-[#006666] text-white font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="px-3 py-1.5 bg-[#004848] hover:bg-[#006666] text-white font-medium text-xs rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Career Milestone</span>
@@ -1055,11 +1015,11 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                     <div className="flex items-center gap-3">
                       <History className="h-4 w-4 text-[#004848]" />
                       <div>
-                        <h4 className="text-xs font-bold text-slate-900 m-0">{m.position} • {m.department} ({m.period})</h4>
+                        <h4 className="text-xs font-medium text-slate-900 m-0">{m.position} • {m.department} ({m.period})</h4>
                         <p className="text-[11px] text-slate-500 font-semibold mt-0.5">{m.details}</p>
                       </div>
                     </div>
-                    <span className="px-3 py-1 bg-teal-50 text-teal-800 border border-teal-200 rounded-full text-xs font-extrabold">{m.type}</span>
+                    <span className="px-3 py-1 bg-teal-50 text-teal-800 border border-teal-200 rounded-lg text-xs font-semibold">{m.type}</span>
                   </div>
                 ))}
               </div>
@@ -1070,12 +1030,12 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {perfTab === 'appraisal' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-150 pb-3">
-                <h3 className="text-sm font-bold text-slate-900 m-0">
+                <h3 className="text-sm font-medium text-slate-900 m-0">
                   Appraisal Scorecard & Retrospective Feedback ({selectedRecord?.employeeName})
                 </h3>
                 <button
                   onClick={() => setShowAddAppraisalModal(true)}
-                  className="px-3 py-1.5 bg-[#004848] hover:bg-[#006666] text-white font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="px-3 py-1.5 bg-[#004848] hover:bg-[#006666] text-white font-medium text-xs rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Retrospective Feedback</span>
@@ -1084,27 +1044,27 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Overall Rating</span>
-                  <div className="text-2xl font-extrabold text-[#004848]">
+                  <span className="text-xs font-medium text-slate-500">Overall Rating</span>
+                  <div className="text-2xl font-semibold text-[#004848]">
                     {selectedRecord?.performance?.overallRating ? `${selectedRecord.performance.overallRating} / 5.0` : '4.85 / 5.0'}
                   </div>
-                  <span className="text-[11px] text-emerald-600 font-bold">Consistently Exceeded Expectations</span>
+                  <span className="text-[11px] text-emerald-600 font-medium">Consistently Exceeded Expectations</span>
                 </div>
                 <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Exit Assessment Score</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
-                    {selectedRecord?.performance?.exitScore || 'Highly Recommended'}
+                  <span className="text-xs font-medium text-slate-500">Exit Assessment Score</span>
+                  <div className="text-2xl font-semibold text-slate-900">
+                    {selectedRecord?.performance?.exitScore || '—'}
                   </div>
-                  <span className="text-[11px] text-teal-600 font-bold">
+                  <span className="text-[11px] text-teal-600 font-medium">
                     {selectedRecord?.performance?.rehireEligible ? 'Eligible for Re-hire' : 'Standard Exit'}
                   </span>
                 </div>
                 <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Project Handover</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
+                  <span className="text-xs font-medium text-slate-500">Project Handover</span>
+                  <div className="text-2xl font-semibold text-slate-900">
                     {selectedRecord?.performance?.projectHandoverComplete ? '100% Cleared' : 'In Progress'}
                   </div>
-                  <span className="text-[11px] text-emerald-600 font-bold">Handover Complete</span>
+                  <span className="text-[11px] text-emerald-600 font-medium">Handover Complete</span>
                 </div>
               </div>
 
@@ -1117,7 +1077,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                 ).map((app, idx) => (
                   <div key={app.cycle + idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
                     <div className="flex justify-between items-center">
-                      <span className="text-xs font-bold text-slate-900">{app.cycle} • Rating: {app.rating} / 5.0</span>
+                      <span className="text-xs font-medium text-slate-900">{app.cycle} • Rating: {app.rating} / 5.0</span>
                       <span className="text-[11px] text-slate-400 font-mono">{app.date}</span>
                     </div>
                     <p className="text-xs text-slate-700 font-medium">Feedback: {app.managerFeedback}</p>
@@ -1133,12 +1093,12 @@ export const EmployeeOffBoardingPage: React.FC = () => {
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex justify-between items-center border-b border-slate-150 pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Professional References & Verification Contacts</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Professional References & Verification Contacts</h3>
                   <p className="text-xs text-slate-500 mt-0.5">Reference contacts for prospective background checks</p>
                 </div>
                 <button
                   onClick={() => setShowAddReferenceModal(true)}
-                  className="px-3.5 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-xl cursor-pointer hover:bg-[#006666] flex items-center gap-1.5 shadow-xs"
+                  className="px-3.5 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-xl cursor-pointer hover:bg-[#006666] flex items-center gap-1.5 shadow-xs"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Reference</span>
@@ -1155,8 +1115,8 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                 ).map((ref, idx) => (
                   <div key={ref.name + idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-2">
                     <div className="flex justify-between items-center">
-                      <h4 className="text-xs font-bold text-slate-900 m-0">{ref.name}</h4>
-                      <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-extrabold">{ref.status}</span>
+                      <h4 className="text-xs font-medium text-slate-900 m-0">{ref.name}</h4>
+                      <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-sm text-[11px] font-semibold">{ref.status}</span>
                     </div>
                     <p className="text-[11px] text-slate-600 font-semibold">{ref.designation} at {ref.company}</p>
                     <p className="text-[11px] text-slate-500 font-mono">Contact: {ref.contactInfo} • Relation: {ref.relationship}</p>
@@ -1183,9 +1143,9 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <button
                 key={t.id}
                 onClick={() => setSettlementTab(t.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                   settlementTab === t.id
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -1199,24 +1159,24 @@ export const EmployeeOffBoardingPage: React.FC = () => {
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-150 pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Full & Final (F&F) Payout Summary</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Full & Final (F&F) Payout Summary</h3>
                   <p className="text-xs text-slate-500 mt-0.5">Calculated final settlement ledger for {selectedRecord?.employeeName}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${
+                  <span className={`px-3 py-1 rounded-lg text-xs font-semibold ${
                     selectedRecord?.settlement?.status === 'Disbursed'
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                       : selectedRecord?.settlement?.status === 'Approved'
                       ? 'bg-blue-50 text-blue-700 border border-blue-200'
                       : 'bg-amber-50 text-amber-700 border border-amber-200'
                   }`}>
-                    {selectedRecord?.settlement?.status || 'Pending Audit'}
+                    {selectedRecord?.settlement?.status || '—'}
                   </span>
                   {selectedRecord?.settlement?.status !== 'Disbursed' && (
                     <button
                       onClick={() => handleUpdateSettlementStatus('Disbursed')}
                       disabled={isSaving}
-                      className="px-3.5 py-1.5 bg-[#004848] hover:bg-[#006666] text-white text-xs font-bold rounded-xl shadow cursor-pointer transition disabled:opacity-50"
+                      className="px-3.5 py-1.5 bg-[#004848] hover:bg-[#006666] text-white text-xs font-medium rounded-xl shadow cursor-pointer transition disabled:opacity-50"
                     >
                       Mark Disbursed
                     </button>
@@ -1226,32 +1186,32 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Gross Exit Payout</span>
-                  <div className="text-2xl font-extrabold text-[#004848]">
-                    ${(selectedRecord?.settlement?.grossPayout || 28450).toLocaleString()} USD
+                  <span className="text-xs font-medium text-slate-500">Gross Exit Payout</span>
+                  <div className="text-2xl font-semibold text-[#004848]">
+                    ${(selectedRecord?.settlement?.grossPayout ?? 0).toLocaleString()} USD
                   </div>
-                  <span className="text-[11px] text-emerald-600 font-bold">Audited Exit Sum</span>
+                  <span className="text-[11px] text-emerald-600 font-medium">Audited Exit Sum</span>
                 </div>
                 <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Encashable Leave Days</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
-                    {selectedRecord?.settlement?.encashableLeaveDays || 14} Days (${(selectedRecord?.settlement?.leaveEncashmentAmount || 7600).toLocaleString()})
+                  <span className="text-xs font-medium text-slate-500">Encashable Leave Days</span>
+                  <div className="text-2xl font-semibold text-slate-900">
+                    {selectedRecord?.settlement?.encashableLeaveDays ?? 0} Days (${(selectedRecord?.settlement?.leaveEncashmentAmount ?? 0).toLocaleString()})
                   </div>
-                  <span className="text-[11px] text-teal-600 font-bold">PTO Balance Encashed</span>
+                  <span className="text-[11px] text-teal-600 font-medium">PTO Balance Encashed</span>
                 </div>
                 <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Deductions (Asset/Tax)</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
+                  <span className="text-xs font-medium text-slate-500">Deductions (Asset/Tax)</span>
+                  <div className="text-2xl font-semibold text-slate-900">
                     ${(selectedRecord?.settlement?.deductions || 0).toLocaleString()}
                   </div>
-                  <span className="text-[11px] text-emerald-600 font-bold">Total Approved Deductions</span>
+                  <span className="text-[11px] text-emerald-600 font-medium">Total Approved Deductions</span>
                 </div>
                 <div className="p-4 border border-teal-200 rounded-xl bg-teal-50/60 space-y-1">
-                  <span className="text-xs font-bold text-teal-900">Net Payable Amount</span>
-                  <div className="text-2xl font-extrabold text-teal-950">
-                    ${(selectedRecord?.settlement?.netPayout || 28450).toLocaleString()} USD
+                  <span className="text-xs font-medium text-teal-900">Net Payable Amount</span>
+                  <div className="text-2xl font-semibold text-teal-950">
+                    ${(selectedRecord?.settlement?.netPayout ?? 0).toLocaleString()} USD
                   </div>
-                  <span className="text-[11px] text-teal-700 font-bold">Final Release Sum</span>
+                  <span className="text-[11px] text-teal-700 font-medium">Final Release Sum</span>
                 </div>
               </div>
 
@@ -1267,22 +1227,22 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {/* Gratuity */}
           {settlementTab === 'gratuity' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 max-w-2xl">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">
                 End of Service Gratuity Calculation for {selectedRecord?.employeeName}
               </h3>
               <div className="space-y-3 text-xs font-semibold text-slate-700">
                 <div className="p-3 border border-slate-200 rounded-xl bg-slate-50 flex justify-between items-center">
                   <span>Total Tenure Served:</span>
-                  <strong className="text-slate-900">{selectedRecord?.settlement?.tenureServed || '3 Years 6 Months'}</strong>
+                  <strong className="text-slate-900">{selectedRecord?.settlement?.tenureServed || '—'}</strong>
                 </div>
                 <div className="p-3 border border-slate-200 rounded-xl bg-slate-50 flex justify-between items-center">
                   <span>Statutory Entitlement Formula:</span>
-                  <strong className="text-slate-900">{selectedRecord?.settlement?.gratuityFormula || '21 Days per Year'}</strong>
+                  <strong className="text-slate-900">{selectedRecord?.settlement?.gratuityFormula || '—'}</strong>
                 </div>
                 <div className="p-3 border border-slate-200 rounded-xl bg-slate-50 flex justify-between items-center">
                   <span>Net Approved Gratuity Payout:</span>
-                  <strong className="text-emerald-700 text-sm font-extrabold">
-                    ${(selectedRecord?.settlement?.gratuityAmount || 14850).toLocaleString()} USD
+                  <strong className="text-emerald-700 text-sm font-semibold">
+                    ${(selectedRecord?.settlement?.gratuityAmount ?? 0).toLocaleString()} USD
                   </strong>
                 </div>
               </div>
@@ -1292,14 +1252,14 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {/* Notice Salary */}
           {settlementTab === 'notice-salary' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 max-w-2xl">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Notice Period Salary Particulars</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Notice Period Salary Particulars</h3>
               <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-900">
-                    Served Notice Period Salary ({selectedRecord?.settlement?.noticeDays || 30} Days)
+                  <span className="text-xs font-medium text-slate-900">
+                    Served Notice Period Salary ({selectedRecord?.settlement?.noticeDays ?? 0} Days)
                   </span>
-                  <span className="text-sm font-extrabold text-[#004848]">
-                    ${(selectedRecord?.settlement?.noticePeriodSalary || 13750).toLocaleString()} USD
+                  <span className="text-sm font-semibold text-[#004848]">
+                    ${(selectedRecord?.settlement?.noticePeriodSalary ?? 0).toLocaleString()} USD
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 font-medium">Fully included in final exit payout calculation.</p>
@@ -1310,14 +1270,14 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {/* Pending Salary */}
           {settlementTab === 'pending-salary' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 max-w-2xl">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Unprocessed Pending Salary & Expenses</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Unprocessed Pending Salary & Expenses</h3>
               <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex justify-between items-center">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 m-0">Pending Expenses Reimbursement</h4>
+                  <h4 className="text-xs font-medium text-slate-900 m-0">Pending Expenses Reimbursement</h4>
                   <p className="text-[11px] text-slate-500 font-semibold">Travel & Client Receipts Cleared</p>
                 </div>
-                <span className="text-sm font-extrabold text-emerald-700">
-                  ${(selectedRecord?.settlement?.pendingExpenseAmount || 1250).toLocaleString()} USD
+                <span className="text-sm font-semibold text-emerald-700">
+                  ${(selectedRecord?.settlement?.pendingExpenseAmount ?? 0).toLocaleString()} USD
                 </span>
               </div>
             </div>
@@ -1326,17 +1286,17 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {/* Other Benefits */}
           {settlementTab === 'other-benefits' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Other Custom Exit Allowances & Stock Options</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Other Custom Exit Allowances & Stock Options</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                  <h4 className="text-xs font-bold text-slate-900 m-0">Vested Stock Options Acceleration</h4>
+                  <h4 className="text-xs font-medium text-slate-900 m-0">Vested Stock Options Acceleration</h4>
                   <p className="text-[11px] text-slate-500 font-semibold">2,500 Vested Options exercisable within 90 days</p>
-                  <span className="inline-block px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-extrabold">Active Window</span>
+                  <span className="inline-block px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-sm text-[11px] font-semibold">Active Window</span>
                 </div>
                 <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                  <h4 className="text-xs font-bold text-slate-900 m-0">COBRA Health Plan Subsidy</h4>
+                  <h4 className="text-xs font-medium text-slate-900 m-0">COBRA Health Plan Subsidy</h4>
                   <p className="text-[11px] text-slate-500 font-semibold">3 Months company subsidized medical continuation</p>
-                  <span className="inline-block px-2 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-full text-[10px] font-extrabold">Approved</span>
+                  <span className="inline-block px-2 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-sm text-[11px] font-semibold">Approved</span>
                 </div>
               </div>
             </div>
@@ -1358,9 +1318,9 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <button
                 key={t.id}
                 onClick={() => setLegalTab(t.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                   legalTab === t.id
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -1372,32 +1332,32 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {legalTab === 'cheque' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 max-w-2xl">
               <div className="flex justify-between items-center border-b border-slate-150 pb-3">
-                <h3 className="text-sm font-bold text-slate-900 m-0">Legal Cheque & Payment Release Voucher</h3>
-                <span className="px-3 py-1 bg-teal-50 text-teal-800 border border-teal-200 rounded-full text-xs font-extrabold">
+                <h3 className="text-sm font-medium text-slate-900 m-0">Legal Cheque & Payment Release Voucher</h3>
+                <span className="px-3 py-1 bg-teal-50 text-teal-800 border border-teal-200 rounded-lg text-xs font-semibold">
                   {selectedRecord?.legal?.chequeStatus || 'Prepared'}
                 </span>
               </div>
               <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-900">Legal Cheque Voucher #</span>
-                  <span className="text-xs font-mono font-bold text-[#004848]">
-                    {selectedRecord?.legal?.chequeVoucherNo || 'CHQ-2026-OFF-8841'}
+                  <span className="text-xs font-medium text-slate-900">Legal Cheque Voucher #</span>
+                  <span className="text-xs font-mono font-medium text-[#004848]">
+                    {selectedRecord?.legal?.chequeVoucherNo || '—'}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-xs font-semibold">
                   <span className="text-slate-600">Cheque Release Amount:</span>
-                  <strong className="text-slate-900">${(selectedRecord?.legal?.chequeAmount || 28450).toLocaleString()} USD</strong>
+                  <strong className="text-slate-900">${(selectedRecord?.legal?.chequeAmount ?? 0).toLocaleString()} USD</strong>
                 </div>
                 <div className="pt-2 flex gap-2">
                   <button
                     onClick={() => handleUpdateLegalField({ chequeStatus: 'Issued', chequeIssueDate: new Date().toISOString().split('T')[0] })}
-                    className="px-3.5 py-1.5 bg-[#004848] hover:bg-[#003333] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition"
+                    className="px-3.5 py-1.5 bg-[#004848] hover:bg-[#003333] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition"
                   >
                     Release Cheque Voucher
                   </button>
                   <button
                     onClick={() => handleUpdateLegalField({ chequeStatus: 'Cleared', chequeClearedDate: new Date().toISOString().split('T')[0] })}
-                    className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow cursor-pointer transition"
+                    className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs rounded-xl shadow cursor-pointer transition"
                   >
                     Mark Cleared ✓
                   </button>
@@ -1408,17 +1368,17 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
           {legalTab === 'visa-cancel' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 max-w-2xl">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Labor & Residency Visa Cancellation</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Labor & Residency Visa Cancellation</h3>
               <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 m-0">Work Permit Revocation Notice</h4>
+                  <h4 className="text-xs font-medium text-slate-900 m-0">Work Permit Revocation Notice</h4>
                   <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
-                    Grace Period Active ({selectedRecord?.legal?.visaGracePeriodDays || 30} Days Remaining)
+                    Grace Period Active ({selectedRecord?.legal?.visaGracePeriodDays ?? 0} Days Remaining)
                   </p>
                 </div>
                 <button
                   onClick={() => handleUpdateLegalField({ visaCancellationStatus: 'Cancelled' })}
-                  className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-extrabold hover:bg-emerald-100 transition cursor-pointer"
+                  className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold hover:bg-emerald-100 transition cursor-pointer"
                 >
                   {selectedRecord?.legal?.visaCancellationStatus === 'Cancelled' ? 'Cancelled ✓' : 'Mark Cancelled'}
                 </button>
@@ -1428,15 +1388,15 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
           {legalTab === 'insurance' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 max-w-2xl">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Group Insurance Delisting</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Group Insurance Delisting</h3>
               <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 m-0">Health & Life Policy Cancellation Notice</h4>
+                  <h4 className="text-xs font-medium text-slate-900 m-0">Health & Life Policy Cancellation Notice</h4>
                   <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Transitioned to COBRA Individual Continuation</p>
                 </div>
                 <button
                   onClick={() => handleUpdateLegalField({ insuranceDelisted: true })}
-                  className="px-3 py-1 bg-teal-50 text-teal-800 border border-teal-200 rounded-full text-xs font-extrabold hover:bg-teal-100 transition cursor-pointer"
+                  className="px-3 py-1 bg-teal-50 text-teal-800 border border-teal-200 rounded-lg text-xs font-semibold hover:bg-teal-100 transition cursor-pointer"
                 >
                   {selectedRecord?.legal?.insuranceDelisted ? 'Delisted ✓' : 'Confirm Delist'}
                 </button>
@@ -1446,17 +1406,17 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
           {legalTab === 'pcc' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 max-w-2xl">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Police Clearance Certificate & NOC</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Police Clearance Certificate & NOC</h3>
               <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 m-0">Police Conduct Clearance (PCC) & Employer NOC</h4>
+                  <h4 className="text-xs font-medium text-slate-900 m-0">Police Conduct Clearance (PCC) & Employer NOC</h4>
                   <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
                     {selectedRecord?.legal?.nocIssued ? 'No Objection Certificate Issued' : 'Pending Verification'}
                   </p>
                 </div>
                 <button
                   onClick={() => handleUpdateLegalField({ pccStatus: 'Clear', nocIssued: true })}
-                  className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-extrabold hover:bg-emerald-100 transition cursor-pointer"
+                  className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold hover:bg-emerald-100 transition cursor-pointer"
                 >
                   {selectedRecord?.legal?.pccStatus === 'Clear' ? 'Clear ✓' : 'Verify & Clear'}
                 </button>
@@ -1482,9 +1442,9 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <button
                 key={t.id}
                 onClick={() => setAssetTab(t.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                   assetTab === t.id
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -1496,19 +1456,19 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {/* Possessed Assets */}
           {assetTab === 'possessed' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">
                 Currently Possessed Company Hardware & Tokens ({selectedRecord?.employeeName})
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {(selectedRecord?.assets?.items || []).map((a) => (
                   <div key={a.tag} className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900 m-0">{a.name}</h4>
-                      <p className="text-[10px] text-slate-400 font-mono mt-0.5">{a.tag} • Assigned: {a.assignedDate || 'Standard'}</p>
+                      <h4 className="text-xs font-medium text-slate-900 m-0">{a.name}</h4>
+                      <p className="text-[11px] text-slate-400 font-mono mt-0.5">{a.tag} • Assigned: {a.assignedDate || 'Standard'}</p>
                     </div>
                     <button
                       onClick={() => handleToggleAssetItem(a.tag, a.status === 'Returned' ? 'Possessed' : 'Returned')}
-                      className={`px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer transition ${
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition ${
                         a.status === 'Returned'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                           : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
@@ -1525,15 +1485,15 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {/* Return Log */}
           {assetTab === 'return' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Physical Asset Return Inspection Log</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Physical Asset Return Inspection Log</h3>
               <div className="space-y-3">
                 {(selectedRecord?.assets?.items || []).filter((a) => a.status === 'Returned').map((a) => (
                   <div key={a.tag} className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex justify-between items-center">
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900 m-0">{a.name} ({a.tag})</h4>
+                      <h4 className="text-xs font-medium text-slate-900 m-0">{a.name} ({a.tag})</h4>
                       <p className="text-[11px] text-slate-500 font-semibold">Returned Date: {a.returnDate || 'Recent'} • Inspected: {a.returnCondition || 'Good'}</p>
                     </div>
-                    <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-extrabold">Passed Inspection</span>
+                    <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold">Passed Inspection</span>
                   </div>
                 ))}
               </div>
@@ -1543,17 +1503,17 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {/* Dependencies / Access Revocation */}
           {assetTab === 'dependencies' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Project Handovers & Access Revocation Checklist</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Project Handovers & Access Revocation Checklist</h3>
               <div className="space-y-3">
                 {(selectedRecord?.assets?.dependencies || []).map((d) => (
                   <div key={d.task} className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-slate-900">{d.task}</span>
+                      <span className="text-xs font-medium text-slate-900">{d.task}</span>
                       <p className="text-[11px] text-slate-400 font-semibold">{d.category} Service • {d.serviceName || 'Internal'}</p>
                     </div>
                     <button
                       onClick={() => handleToggleDependency(d.task, d.status === 'Completed' || d.status === 'Signed Off' ? 'Pending' : 'Completed')}
-                      className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-extrabold hover:bg-emerald-100 transition cursor-pointer"
+                      className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold hover:bg-emerald-100 transition cursor-pointer"
                     >
                       {d.status} ✓
                     </button>
@@ -1567,10 +1527,10 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {assetTab === 'missing' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex justify-between items-center border-b border-slate-150 pb-3">
-                <h3 className="text-sm font-bold text-slate-900 m-0">Missing or Damaged Assets Audit</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">Missing or Damaged Assets Audit</h3>
                 <button
                   onClick={() => setShowAddMissingAssetModal(true)}
-                  className="px-3 py-1.5 bg-[#004848] text-white font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="px-3 py-1.5 bg-[#004848] text-white font-medium text-xs rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Log Missing Asset</span>
@@ -1586,10 +1546,10 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                   {selectedRecord.assets.missingItems.map((m, idx) => (
                     <div key={m.tag + idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex justify-between items-center">
                       <div>
-                        <h4 className="text-xs font-bold text-slate-900 m-0">{m.name} ({m.tag})</h4>
+                        <h4 className="text-xs font-medium text-slate-900 m-0">{m.name} ({m.tag})</h4>
                         <p className="text-[11px] text-slate-500 font-semibold">Investigator: {m.investigator} • Notes: {m.explanation}</p>
                       </div>
-                      <span className="px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-full text-xs font-extrabold">-${m.deductionAmount} Deducted</span>
+                      <span className="px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold">-${m.deductionAmount} Deducted</span>
                     </div>
                   ))}
                 </div>
@@ -1600,11 +1560,11 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {/* Cost Calc */}
           {assetTab === 'cost-calc' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 max-w-2xl">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Asset Depreciation & Deduction Cost Calculation</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Asset Depreciation & Deduction Cost Calculation</h3>
               <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-900">Total Asset Liability Deduction</span>
-                  <span className="text-sm font-extrabold text-[#004848]">
+                  <span className="text-xs font-medium text-slate-900">Total Asset Liability Deduction</span>
+                  <span className="text-sm font-semibold text-[#004848]">
                     ${(selectedRecord?.assets?.totalDeductions || 0).toLocaleString()} USD
                   </span>
                 </div>
@@ -1616,18 +1576,18 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {/* IT Settlement Sign-off */}
           {assetTab === 'asset-settlement' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 max-w-2xl">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">IT & Asset Clearance Sign-Off</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">IT & Asset Clearance Sign-Off</h3>
               <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex justify-between items-center">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 m-0">Head of IT Infrastructure Clearance</h4>
+                  <h4 className="text-xs font-medium text-slate-900 m-0">Head of IT Infrastructure Clearance</h4>
                   <p className="text-[11px] text-slate-500 font-semibold">
-                    {selectedRecord?.assets?.clearedBy || 'Marcus Vance'}
+                    {selectedRecord?.assets?.clearedBy || '—'}
                   </p>
                 </div>
                 <button
                   onClick={handleSignOffITClearance}
                   disabled={isSaving}
-                  className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs font-extrabold shadow cursor-pointer transition disabled:opacity-50"
+                  className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow cursor-pointer transition disabled:opacity-50"
                 >
                   {selectedRecord?.assets?.isFullyCleared ? 'Fully Cleared ✓' : 'Sign Off Clearance'}
                 </button>
@@ -1649,9 +1609,9 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <button
                 key={t.id}
                 onClick={() => setTravelTab(t.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                   travelTab === t.id
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -1662,19 +1622,19 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
           {travelTab === 'tickets' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 max-w-2xl">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">Repatriation Flight Ticket Booking</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">Repatriation Flight Ticket Booking</h3>
               <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 m-0">
-                    {selectedRecord?.travel?.airline || 'Emirates Business Class'} Return Ticket
+                  <h4 className="text-xs font-medium text-slate-900 m-0">
+                    {selectedRecord?.travel?.airline || '—'} Return Ticket
                   </h4>
                   <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
-                    Destination: {selectedRecord?.travel?.destination || 'London Heathrow (LHR)'} • {selectedRecord?.travel?.flightDate || 'Oct 15, 2026'}
+                    Destination: {selectedRecord?.travel?.destination || ''} • {selectedRecord?.travel?.flightDate || ''}
                   </p>
                 </div>
                 <button
                   onClick={() => handleUpdateTravel({ ticketStatus: 'Issued' })}
-                  className="px-3.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-extrabold hover:bg-emerald-100 transition cursor-pointer"
+                  className="px-3.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold hover:bg-emerald-100 transition cursor-pointer"
                 >
                   {selectedRecord?.travel?.ticketStatus === 'Issued' ? 'Issued ✓' : 'Issue Ticket'}
                 </button>
@@ -1685,10 +1645,10 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           {travelTab === 'misc-custom' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex justify-between items-center border-b border-slate-150 pb-3">
-                <h3 className="text-sm font-bold text-slate-900 m-0">Custom Offboarding Fields & Stipends</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">Custom Offboarding Fields & Stipends</h3>
                 <button
                   onClick={() => setShowAddCustomFieldModal(true)}
-                  className="px-3 py-1.5 bg-[#004848] text-white font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="px-3 py-1.5 bg-[#004848] text-white font-medium text-xs rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Custom Field</span>
@@ -1698,8 +1658,8 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {(selectedRecord?.customFields || []).map((f) => (
                   <div key={f.key} className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                    <span className="text-xs font-bold text-slate-500">{f.label} ({f.type})</span>
-                    <div className="text-sm font-extrabold text-[#004848]">
+                    <span className="text-xs font-medium text-slate-500">{f.label} ({f.type})</span>
+                    <div className="text-sm font-semibold text-[#004848]">
                       {typeof f.value === 'boolean' ? (f.value ? 'Active / Yes' : 'No') : String(f.value)}
                     </div>
                   </div>
@@ -1722,9 +1682,9 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <button
                 key={t.id}
                 onClick={() => setReportTab(t.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                   reportTab === t.id
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -1735,29 +1695,10 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
           {reportTab === 'reports-ai' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-150 pb-3">AI Exit Sentiment & Attrition Reports</h3>
-              <div className="space-y-3">
-                {[
-                  { title: 'Exit Interview AI Sentiment Audit.pdf', status: 'Generated by AI' },
-                  { title: 'Engineering Attrition & Key Risk Drivers Report.pdf', status: 'Ready for Review' },
-                  { title: 'Executive Asset & Non-Disclosure Clearance Log.pdf', status: 'Audited & Signed' },
-                  { title: 'Full & Final Financial Settlement Audit Certificate.pdf', status: 'Certified PDF' },
-                ].map((r) => (
-                  <div key={r.title} className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Sparkles className="h-4 w-4 text-purple-600" />
-                      <span className="text-xs font-bold text-slate-900">{r.title}</span>
-                    </div>
-                    <button
-                      onClick={() => toast.success(`Downloaded ${r.title}`)}
-                      className="px-3 py-1 bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5"
-                    >
-                      <Download className="h-3 w-3" />
-                      <span>{r.status}</span>
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-150 pb-3">AI Exit Sentiment & Attrition Reports</h3>
+              <p className="text-sm text-slate-500 m-0">
+                No exit reports have been generated yet. Reports appear here once exit interviews and clearances are recorded.
+              </p>
             </div>
           )}
 
@@ -1765,44 +1706,44 @@ export const EmployeeOffBoardingPage: React.FC = () => {
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Total Offboarding Cases</span>
-                  <div className="text-2xl font-extrabold text-[#004848]">
+                  <span className="text-xs font-medium text-slate-500">Total Offboarding Cases</span>
+                  <div className="text-2xl font-semibold text-[#004848]">
                     {reportsSummary?.totalOffboarding ?? records.length}
                   </div>
-                  <span className="text-[11px] text-teal-600 font-bold">Active Database Records</span>
+                  <span className="text-[11px] text-teal-600 font-medium">Active Database Records</span>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Average Clearance Velocity</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
+                  <span className="text-xs font-medium text-slate-500">Average Clearance Velocity</span>
+                  <div className="text-2xl font-semibold text-slate-900">
                     {reportsSummary ? `${reportsSummary.averageClearanceDays} Days` : '2.1 Days'}
                   </div>
-                  <span className="text-[11px] text-emerald-600 font-bold">Real-time Calculation</span>
+                  <span className="text-[11px] text-emerald-600 font-medium">Real-time Calculation</span>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Asset Recovery Rate</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
-                    {reportsSummary?.assetRecoveryRate ?? 85}%
+                  <span className="text-xs font-medium text-slate-500">Asset Recovery Rate</span>
+                  <div className="text-2xl font-semibold text-slate-900">
+                    {reportsSummary?.assetRecoveryRate ?? 0}%
                   </div>
-                  <span className="text-[11px] text-teal-600 font-bold">Returned Equipment Ratio</span>
+                  <span className="text-[11px] text-teal-600 font-medium">Returned Equipment Ratio</span>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Re-hire Eligibility Score</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
+                  <span className="text-xs font-medium text-slate-500">Re-hire Eligibility Score</span>
+                  <div className="text-2xl font-semibold text-slate-900">
                     {reportsSummary ? `${reportsSummary.rehireEligibilityRate}%` : '92%'}
                   </div>
-                  <span className="text-[11px] text-emerald-600 font-bold">High Employer Branding</span>
+                  <span className="text-[11px] text-emerald-600 font-medium">High Employer Branding</span>
                 </div>
               </div>
 
               {/* Department breakdown */}
               {reportsSummary?.departmentAttrition && (
                 <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
-                  <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Department Attrition Distribution</h4>
+                  <h4 className="text-xs font-medium text-slate-800">Department Attrition Distribution</h4>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {Object.entries(reportsSummary.departmentAttrition).map(([dept, count]) => (
                       <div key={dept} className="p-3 border border-slate-200 rounded-xl bg-slate-50">
                         <span className="text-xs text-slate-500 font-semibold">{dept}</span>
-                        <div className="text-lg font-bold text-slate-900">{count} Cases</div>
+                        <div className="text-lg font-medium text-slate-900">{count} Cases</div>
                       </div>
                     ))}
                   </div>
@@ -1820,7 +1761,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
               <div className="flex items-center gap-2">
                 <UserMinus className="h-5 w-5 text-[#004848]" />
-                <h3 className="text-base font-extrabold text-slate-900 m-0">Initiate Employee Offboarding</h3>
+                <h3 className="text-base font-semibold text-slate-900 m-0">Initiate Employee Offboarding</h3>
               </div>
               <button
                 onClick={() => setShowNewModal(false)}
@@ -1833,11 +1774,11 @@ export const EmployeeOffBoardingPage: React.FC = () => {
             <form onSubmit={handleCreateNewRecord} className="space-y-4 text-xs font-semibold text-slate-700">
               {/* Select Existing Employee */}
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Select Existing Employee *</label>
+                <label className="block mb-1 font-medium text-slate-800">Select Existing Employee *</label>
                 <select
                   value={selectedPickerEmpId}
                   onChange={(e) => handleSelectEmployeePicker(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848] cursor-pointer"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848] cursor-pointer"
                 >
                   <option value="">-- Choose an employee from database --</option>
                   {availableEmployees.map((emp) => (
@@ -1849,47 +1790,47 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Employee Full Name *</label>
+                <label className="block mb-1 font-medium text-slate-800">Employee Full Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Alex Morgan"
                   value={newEmpName}
                   onChange={(e) => setNewEmpName(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Role / Position *</label>
+                  <label className="block mb-1 font-medium text-slate-800">Role / Position *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Staff Architect"
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Department</label>
+                  <label className="block mb-1 font-medium text-slate-800">Department</label>
                   <input
                     type="text"
                     value={newDepartment}
                     onChange={(e) => setNewDepartment(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Separation Type</label>
+                  <label className="block mb-1 font-medium text-slate-800">Separation Type</label>
                   <select
                     value={newSeparationType}
                     onChange={(e) => setNewSeparationType(e.target.value as SeparationType)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   >
                     <option value="Resignation">Resignation</option>
                     <option value="Termination">Termination</option>
@@ -1899,11 +1840,11 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Notice Duration</label>
+                  <label className="block mb-1 font-medium text-slate-800">Notice Duration</label>
                   <select
                     value={newNoticeDuration}
                     onChange={(e) => setNewNoticeDuration(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   >
                     <option>30 Days</option>
                     <option>60 Days</option>
@@ -1915,37 +1856,37 @@ export const EmployeeOffBoardingPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Resignation Date</label>
+                  <label className="block mb-1 font-medium text-slate-800">Resignation Date</label>
                   <input
                     type="date"
                     value={newResignationDate}
                     onChange={(e) => setNewResignationDate(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Last Working Date</label>
+                  <label className="block mb-1 font-medium text-slate-800">Last Working Date</label>
                   <input
                     type="date"
                     value={newLastWorkingDate}
                     onChange={(e) => setNewLastWorkingDate(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Assigned HRBP Personnel</label>
+                <label className="block mb-1 font-medium text-slate-800">Assigned HRBP Personnel</label>
                 <input
                   type="text"
                   value={newHrPersonnel}
                   onChange={(e) => setNewHrPersonnel(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Separation Reason / Notes</label>
+                <label className="block mb-1 font-medium text-slate-800">Separation Reason / Notes</label>
                 <textarea
                   rows={2}
                   placeholder="e.g. Higher studies transition"
@@ -1959,14 +1900,14 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowNewModal(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-5 py-2 bg-[#004848] hover:bg-[#006666] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition disabled:opacity-50"
+                  className="px-5 py-2 bg-[#004848] hover:bg-[#006666] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition disabled:opacity-50"
                 >
                   {isSaving ? 'Initiating...' : 'Create Offboarding Record'}
                 </button>
@@ -1981,42 +1922,42 @@ export const EmployeeOffBoardingPage: React.FC = () => {
         <Modal isOpen={showAddMilestoneModal} onClose={() => setShowAddMilestoneModal(false)} title="Add Career Milestone to Timeline">
           <form onSubmit={handleAddCareerMilestone} className="space-y-4 text-xs font-semibold text-slate-700">
             <div>
-              <label className="block mb-1 font-bold text-slate-800">Position / Title *</label>
+              <label className="block mb-1 font-medium text-slate-800">Position / Title *</label>
               <input
                 type="text"
                 required
                 value={newMilestonePosition}
                 onChange={(e) => setNewMilestonePosition(e.target.value)}
                 placeholder="e.g. Lead Frontend Engineer"
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Department</label>
+                <label className="block mb-1 font-medium text-slate-800">Department</label>
                 <input
                   type="text"
                   value={newMilestoneDept}
                   onChange={(e) => setNewMilestoneDept(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Period / Year</label>
+                <label className="block mb-1 font-medium text-slate-800">Period / Year</label>
                 <input
                   type="text"
                   value={newMilestonePeriod}
                   onChange={(e) => setNewMilestonePeriod(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
             </div>
             <div>
-              <label className="block mb-1 font-bold text-slate-800">Milestone Type</label>
+              <label className="block mb-1 font-medium text-slate-800">Milestone Type</label>
               <select
                 value={newMilestoneType}
                 onChange={(e) => setNewMilestoneType(e.target.value as any)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
               >
                 <option value="Promotion">Promotion</option>
                 <option value="Transfer">Transfer</option>
@@ -2025,7 +1966,7 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block mb-1 font-bold text-slate-800">Details</label>
+              <label className="block mb-1 font-medium text-slate-800">Details</label>
               <input
                 type="text"
                 value={newMilestoneDetail}
@@ -2038,13 +1979,13 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAddMilestoneModal(false)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#004848] text-white font-bold text-xs rounded-xl shadow"
+                className="px-4 py-2 bg-[#004848] text-white font-medium text-xs rounded-xl shadow"
               >
                 Save Milestone
               </button>
@@ -2059,16 +2000,16 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           <form onSubmit={handleAddAppraisal} className="space-y-4 text-xs font-semibold text-slate-700">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Cycle / Review Name</label>
+                <label className="block mb-1 font-medium text-slate-800">Cycle / Review Name</label>
                 <input
                   type="text"
                   value={newAppraisalCycle}
                   onChange={(e) => setNewAppraisalCycle(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Performance Rating (1.0 - 5.0)</label>
+                <label className="block mb-1 font-medium text-slate-800">Performance Rating (1.0 - 5.0)</label>
                 <input
                   type="number"
                   step="0.1"
@@ -2076,12 +2017,12 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                   max="5"
                   value={newAppraisalRating}
                   onChange={(e) => setNewAppraisalRating(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
             </div>
             <div>
-              <label className="block mb-1 font-bold text-slate-800">Manager Retrospective Feedback *</label>
+              <label className="block mb-1 font-medium text-slate-800">Manager Retrospective Feedback *</label>
               <textarea
                 rows={3}
                 required
@@ -2092,26 +2033,26 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block mb-1 font-bold text-slate-800">Key Achievements</label>
+              <label className="block mb-1 font-medium text-slate-800">Key Achievements</label>
               <input
                 type="text"
                 value={newAppraisalAchievements}
                 onChange={(e) => setNewAppraisalAchievements(e.target.value)}
                 placeholder="e.g. Delivered 99.99% system availability"
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowAddAppraisalModal(false)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#004848] text-white font-bold text-xs rounded-xl shadow"
+                className="px-4 py-2 bg-[#004848] text-white font-medium text-xs rounded-xl shadow"
               >
                 Save Feedback
               </button>
@@ -2126,70 +2067,70 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           <form onSubmit={handleAddReference} className="space-y-4 text-xs font-semibold text-slate-700">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Reference Name *</label>
+                <label className="block mb-1 font-medium text-slate-800">Reference Name *</label>
                 <input
                   type="text"
                   required
                   value={newRefName}
                   onChange={(e) => setNewRefName(e.target.value)}
                   placeholder="e.g. Sarah Jenkins"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Designation</label>
+                <label className="block mb-1 font-medium text-slate-800">Designation</label>
                 <input
                   type="text"
                   value={newRefDesignation}
                   onChange={(e) => setNewRefDesignation(e.target.value)}
                   placeholder="e.g. VP of Engineering"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Company</label>
+                <label className="block mb-1 font-medium text-slate-800">Company</label>
                 <input
                   type="text"
                   value={newRefCompany}
                   onChange={(e) => setNewRefCompany(e.target.value)}
                   placeholder="e.g. Huremaso"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Contact Email / Phone</label>
+                <label className="block mb-1 font-medium text-slate-800">Contact Email / Phone</label>
                 <input
                   type="text"
                   value={newRefContact}
                   onChange={(e) => setNewRefContact(e.target.value)}
                   placeholder="e.g. supervisor@company.com"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
             </div>
             <div>
-              <label className="block mb-1 font-bold text-slate-800">Relationship</label>
+              <label className="block mb-1 font-medium text-slate-800">Relationship</label>
               <input
                 type="text"
                 value={newRefRelationship}
                 onChange={(e) => setNewRefRelationship(e.target.value)}
                 placeholder="e.g. Direct Supervisor for 3 Years"
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowAddReferenceModal(false)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#004848] text-white font-bold text-xs rounded-xl shadow"
+                className="px-4 py-2 bg-[#004848] text-white font-medium text-xs rounded-xl shadow"
               >
                 Save Reference
               </button>
@@ -2204,49 +2145,49 @@ export const EmployeeOffBoardingPage: React.FC = () => {
           <form onSubmit={handleAddMissingAsset} className="space-y-4 text-xs font-semibold text-slate-700">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Asset Name *</label>
+                <label className="block mb-1 font-medium text-slate-800">Asset Name *</label>
                 <input
                   type="text"
                   required
                   value={newMissingName}
                   onChange={(e) => setNewMissingName(e.target.value)}
                   placeholder="e.g. 4K Monitor Stand"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Asset Tag</label>
+                <label className="block mb-1 font-medium text-slate-800">Asset Tag</label>
                 <input
                   type="text"
                   value={newMissingTag}
                   onChange={(e) => setNewMissingTag(e.target.value)}
                   placeholder="e.g. ASSET-2026-IT-990"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Approved Deduction Amount ($ USD)</label>
+                <label className="block mb-1 font-medium text-slate-800">Approved Deduction Amount ($ USD)</label>
                 <input
                   type="number"
                   value={newMissingCost}
                   onChange={(e) => setNewMissingCost(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Investigator</label>
+                <label className="block mb-1 font-medium text-slate-800">Investigator</label>
                 <input
                   type="text"
                   value={newMissingInvestigator}
                   onChange={(e) => setNewMissingInvestigator(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
             </div>
             <div>
-              <label className="block mb-1 font-bold text-slate-800">Explanation / Reason</label>
+              <label className="block mb-1 font-medium text-slate-800">Explanation / Reason</label>
               <textarea
                 rows={2}
                 value={newMissingExplanation}
@@ -2259,13 +2200,13 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAddMissingAssetModal(false)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow"
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs rounded-xl shadow"
               >
                 Apply Deduction
               </button>
@@ -2279,23 +2220,23 @@ export const EmployeeOffBoardingPage: React.FC = () => {
         <Modal isOpen={showAddCustomFieldModal} onClose={() => setShowAddCustomFieldModal(false)} title="Add Custom Offboarding Field">
           <form onSubmit={handleAddCustomField} className="space-y-4 text-xs font-semibold text-slate-700">
             <div>
-              <label className="block mb-1 font-bold text-slate-800">Field Label *</label>
+              <label className="block mb-1 font-medium text-slate-800">Field Label *</label>
               <input
                 type="text"
                 required
                 value={newCustomLabel}
                 onChange={(e) => setNewCustomLabel(e.target.value)}
                 placeholder="e.g. Alumni Network Membership"
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Field Type</label>
+                <label className="block mb-1 font-medium text-slate-800">Field Type</label>
                 <select
                   value={newCustomType}
                   onChange={(e) => setNewCustomType(e.target.value as any)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 >
                   <option value="text">Text</option>
                   <option value="date">Date</option>
@@ -2305,13 +2246,13 @@ export const EmployeeOffBoardingPage: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Initial Value</label>
+                <label className="block mb-1 font-medium text-slate-800">Initial Value</label>
                 <input
                   type="text"
                   value={newCustomValue}
                   onChange={(e) => setNewCustomValue(e.target.value)}
                   placeholder="Value..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
             </div>
@@ -2319,13 +2260,13 @@ export const EmployeeOffBoardingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAddCustomFieldModal(false)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#004848] text-white font-bold text-xs rounded-xl shadow"
+                className="px-4 py-2 bg-[#004848] text-white font-medium text-xs rounded-xl shadow"
               >
                 Add Field
               </button>

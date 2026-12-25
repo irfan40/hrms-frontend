@@ -177,7 +177,7 @@ export default function Help() {
             <Button
               variant="primary"
               onClick={() => {
-                showToast('Thank you for your feedback!', 'success')
+                showToast('Thank you for your feedback', 'success')
                 setSelectedArticle(null)
               }}
             >
@@ -230,7 +230,7 @@ export default function Help() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: '#f0fdf4', borderRadius: 10, border: '1px solid #bbf7d0' }}>
             <div>
-              <strong style={{ fontSize: 13, color: '#166534' }}>📱 iPhone 14 Pro</strong>
+              <strong style={{ fontSize: 13, color: '#166534' }}>iPhone 14 Pro</strong>
               <p style={{ margin: '2px 0 0', fontSize: 12, color: '#15803d' }}>
                 Online · Battery: 84% · Location: New York, NY (accurate to 10m)
               </p>
@@ -246,18 +246,18 @@ export default function Help() {
               disabled={isRinging}
               onClick={handleRingPhone}
             >
-              {isRinging ? '🔊 Ringing...' : '🔊 Play Sound / Ring'}
+              {isRinging ? 'Ringing' : 'Play Sound / Ring'}
             </Button>
             <Button
               variant="outline"
               onClick={() => showToast('Device screen locked with PIN code.', 'warning')}
             >
-              🔒 Lock Device
+              Lock Device
             </Button>
           </div>
 
           <div style={{ padding: 12, background: '#fef2f2', borderRadius: 8, fontSize: 12, color: '#991b1b' }}>
-            ⚠️ If your device was stolen, you can remotely sign out your LetGetIn account under the{' '}
+            If your device was stolen, you can remotely sign out your LetGetIn account under the{' '}
             <button
               type="button"
               className="link-btn"

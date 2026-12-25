@@ -45,7 +45,7 @@ export const AdminPage: React.FC = () => {
       {/* Top Title & Header Navigation Bar */}
       <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 m-0">Admin Management</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-slate-900 m-0">Admin Management</h1>
           <p className="text-sm text-slate-500 mt-1">Configure company organization, roles, job shifts, and branding themes.</p>
         </div>
 
@@ -55,9 +55,9 @@ export const AdminPage: React.FC = () => {
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`px-4 py-2.5 text-xs font-bold border-b-2 uppercase tracking-wider transition-all -mb-[2px] cursor-pointer ${
+              className={`px-4 py-2.5 text-xs font-medium border-b-2 transition-colors -mb-[2px] cursor-pointer ${
                 activeTab === t.id 
-                  ? 'border-[var(--primary-color)] text-[var(--primary-color)] font-extrabold'
+                  ? 'border-[var(--primary-color)] text-[var(--primary-color)] font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300'
               }`}
             >

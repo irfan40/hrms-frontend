@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Search, RefreshCw, Settings, CheckCircle2, AlertCircle, Clock, XCircle, Trash2, Edit3, Zap, Activity, Check } from 'lucide-react';
+import { Plus, Search, RefreshCw, Settings, CheckCircle2, AlertCircle, Clock, XCircle, Trash2, Edit3, Zap, Activity } from 'lucide-react';
 import { paymentApplicationService } from '../../services/payrollService';
 import { PaymentApplication } from '../../types/payroll';
 import Loader from '../../components/common/Loader';
@@ -134,10 +134,10 @@ export const PaymentApplicationPage: React.FC = () => {
       };
       if (editId) {
         await paymentApplicationService.update(editId, data);
-        toast.success('Payment application updated!');
+        toast.success('Payment application updated');
       } else {
         await paymentApplicationService.create(data);
-        toast.success('Payment application configured!');
+        toast.success('Payment application configured');
       }
       setShowModal(false);
       await load();
@@ -169,7 +169,7 @@ export const PaymentApplicationPage: React.FC = () => {
     setSyncingId(id);
     try {
       await paymentApplicationService.sync(id);
-      toast.success('Payment provider synchronized!');
+      toast.success('Payment provider synchronized');
       await load();
     } catch {
       toast.error('Failed to synchronize payments.');
@@ -193,12 +193,12 @@ export const PaymentApplicationPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 m-0">Payment Application</h1>
+          <h1 className="text-xl font-medium text-slate-900 m-0">Payment Application</h1>
           <p className="text-xs text-slate-500 mt-1">Configure payment gateway integrations for automated salary disbursements.</p>
         </div>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white text-xs font-bold rounded-lg shadow-sm hover:opacity-90 cursor-pointer shrink-0"
+          className="flex items-center gap-2 px-4 py-2 bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm hover:opacity-90 cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" />
           Add Integration
@@ -237,7 +237,7 @@ export const PaymentApplicationPage: React.FC = () => {
           title="No payment integrations"
           description="Configure a payment gateway to enable automated salary disbursements."
           action={
-            <button onClick={openCreate} className="mt-2 px-4 py-2 bg-[#004848] text-white text-xs font-bold rounded-lg cursor-pointer hover:bg-[#003333]">
+            <button onClick={openCreate} className="mt-2 px-4 py-2 bg-[#004848] text-white text-xs font-medium rounded-lg cursor-pointer hover:bg-[#003333]">
               Add Integration
             </button>
           }
@@ -245,19 +245,19 @@ export const PaymentApplicationPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 animate-fade-in">
           {items.map((app) => (
-            <div key={app.id} className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-all space-y-4 flex flex-col justify-between">
+            <div key={app.id} className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm transition-colors space-y-4 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-teal-50 to-teal-100 flex items-center justify-center shrink-0">
+                    <div className="h-10 w-10 rounded-full bg-slate-50 flex items-center justify-center shrink-0">
                       <Settings className="h-5 w-5 text-[#004848]" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-slate-800">{app.name}</h3>
+                      <h3 className="text-sm font-medium text-slate-800">{app.name}</h3>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[10px] font-semibold text-slate-500">{app.provider}</span>
+                        <span className="text-[11px] font-semibold text-slate-500">{app.provider}</span>
                         {app.environment && (
-                          <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded ${app.environment === 'Production' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                          <span className={`text-[11px] font-medium px-1.5 py-0.2 rounded ${app.environment === 'Production' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
                             {app.environment}
                           </span>
                         )}
@@ -274,13 +274,13 @@ export const PaymentApplicationPage: React.FC = () => {
                   {app.apiKeyMasked && (
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500 font-medium">API Key</span>
-                      <span className="font-mono text-slate-700 bg-slate-50 px-2 py-0.5 rounded text-[10px]">{app.apiKeyMasked}</span>
+                      <span className="font-mono text-slate-700 bg-slate-50 px-2 py-0.5 rounded text-[11px]">{app.apiKeyMasked}</span>
                     </div>
                   )}
                   {app.webhookUrl && (
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500 font-medium">Webhook</span>
-                      <span className="text-[10px] text-slate-600 truncate max-w-[150px]">{app.webhookUrl}</span>
+                      <span className="text-[11px] text-slate-600 truncate max-w-[150px]">{app.webhookUrl}</span>
                     </div>
                   )}
                   <div className="flex items-center justify-between">
@@ -291,14 +291,14 @@ export const PaymentApplicationPage: React.FC = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500 font-medium">Connection Status</span>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                    <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${
                       app.testStatus === 'Connected' ? 'bg-emerald-100 text-emerald-800' : app.testStatus === 'Failed' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-600'
                     }`}>
                       {app.testStatus || 'Untested'}
                     </span>
                   </div>
                   {app.lastSync && (
-                    <div className="flex items-center justify-between text-[10px]">
+                    <div className="flex items-center justify-between text-[11px]">
                       <span className="text-slate-500">Last Synced</span>
                       <span className="text-slate-600">{app.lastSync}</span>
                     </div>
@@ -311,7 +311,7 @@ export const PaymentApplicationPage: React.FC = () => {
                   <button
                     onClick={() => handleTestConnection(app.id)}
                     disabled={testingId === app.id}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-1.5 bg-teal-50 hover:bg-teal-100 text-[#004848] text-xs font-bold rounded-lg cursor-pointer transition-colors disabled:opacity-60"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-1.5 bg-teal-50 hover:bg-teal-100 text-[#004848] text-xs font-medium rounded-lg cursor-pointer transition-colors disabled:opacity-60"
                   >
                     <Activity className="h-3 w-3" />
                     {testingId === app.id ? 'Testing...' : 'Test Connection'}
@@ -319,7 +319,7 @@ export const PaymentApplicationPage: React.FC = () => {
                   <button
                     onClick={() => handleSync(app.id)}
                     disabled={syncingId === app.id}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-1.5 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-50 cursor-pointer transition-colors disabled:opacity-60"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-1.5 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg hover:bg-slate-50 cursor-pointer transition-colors disabled:opacity-60"
                   >
                     <RefreshCw className={`h-3 w-3 ${syncingId === app.id ? 'animate-spin' : ''}`} />
                     {syncingId === app.id ? 'Syncing...' : 'Sync'}
@@ -358,7 +358,7 @@ export const PaymentApplicationPage: React.FC = () => {
                 placeholder="e.g. Stripe Payroll Production"
                 className={`w-full border rounded-lg p-2.5 outline-none focus:border-[#004848] ${formErrors.name ? 'border-red-400' : 'border-slate-200'}`}
               />
-              {formErrors.name && <p className="text-[10px] text-red-500 mt-1">{formErrors.name}</p>}
+              {formErrors.name && <p className="text-[11px] text-red-500 mt-1">{formErrors.name}</p>}
             </div>
             <div>
               <label className="block font-semibold text-slate-700 mb-1.5">Provider *</label>
@@ -458,14 +458,14 @@ export const PaymentApplicationPage: React.FC = () => {
           <div className="flex justify-end gap-3 pt-2">
             <button
               onClick={() => setShowModal(false)}
-              className="px-5 py-2 border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-5 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg cursor-pointer disabled:opacity-60"
+              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg cursor-pointer disabled:opacity-60"
             >
               {isSubmitting ? 'Saving...' : editId ? 'Update' : 'Add Integration'}
             </button>
@@ -478,10 +478,10 @@ export const PaymentApplicationPage: React.FC = () => {
         <div className="space-y-4">
           <p className="text-sm text-slate-600">Are you sure you want to remove this payment integration? This action cannot be undone.</p>
           <div className="flex justify-end gap-3">
-            <button onClick={() => setDeleteConfirm(null)} className="px-5 py-2 border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 text-xs cursor-pointer">
+            <button onClick={() => setDeleteConfirm(null)} className="px-5 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 text-xs cursor-pointer">
               Cancel
             </button>
-            <button onClick={() => deleteConfirm && handleDelete(deleteConfirm)} className="px-6 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-xs cursor-pointer">
+            <button onClick={() => deleteConfirm && handleDelete(deleteConfirm)} className="px-6 py-2 bg-rose-600 hover:bg-rose-700 text-white font-medium rounded-lg text-xs cursor-pointer">
               Remove
             </button>
           </div>

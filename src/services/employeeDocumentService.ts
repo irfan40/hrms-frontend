@@ -58,6 +58,7 @@ export const employeeDocumentService = {
     const list = Array.isArray(data) ? data : [];
     return list.map((item: any) => ({
       ...item,
+      title: item.title || item.name || '',
       id: item.id || item._id || '',
     }));
   },
@@ -88,16 +89,16 @@ export const employeeDocumentService = {
       method: 'POST',
       body: JSON.stringify({
         ...data,
-        folder: data.folder || 'Personal Information',
-        fileUrl: data.fileUrl || '/docs/sample.pdf',
+        name: data.title,
+        fileUrl: data.fileUrl || '',
       }),
     });
-    return { ...item, id: item.id || item._id || '' };
+    return { ...item, title: item.title || item.name || '', id: item.id || item._id || '' };
   },
 
   async update(id: string, data: Partial<EmployeeDocItem>): Promise<EmployeeDocItem> {
     const item = await fetchJson<any>(`${BASE_URL}/${id}`, {
-      method: 'PUT',
+      method: 'PATCH',
       body: JSON.stringify(data),
     });
     return { ...item, id: item.id || item._id || '' };

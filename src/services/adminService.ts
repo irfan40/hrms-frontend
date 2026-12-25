@@ -132,11 +132,6 @@ const DEFAULT_BRANDING: CorporateBranding = {
   primaryGradientColor2: '#007878',
 };
 
-let memoryAssociationRequests: AssociationRequest[] = [
-  { id: '1', employeeName: 'Abdelrahman 3535', dateRequested: '2026-08-15', requestDetails: 'Association with Huremaso Global Tech', status: 'Pending' },
-  { id: '2', companyName: 'Acme Solutions Inc', employeeName: 'John Doe', dateRequested: '2026-08-20', requestDetails: 'Existing Association Request', status: 'Accepted' } as any,
-];
-
 export const adminService = {
   // 1. USER MANAGEMENT
   async getUsers(params?: { username?: string; role?: string; empName?: string; status?: string }): Promise<{ data: UserRecord[]; total: number }> {
@@ -608,7 +603,7 @@ export const adminService = {
         primaryGradientColor1: data.gradient1 || data.primaryGradientColor1 || DEFAULT_BRANDING.gradient1,
         primaryGradientColor2: data.gradient2 || data.primaryGradientColor2 || DEFAULT_BRANDING.gradient2,
       };
-    } catch (err) {
+    } catch {
       return DEFAULT_BRANDING;
     }
   },
@@ -641,7 +636,7 @@ export const adminService = {
         primaryGradientColor1: data.gradient1 || data.primaryGradientColor1 || DEFAULT_BRANDING.gradient1,
         primaryGradientColor2: data.gradient2 || data.primaryGradientColor2 || DEFAULT_BRANDING.gradient2,
       };
-    } catch (err) {
+    } catch {
       return { ...DEFAULT_BRANDING, ...payload };
     }
   },
@@ -707,9 +702,9 @@ export const adminService = {
 
   // 8. ASSOCIATION REQUESTS
   async getAssociationRequests(): Promise<AssociationRequest[]> {
-    try {
+    {
       const res = await fetch(`${VITE_API_URL}/association/requests`);
-      if (!res.ok) throw new Error('Failed to fetch');
+      if (!res.ok) throw new Error(`Could not load association requests (HTTP ${res.status})`);
       const json = await res.json();
       const list = json.data || [];
       return list.map((item: any) => ({
@@ -719,20 +714,19 @@ export const adminService = {
         requestDetails: item.requestDetails || item.text,
         status: item.status,
       }));
-    } catch {
-      return memoryAssociationRequests;
     }
   },
 
   async updateAssociationStatus(id: string, status: 'Accepted' | 'Cancelled'): Promise<AssociationRequest> {
-    try {
+    {
       const endpoint = status === 'Accepted' ? 'approve' : 'reject';
       const res = await fetch(`${VITE_API_URL}/association/requests/${id}/${endpoint}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ performedBy: 'System Admin' }),
+        // The server records who acted from the session.
+        body: JSON.stringify({}),
       });
-      if (!res.ok) throw new Error('Failed to update status');
+      if (!res.ok) throw new Error(`Could not update the request (HTTP ${res.status})`);
       const json = await res.json();
       const item = json.data || json;
       return {
@@ -742,10 +736,6 @@ export const adminService = {
         requestDetails: item.requestDetails || item.text,
         status: item.status,
       };
-    } catch {
-      memoryAssociationRequests = memoryAssociationRequests.map(r => r.id === id ? { ...r, status } : r);
-      const target = memoryAssociationRequests.find(r => r.id === id);
-      return target!;
     }
   },
 };

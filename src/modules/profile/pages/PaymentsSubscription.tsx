@@ -42,12 +42,12 @@ export default function PaymentsSubscription() {
     const last4 = newCardNumber.slice(-4)
     setCards([
       ...cards,
-      { id: `c-${Date.now()}`, type: 'Visa', last4, exp: newCardExp || '12/29', isDefault: false },
+      { id: `c-${Date.now()}`, type: 'Visa', last4, exp: newCardExp || '—', isDefault: false },
     ])
     setNewCardNumber('')
     setNewCardExp('')
     setShowAddCard(false)
-    showToast(`Card ending in •••• ${last4} added successfully!`, 'success')
+    showToast(`Card ending in •••• ${last4} added successfully`, 'success')
   }
 
   const handleRemoveCard = (id: string) => {
@@ -90,7 +90,7 @@ export default function PaymentsSubscription() {
                 onClick={() => setPaymentModalOpen(true)}
                 title="Click to manage card"
               >
-                <span>💳 {c.type} ending in •••• {c.last4} {c.isDefault && <strong style={{ color: '#004848' }}>(Default)</strong>}</span>
+                <span>{c.type} ending in •••• {c.last4} {c.isDefault && <strong style={{ color: '#004848' }}>(Default)</strong>}</span>
                 <span style={{ color: '#64748b' }}>Expires {c.exp}</span>
               </div>
             ))}
@@ -205,7 +205,7 @@ export default function PaymentsSubscription() {
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 {c.isDefault ? (
-                  <span style={{ fontSize: 12, fontWeight: 700, color: '#16a34a' }}>Default</span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: '#16a34a' }}>Default</span>
                 ) : (
                   <button
                     type="button"
@@ -281,11 +281,11 @@ export default function PaymentsSubscription() {
                 </p>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <span style={{ fontWeight: 700, fontSize: 13 }}>{ord.price}</span>
+                <span style={{ fontWeight: 600, fontSize: 13 }}>{ord.price}</span>
                 <div>
                   <button
                     type="button"
-                    onClick={() => showToast(`Invoice ${ord.id} downloaded!`, 'success')}
+                    onClick={() => showToast(`Invoice ${ord.id} downloaded`, 'success')}
                     style={{ border: 'none', background: 'transparent', color: '#004848', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}
                   >
                     Download PDF
@@ -333,7 +333,7 @@ export default function PaymentsSubscription() {
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  showToast(`${sub.title} subscription plan settings updated!`, 'info')
+                  showToast(`${sub.title} subscription plan settings updated`, 'info')
                   setSubscriptionModalOpen(false)
                 }}
               >
@@ -359,9 +359,9 @@ export default function PaymentsSubscription() {
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {[
-            { type: '✈️ Flight', dest: 'London Heathrow (LHR)', date: 'Oct 15, 2026', code: 'BA-249', status: 'Confirmed' },
-            { type: '🏨 Hotel', dest: 'Marriott Marquis City Center', date: 'Oct 15 - 19, 2026', code: 'RES-8901', status: 'Confirmed' },
-            { type: '🎟️ Conference', dest: 'Global HR Leadership Summit', date: 'Nov 04, 2026', code: 'CONF-442', status: 'Registered' },
+            { type: 'Flight', dest: 'London Heathrow (LHR)', date: 'Oct 15, 2026', code: 'BA-249', status: 'Confirmed' },
+            { type: 'Hotel', dest: 'Marriott Marquis City Center', date: 'Oct 15 - 19, 2026', code: 'RES-8901', status: 'Confirmed' },
+            { type: 'Conference', dest: 'Global HR Leadership Summit', date: 'Nov 04, 2026', code: 'CONF-442', status: 'Registered' },
           ].map((res) => (
             <div
               key={res.code}
@@ -380,7 +380,7 @@ export default function PaymentsSubscription() {
                   {res.date} • Ref: {res.code}
                 </p>
               </div>
-              <span style={{ fontSize: 12, fontWeight: 700, color: '#004848', padding: '4px 8px', background: '#f0fdf4', borderRadius: 999 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: '#004848', padding: '4px 8px', background: '#f0fdf4', borderRadius: 999 }}>
                 {res.status}
               </span>
             </div>

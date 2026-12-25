@@ -24,15 +24,15 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
   return (
     <div className="w-full flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={selectId} className="text-xs font-semibold text-slate-700">
+        <label htmlFor={selectId} className="text-[13px] font-medium text-slate-700">
           {label}
         </label>
       )}
       <select
         ref={ref}
         id={selectId}
-        className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors focus:border-[#006666] focus:ring-1 focus:ring-[#006666] ${
-          error ? 'border-red-500' : 'border-slate-300'
+        className={`h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 outline-none transition-colors focus:border-[#006666] focus:ring-2 focus:ring-[#006666]/15 ${
+          error ? 'border-rose-500' : 'border-slate-200'
         } ${className}`}
         {...props}
       >
@@ -42,7 +42,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
           </option>
         ))}
       </select>
-      {error && <span className="text-[11px] text-red-500">{error}</span>}
+      {error && <span className="text-xs text-rose-600">{error}</span>}
     </div>
   );
 });

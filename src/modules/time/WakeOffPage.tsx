@@ -1,102 +1,66 @@
-import React, { useState } from 'react';
-import { 
-  SlidersHorizontal, 
-  Plus, 
-  ChevronLeft, 
-  ChevronRight 
-} from 'lucide-react';
-import { useToast } from '../../hooks/useToast';
-import Button from '../../components/common/Button';
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { timeService } from '../../services/timeService';
+import { PageHeader, SearchBox, StatusPill, TableCard, useTimeRecords } from './components/TimeRecordsKit';
 
+/** Wake off: days off earned by covering another employee's shift, from the replacement records. */
 export const WakeOffPage: React.FC = () => {
-  const toast = useToast();
-  const [currentPage, setCurrentPage] = useState(1);
-  const rows = Array(10).fill({
-    name: 'Karthika Balan',
-    dept: 'Design',
-    start: 'July 20, 2025',
-    end: 'July 23,2025'
-  });
+  const { items, loading, error, reload } = useTimeRecords<any>(
+    () => timeService.getReplacementRecords(),
+    async () => null,
+  );
+  const [search, setSearch] = useState('');
+
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((r) =>
+      [r.substituteEmployeeName, r.originalEmployeeName, r.department].some((v) =>
+        String(v || '').toLowerCase().includes(q),
+      ),
+    );
+  }, [items, search]);
 
   return (
     <div className="space-y-6">
-      {/* Title & Top Action Bar */}
-      <div className="flex justify-between items-center">
-        <h1 className="text-xl font-bold text-slate-900 m-0">Wake off</h1>
-        <div className="flex items-center gap-2.5">
-          <button 
-            onClick={() => toast.info("Open filters")}
-            className="flex items-center gap-1.5 px-3.5 py-2 border border-[#0473b8] bg-white rounded-lg text-xs font-semibold text-[#0473b8] hover:bg-blue-50/50 transition-all"
+      <PageHeader
+        title="Wake off"
+        description="Days off earned for covering a colleague's shift"
+        actions={
+          <Link
+            to="/time/replacement"
+            className="px-4 h-9 inline-flex items-center bg-[#004848] hover:bg-[#006666] text-white text-sm font-medium rounded-lg transition-colors"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#0473b8]" />
-            <span>Filter</span>
-          </button>
-          <Button 
-            variant="primary"
-            size="md"
-            icon={<Plus className="h-3.5 w-3.5" />}
-            onClick={() => toast.info("Add employee to wake off list")}
-          >
-            Add Employee
-          </Button>
-        </div>
-      </div>
-
-      {/* Grid-based Card Table matching exact layout spacing */}
-      <div className="space-y-3">
-        {/* Table Header */}
-        <div className="grid grid-cols-4 px-4 py-2 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-          <span>Employee Name</span>
-          <span>Department</span>
-          <span>Leave Starting Date</span>
-          <span>Leave Ending Date</span>
-        </div>
-
-        {/* White Card Rows */}
-        <div className="space-y-2">
-          {rows.map((row) => (
-            <div 
-              key={row.id || `${row.name}-${row.start}`}
-              className="grid grid-cols-4 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm hover:border-slate-350 transition-all text-xs font-bold text-slate-800"
-            >
-              <span>{row.name}</span>
-              <span className="text-slate-500 font-semibold">{row.dept}</span>
-              <span className="text-slate-500 font-semibold">{row.start}</span>
-              <span className="text-slate-500 font-semibold">{row.end}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Bottom Pagination */}
-      <div className="flex justify-end items-center gap-2 pt-4">
-        <button 
-          onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-          className="p-1.5 border border-slate-200 rounded-md hover:bg-slate-50 text-slate-500"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        {[1, 2, 3].map(page => (
-          <button 
-            key={page}
-            onClick={() => setCurrentPage(page)}
-            className={`px-3 py-1 text-xs font-bold border rounded-md transition-colors ${
-              currentPage === page 
-                ? 'bg-blue-50 text-[#0473b8] border-blue-200 font-extrabold shadow-sm'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-            }`}
-          >
-            {page}
-          </button>
+            Record replacement
+          </Link>
+        }
+      />
+      <TableCard
+        title="Earned days off"
+        description={`${rows.length} record${rows.length === 1 ? '' : 's'}`}
+        toolbar={<SearchBox value={search} onChange={setSearch} placeholder="Search employee or department" />}
+        headers={['Employee', 'Covered for', 'Department', 'Shift date', 'Days earned', 'Status']}
+        loading={loading}
+        error={error}
+        onRetry={reload}
+        rowCount={rows.length}
+        emptyText={search ? 'No records match this search' : 'No replacement shifts have been recorded yet'}
+      >
+        {rows.map((r) => (
+          <tr key={r._id} className="hover:bg-slate-50">
+            <td className="py-3 px-4 text-slate-900">{r.substituteEmployeeName || '—'}</td>
+            <td className="py-3 px-4">{r.originalEmployeeName || '—'}</td>
+            <td className="py-3 px-4">{r.department || '—'}</td>
+            <td className="py-3 px-4 font-mono tabular-nums">{r.shiftDate}</td>
+            <td className="py-3 px-4 font-mono tabular-nums">{r.daysEarned ?? 0}</td>
+            <td className="py-3 px-4">
+              <StatusPill status={r.status} />
+            </td>
+          </tr>
         ))}
-        <button 
-          onClick={() => setCurrentPage(prev => Math.min(3, prev + 1))}
-          className="p-1.5 border border-slate-200 rounded-md hover:bg-slate-50 text-slate-500"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </div>
+      </TableCard>
     </div>
   );
 };
+
 export default WakeOffPage;

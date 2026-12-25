@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
-import { MoreVertical, Plus, Search, RefreshCw, ChevronLeft, ChevronRight, Check, X, Eye, Settings, ShieldCheck, Sparkles, User } from 'lucide-react';
+import { Search, RefreshCw, ChevronLeft, ChevronRight, Check, X, Eye, Settings, User } from 'lucide-react';
 import { benefitAdvanceService, benefitSchemeService, getEmployees } from '../../services/payrollService';
 import { PayrollBenefitAdvance, BenefitScheme, EmployeeReference } from '../../types/payroll';
 import Loader from '../../components/common/Loader';
@@ -55,47 +55,6 @@ function getSectionConfig(pathname: string): SectionConfig {
   };
 }
 
-const STATIC_BENEFIT_CARDS: Record<string, { title: string; description: string; maxLimit?: number; frequency?: string }[]> = {
-  'Bonus': [
-    { title: 'Annual Performance Bonus', description: 'Year-end bonus based on individual performance ratings and company targets.', maxLimit: 10000, frequency: 'Annual' },
-    { title: 'Festive Bonus', description: 'Special seasonal bonus disbursed during annual holiday festivals.', maxLimit: 2500, frequency: 'Annual' },
-  ],
-  'Stock Options': [
-    { title: 'ESOP Plan 2025', description: 'Employee Stock Ownership Plan options vested over a 4-year period with 1-year cliff.', maxLimit: 50000, frequency: 'One-time' },
-    { title: 'RSU Grants', description: 'Restricted Stock Units granted for exceptional quarterly performance milestones.', maxLimit: 25000, frequency: 'Annual' },
-  ],
-  'Performance Benefits': [
-    { title: 'Quarterly Incentive Scheme', description: 'Direct cash incentives tied to KPI achievements and project completion.', maxLimit: 5000, frequency: 'Quarterly' },
-    { title: 'Top Performer Award', description: 'Recognition reward including gift vouchers and extra paid days off.', maxLimit: 1500, frequency: 'Quarterly' },
-  ],
-  "Directors' Benefits": [
-    { title: 'Executive Health Cover', description: 'Comprehensive global medical coverage for leadership team members and families.', maxLimit: 20000, frequency: 'Annual' },
-    { title: 'Car Allowance', description: 'Dedicated executive transport allowance and maintenance budget.', maxLimit: 12000, frequency: 'Monthly' },
-  ],
-  'Incentives': [
-    { title: 'Sales Commission Incentive', description: 'Tiered commission payouts for achieving monthly revenue targets.', maxLimit: 8000, frequency: 'Monthly' },
-    { title: 'Quarterly Target Bonus', description: 'Direct incentives tied to KPI achievements and project milestones.', maxLimit: 4000, frequency: 'Quarterly' },
-  ],
-  'Increments': [
-    { title: 'Annual Merit Salary Increment', description: 'Standard annual salary revision based on 360-degree performance reviews.', frequency: 'Annual' },
-  ],
-  'EPF': [{ title: 'Employees Provident Fund', description: 'Statutory 12% employer and employee contribution with full tax benefits.', frequency: 'Monthly' }],
-  'Gratuity': [{ title: 'Gratuity Fund', description: 'Retirement benefit for employees completing 5+ years of continuous service.', frequency: 'One-time' }],
-  'ELI': [{ title: 'Employee Life Insurance', description: 'Group term life insurance coverage up to 5x annual salary.', frequency: 'Annual' }],
-  'ESI': [{ title: 'Employee State Insurance', description: 'Full medical care and sickness benefits for eligible wage brackets.', frequency: 'Monthly' }],
-  'Insurance': [{ title: 'Group Mediclaim Insurance', description: 'Family floater health insurance covering hospitalization and OPD.', frequency: 'Annual' }],
-  'Paid Leave': [{ title: 'Encashable Paid Leave', description: 'Unused earned leave encashment at the end of the financial year.', frequency: 'Annual' }],
-  'Travel': [{ title: 'Travel Allowance (LTA)', description: 'Leave Travel Allowance for annual domestic vacations with tax exemption.', frequency: 'Annual' }],
-  'benefit-advance-default': [
-    { title: 'Annual Health Check-ups', description: 'Free or discounted full-body check-ups provided yearly for preventive health.', maxLimit: 500 },
-    { title: 'Workshops & Conferences', description: 'Sponsorship for attending or speaking at industry technical conferences.', maxLimit: 2000 },
-    { title: 'Cab / Transport Facilities', description: 'Subsidized transportation for commuting to and from the workplace.', maxLimit: 800 },
-    { title: 'Meal & Food Allowance', description: 'Subsidized cafeteria meals or prepaid meal card for all employees.', maxLimit: 600 },
-    { title: 'Child Care Allowance', description: 'Reimbursement for daycare expenses for children under 5 years of age.', maxLimit: 3000 },
-    { title: 'Gym & Wellness Benefit', description: 'Annual gym membership reimbursement for employee physical health.', maxLimit: 1200 },
-  ],
-};
-
 interface ApplyForm {
   employeeName: string;
   employeeId: string;
@@ -116,7 +75,7 @@ interface ApplyForm {
 const initialApplyForm: ApplyForm = {
   employeeName: '',
   employeeId: '',
-  department: 'Operations',
+  department: '',
   amount: '',
   description: '',
   currentSalary: '',
@@ -124,9 +83,9 @@ const initialApplyForm: ApplyForm = {
   percentage: '',
   grantUnits: '',
   strikePrice: '',
-  vestingPeriod: '4 years',
+  vestingPeriod: '',
   daysEncashing: '',
-  policyType: 'Standard Floater',
+  policyType: '',
 };
 
 export const PayrollBenefitAdvancePage: React.FC = () => {
@@ -360,10 +319,10 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
       };
       if (editingScheme) {
         await benefitSchemeService.update(editingScheme.id, payload);
-        toast.success('Benefit scheme updated successfully!');
+        toast.success('Benefit scheme updated successfully');
       } else {
         await benefitSchemeService.create(payload);
-        toast.success('Benefit scheme configured successfully!');
+        toast.success('Benefit scheme configured successfully');
       }
       setShowSchemeModal(false);
       await loadSchemes();
@@ -378,31 +337,28 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
     return 'warning';
   };
 
-  // Determine active cards: DB schemes or fallback static
-  const cardsToRender = schemes.length > 0
-    ? schemes.map((s) => ({
+  // Cards are the schemes configured in the database, nothing else
+  const cardsToRender = schemes.map((s) => ({
         id: s.id,
         isDbScheme: true,
         schemeObj: s,
         title: s.name || s.title,
-        description: s.description || 'Configured organization benefit scheme.',
+        description: s.description || '',
         maxLimit: s.maxLimit || s.annualLimit,
         frequency: s.frequency,
-      }))
-    : (config.tabs.length > 0 ? (STATIC_BENEFIT_CARDS[activeTab] || []) : (STATIC_BENEFIT_CARDS['benefit-advance-default'] || []))
-        .map((c) => ({ ...c, isDbScheme: false, schemeObj: null, id: c.title }));
+      }));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 m-0">{config.title}</h1>
+          <h1 className="text-xl font-medium text-slate-900 m-0">{config.title}</h1>
           <p className="text-xs text-slate-500 mt-1">{config.subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={openCreateScheme}
-            className="flex items-center gap-2 px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-lg shadow-sm cursor-pointer transition-colors"
+            className="flex items-center gap-2 px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg shadow-sm cursor-pointer transition-colors"
           >
             <Settings className="h-4 w-4 text-[#004848]" />
             Configure Scheme
@@ -420,9 +376,9 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
                 setActiveTab(tab);
                 setPage(1);
               }}
-              className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+              className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                 activeTab === tab
-                  ? 'bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white border-transparent shadow-sm'
+                  ? 'bg-[#004848] text-white border-transparent shadow-sm'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
               }`}
             >
@@ -433,15 +389,21 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
       )}
 
       {/* Benefit Cards */}
+      {cardsToRender.length === 0 && (
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center space-y-1">
+          <p className="text-sm text-slate-800 m-0">No schemes configured{config.tabs.length > 0 ? ` for ${activeTab}` : ''}</p>
+          <p className="text-xs text-slate-500 m-0">Use Configure Scheme to add one employees can apply for.</p>
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 animate-fade-in">
         {cardsToRender.map((card, idx) => (
           <div
             key={`card-${idx}-${card.title}`}
-            className="bg-[#e9eff4]/65 border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between min-h-[175px] hover:shadow-md transition-all"
+            className="bg-[#e9eff4]/65 border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between min-h-[175px] transition-colors"
           >
             <div className="space-y-2">
               <div className="flex justify-between items-start">
-                <h3 className="text-xs font-bold text-slate-800 leading-snug">{card.title}</h3>
+                <h3 className="text-xs font-medium text-slate-800 leading-snug">{card.title}</h3>
                 {card.isDbScheme && card.schemeObj && (
                   <button
                     onClick={() => openEditScheme(card.schemeObj!)}
@@ -454,7 +416,7 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
               </div>
               <p className="text-[11px] font-medium text-slate-500 leading-relaxed">{card.description}</p>
               {card.maxLimit && (
-                <div className="flex items-center gap-2 pt-1 text-[10px] font-bold text-[#004848]">
+                <div className="flex items-center gap-2 pt-1 text-[11px] font-medium text-[#004848]">
                   <span>Max Limit: ${card.maxLimit.toLocaleString()}</span>
                   {card.frequency && <span className="text-slate-400">({card.frequency})</span>}
                 </div>
@@ -462,7 +424,7 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
             </div>
             <button
               onClick={() => openApply(card.title)}
-              className="w-full mt-3 py-2 bg-white border border-slate-200 hover:border-slate-300 text-[#004848] text-xs font-bold rounded-lg transition-colors cursor-pointer"
+              className="w-full mt-3 py-2 bg-white border border-slate-200 hover:border-slate-300 text-[#004848] text-xs font-medium rounded-lg transition-colors cursor-pointer"
             >
               Apply / Configure
             </button>
@@ -474,7 +436,7 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-slate-800">Applied Requests</h3>
+            <h3 className="text-sm font-medium text-slate-800">Applied Requests</h3>
             {activeTab && (
               <span className="text-xs font-semibold px-2 py-0.5 bg-teal-50 text-[#004848] rounded border border-teal-100">
                 {activeTab}
@@ -514,7 +476,7 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm text-slate-700">
-                  <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                  <thead className="bg-slate-50 text-xs font-medium text-slate-500 border-b border-slate-200">
                     <tr>
                       <th className="px-5 py-3">Employee</th>
                       <th className="px-5 py-3">Benefit Type</th>
@@ -529,14 +491,14 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
                       <tr key={item.id} className="hover:bg-slate-50/50">
                         <td className="px-5 py-3 whitespace-nowrap">
                           <div className="font-semibold text-slate-800 text-xs">{item.employeeName}</div>
-                          <div className="text-[10px] text-slate-400">{item.advanceId}</div>
+                          <div className="text-[11px] text-slate-400">{item.advanceId}</div>
                         </td>
                         <td className="px-5 py-3 whitespace-nowrap text-xs text-slate-600 font-medium">
                           {item.benefitType}
-                          {item.tab && <span className="ml-1 text-[10px] text-slate-400">({item.tab})</span>}
+                          {item.tab && <span className="ml-1 text-[11px] text-slate-400">({item.tab})</span>}
                         </td>
                         <td className="px-5 py-3 whitespace-nowrap text-xs text-slate-500">{item.dateRequested}</td>
-                        <td className="px-5 py-3 whitespace-nowrap text-xs font-bold text-slate-800">
+                        <td className="px-5 py-3 whitespace-nowrap text-xs font-medium text-slate-800">
                           {item.amount > 0 ? `$${item.amount.toLocaleString()}` : '—'}
                         </td>
                         <td className="px-5 py-3 whitespace-nowrap">
@@ -595,7 +557,7 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
                       <button
                         key={p}
                         onClick={() => setPage(p)}
-                        className={`px-2.5 py-1 text-[10px] font-bold border rounded cursor-pointer ${
+                        className={`px-2.5 py-1 text-[11px] font-medium border rounded cursor-pointer ${
                           page === p ? 'bg-[#004848] text-white border-[#004848]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                         }`}
                       >
@@ -622,7 +584,7 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
         <div className="space-y-4">
           <div className="bg-teal-50 border border-teal-100 rounded-lg p-3">
             <p className="text-xs font-semibold text-teal-800">
-              Applying for: <span className="text-[#004848] font-bold">{selectedBenefit}</span>
+              Applying for: <span className="text-[#004848] font-medium">{selectedBenefit}</span>
             </p>
           </div>
 
@@ -657,7 +619,7 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
                   applyErrors.employeeName ? 'border-red-400' : 'border-slate-200'
                 }`}
               />
-              {applyErrors.employeeName && <p className="text-[10px] text-red-500 mt-1">{applyErrors.employeeName}</p>}
+              {applyErrors.employeeName && <p className="text-[11px] text-red-500 mt-1">{applyErrors.employeeName}</p>}
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">Department</label>
@@ -781,14 +743,14 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
           <div className="flex justify-end gap-3 pt-2">
             <button
               onClick={() => setShowApplyModal(false)}
-              className="px-5 py-2 border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 text-xs cursor-pointer"
+              className="px-5 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 text-xs cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleApply}
               disabled={isSubmitting}
-              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg text-xs cursor-pointer disabled:opacity-60"
+              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg text-xs cursor-pointer disabled:opacity-60"
             >
               {isSubmitting ? 'Submitting...' : 'Submit Request'}
             </button>
@@ -876,13 +838,13 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
           <div className="flex justify-end gap-3 pt-2">
             <button
               onClick={() => setShowSchemeModal(false)}
-              className="px-5 py-2 border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-5 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleSaveScheme}
-              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg cursor-pointer"
+              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg cursor-pointer"
             >
               {editingScheme ? 'Update Scheme' : 'Save Scheme'}
             </button>
@@ -899,11 +861,11 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
         {reviewItem && (
           <div className="space-y-4 text-xs">
             <div className={`p-3 rounded-lg border ${reviewAction === 'Approved' ? 'bg-emerald-50 border-emerald-100 text-emerald-800' : 'bg-rose-50 border-rose-100 text-rose-800'}`}>
-              <p className="font-bold">
+              <p className="font-medium">
                 {reviewAction === 'Approved' ? 'Confirm Approval' : 'Confirm Rejection'} for {reviewItem.employeeName}
               </p>
               <p className="mt-1">
-                Benefit: <span className="font-bold">{reviewItem.benefitType}</span> | Amount: ${reviewItem.amount.toLocaleString()}
+                Benefit: <span className="font-medium">{reviewItem.benefitType}</span> | Amount: ${reviewItem.amount.toLocaleString()}
               </p>
             </div>
 
@@ -923,14 +885,14 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
             <div className="flex justify-end gap-3 pt-2">
               <button
                 onClick={() => setReviewItem(null)}
-                className="px-5 py-2 border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 cursor-pointer"
+                className="px-5 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleReviewSubmit}
                 disabled={isReviewing}
-                className={`px-6 py-2 text-white font-bold rounded-lg cursor-pointer disabled:opacity-60 ${reviewAction === 'Approved' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'}`}
+                className={`px-6 py-2 text-white font-medium rounded-lg cursor-pointer disabled:opacity-60 ${reviewAction === 'Approved' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'}`}
               >
                 {isReviewing ? 'Processing...' : `Confirm ${reviewAction}`}
               </button>
@@ -953,8 +915,8 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
                   <User className="h-5 w-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm">{viewItem.employeeName}</h4>
-                  <p className="text-[10px] text-slate-400">{viewItem.advanceId || viewItem.id}</p>
+                  <h4 className="font-medium text-slate-900 text-sm">{viewItem.employeeName}</h4>
+                  <p className="text-[11px] text-slate-400">{viewItem.advanceId || viewItem.id}</p>
                 </div>
               </div>
               <Badge variant={statusBadge(viewItem.status) as any} size="sm">{viewItem.status}</Badge>
@@ -975,13 +937,13 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
               </div>
               <div>
                 <span className="text-slate-400 font-medium">Benefit Amount</span>
-                <p className="font-extrabold text-slate-900 text-sm">${viewItem.amount.toLocaleString()}</p>
+                <p className="font-semibold text-slate-900 text-sm">${viewItem.amount.toLocaleString()}</p>
               </div>
             </div>
 
             {viewItem.metadata && Object.keys(viewItem.metadata).length > 0 && (
               <div className="p-3 bg-teal-50/50 rounded-lg border border-teal-100 space-y-1">
-                <span className="text-teal-900 font-bold block mb-1">Scheme Details</span>
+                <span className="text-teal-900 font-medium block mb-1">Scheme Details</span>
                 {Object.entries(viewItem.metadata).map(([k, v]) => (
                   <div key={k} className="flex justify-between text-slate-700">
                     <span className="capitalize">{k.replace(/([A-Z])/g, ' $1')}:</span>
@@ -993,7 +955,7 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
 
             {viewItem.description && (
               <div>
-                <span className="text-slate-500 font-bold block mb-1">Notes / Description</span>
+                <span className="text-slate-500 font-medium block mb-1">Notes / Description</span>
                 <p className="p-2.5 bg-slate-50 border border-slate-100 rounded-lg text-slate-700">
                   {viewItem.description}
                 </p>
@@ -1002,7 +964,7 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
 
             {viewItem.remarks && (
               <div>
-                <span className="text-slate-500 font-bold block mb-1">Review Remarks</span>
+                <span className="text-slate-500 font-medium block mb-1">Review Remarks</span>
                 <p className="p-2.5 bg-teal-50/60 border border-teal-100 rounded-lg text-teal-900 font-medium">
                   {viewItem.remarks}
                 </p>
@@ -1011,9 +973,9 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
 
             {viewItem.history && viewItem.history.length > 0 && (
               <div className="space-y-1 pt-1">
-                <span className="text-slate-500 font-bold block">Audit Trail</span>
+                <span className="text-slate-500 font-medium block">Audit Trail</span>
                 {viewItem.history.map((h, i) => (
-                  <div key={i} className="text-[10px] text-slate-500 flex justify-between bg-slate-50 px-2 py-1 rounded">
+                  <div key={i} className="text-[11px] text-slate-500 flex justify-between bg-slate-50 px-2 py-1 rounded">
                     <span><strong>{h.action}</strong> by {h.performedBy || 'System'}</span>
                     <span>{new Date(h.timestamp).toLocaleString()}</span>
                   </div>
@@ -1024,7 +986,7 @@ export const PayrollBenefitAdvancePage: React.FC = () => {
             <div className="flex justify-end pt-2 border-t border-slate-100">
               <button
                 onClick={() => setViewItem(null)}
-                className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg cursor-pointer"
+                className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg cursor-pointer"
               >
                 Close
               </button>

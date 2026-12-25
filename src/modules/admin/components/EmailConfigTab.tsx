@@ -49,7 +49,7 @@ export const EmailConfigTab: React.FC = () => {
         sendAsEmail: target,
         mailSentEngine: mailMethod.toUpperCase(),
       });
-      toast.success(res.message || 'Test email dispatched successfully!');
+      toast.success(res.message || 'Test email dispatched successfully');
     } catch (err: any) {
       toast.error(err.message || 'Failed to dispatch test email.');
     } finally {
@@ -67,7 +67,7 @@ export const EmailConfigTab: React.FC = () => {
           sendmailPathToggled,
         },
       });
-      toast.success("Email Configuration saved successfully!");
+      toast.success("Email Configuration saved successfully");
     } catch (err: any) {
       toast.error(err.message || "Failed to save email configuration");
     } finally {
@@ -77,12 +77,12 @@ export const EmailConfigTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Email Configuration</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Email Configuration</h2>
 
-      <div className="bg-white border border-slate-205 rounded-xl p-6 shadow-sm space-y-6">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
 
         {/* Mail Sent As & Radio group */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 text-xs font-bold text-slate-705">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 text-xs font-medium text-slate-700">
           {/* Mail Sent As input */}
           <div className="space-y-4">
             <div>
@@ -127,7 +127,7 @@ export const EmailConfigTab: React.FC = () => {
                     type="button"
                     onClick={handleSendTestMail}
                     disabled={testingEmail}
-                    className="px-3 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg hover:bg-[#003333] cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg hover:bg-[#003333] cursor-pointer disabled:opacity-50"
                   >
                     {testingEmail ? 'Sending...' : 'Send Test'}
                   </button>
@@ -185,14 +185,14 @@ export const EmailConfigTab: React.FC = () => {
       <div className="flex justify-end gap-3 pt-2">
         <button
           onClick={handleResetEmail}
-          className="px-6 py-2 border border-[#0473b8] bg-white hover:bg-blue-50/50 text-[#0473b8] text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer"
+          className="px-6 py-2 border border-[#006666] bg-white hover:bg-blue-50/50 text-[#006666] text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
         >
           Reset
         </button>
         <button
           onClick={handleSave}
           disabled={saving}
-          className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+          className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
         >
           {saving ? 'Saving...' : 'Save'}
         </button>

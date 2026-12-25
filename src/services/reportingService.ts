@@ -119,17 +119,9 @@ export interface ApproveWinnerPayload {
 }
 
 function getAuthHeaders(): Record<string, string> {
-  const token = localStorage.getItem('token') || localStorage.getItem('auth_token') || 'dev-token-hr';
-  const userId = localStorage.getItem('userId') || 'USR-HR-LEAD';
-  const userName = localStorage.getItem('userName') || 'HR Operations Director';
-  const userRole = localStorage.getItem('userRole') || 'HR Manager';
-
-  return {
-    Authorization: `Bearer ${token}`,
-    'x-user-id': userId,
-    'x-user-name': userName,
-    'x-user-role': userRole,
-  };
+  // The session token is attached to every API request centrally (services/apiClient.ts).
+  // Identity is never asserted by the client: the server reads it from the token.
+  return {};
 }
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {

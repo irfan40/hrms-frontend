@@ -1,28 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  DollarSign,
-  Plus,
-  PieChart,
-  TrendingDown,
-  CheckCircle2,
-  Clock,
-  Trash2,
-  Edit2,
-  Wallet,
-  RefreshCw,
-  X,
-  Receipt,
-  Search,
-  Filter,
-  AlertCircle,
-  Building,
-  Calendar,
-  Check,
-  Ban
-} from 'lucide-react';
+import { Plus, Trash2, Edit2, Wallet, RefreshCw, X, Receipt, Search, Check, Ban } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import { eventService } from '../../services/eventService';
-import { IEventsBudgetItem, IEventExpense } from '../../types/events';
+import { IEventsBudgetItem } from '../../types/events';
 
 export const EventsBudgetPage: React.FC = () => {
   const toast = useToast();
@@ -39,7 +19,7 @@ export const EventsBudgetPage: React.FC = () => {
   const [newEvtName, setNewEvtName] = useState('');
   const [newCategory, setNewCategory] = useState('Venue & Catering');
   const [newAllocated, setNewAllocated] = useState('');
-  const [newOwner, setNewOwner] = useState('Sarah Joseph');
+  const [newOwner, setNewOwner] = useState('');
   const [newDept, setNewDept] = useState('All Department');
 
   // Edit Budget Modal State
@@ -99,14 +79,14 @@ export const EventsBudgetPage: React.FC = () => {
         allocated: allocatedNum || 0,
         spent: 0,
         status: 'Pending Review',
-        owner: newOwner.trim() || 'Sarah Joseph',
-        department: newDept || 'All Department',
+        owner: newOwner.trim(),
+        department: newDept || '',
         expenses: [],
       });
       setBudgetList((prev) => [created, ...prev]);
       setNewEvtName('');
       setNewAllocated('');
-      toast.success('Event budget request saved and logged to database!');
+      toast.success('Event budget request saved and logged to database');
     } catch (err: any) {
       toast.error(err?.message || 'Failed to add event budget');
     } finally {
@@ -224,7 +204,7 @@ export const EventsBudgetPage: React.FC = () => {
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2 m-0">
+          <h1 className="text-xl font-medium text-slate-900 flex items-center gap-2 m-0">
             <Wallet className="h-5 w-5 text-[#006666]" />
             <span>Event Budget & Expense Planning</span>
           </h1>
@@ -246,32 +226,32 @@ export const EventsBudgetPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-1">
           <span className="text-slate-400 font-semibold text-[11px] block">Total Event Pool</span>
-          <span className="text-2xl font-extrabold text-slate-900">${totalAllocated.toLocaleString()}</span>
+          <span className="text-2xl font-semibold text-slate-900">${totalAllocated.toLocaleString()}</span>
         </div>
         <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-1">
           <span className="text-slate-400 font-semibold text-[11px] block">Actual Spent to Date</span>
-          <span className="text-2xl font-extrabold text-[#006666]">${totalSpent.toLocaleString()}</span>
+          <span className="text-2xl font-semibold text-[#006666]">${totalSpent.toLocaleString()}</span>
         </div>
         <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-1">
           <span className="text-slate-400 font-semibold text-[11px] block">Remaining Savings / Variance</span>
-          <span className={`text-2xl font-extrabold ${variance >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+          <span className={`text-2xl font-semibold ${variance >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
             ${variance.toLocaleString()}
           </span>
         </div>
         <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-1">
           <span className="text-slate-400 font-semibold text-[11px] block">Approval Status</span>
-          <span className="text-2xl font-extrabold text-purple-700">{approvedCount} Approved</span>
+          <span className="text-2xl font-semibold text-purple-700">{approvedCount} Approved</span>
         </div>
       </div>
 
       {/* Add Budget Form Card */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-2 m-0">
+        <h2 className="text-xs font-medium text-slate-800 border-b border-slate-100 pb-2 m-0">
           Request Event Budget Allocation
         </h2>
         <form onSubmit={handleAddBudget} className="grid grid-cols-1 sm:grid-cols-5 gap-4 text-xs font-semibold text-slate-700">
           <div>
-            <label className="block mb-1 font-bold text-slate-800">Event Title *</label>
+            <label className="block mb-1 font-medium text-slate-800">Event Title *</label>
             <input
               type="text"
               required
@@ -282,7 +262,7 @@ export const EventsBudgetPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block mb-1 font-bold text-slate-800">Expense Category</label>
+            <label className="block mb-1 font-medium text-slate-800">Expense Category</label>
             <select
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
@@ -296,7 +276,7 @@ export const EventsBudgetPage: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="block mb-1 font-bold text-slate-800">Allocated Amount ($) *</label>
+            <label className="block mb-1 font-medium text-slate-800">Allocated Amount ($) *</label>
             <input
               type="number"
               min="0"
@@ -308,7 +288,7 @@ export const EventsBudgetPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block mb-1 font-bold text-slate-800">Department</label>
+            <label className="block mb-1 font-medium text-slate-800">Department</label>
             <input
               type="text"
               placeholder="e.g. Sales & Marketing"
@@ -318,7 +298,7 @@ export const EventsBudgetPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block mb-1 font-bold text-slate-800">Event Owner</label>
+            <label className="block mb-1 font-medium text-slate-800">Event Owner</label>
             <input
               type="text"
               placeholder="e.g. Sarah Joseph"
@@ -331,7 +311,7 @@ export const EventsBudgetPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-1.5 px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
             >
               <Plus className="h-4 w-4" />
               <span>{isSubmitting ? 'Adding...' : 'Add Event Budget'}</span>
@@ -362,7 +342,7 @@ export const EventsBudgetPage: React.FC = () => {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none focus:border-[#004848]"
+                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 outline-none focus:border-[#004848]"
               >
                 <option value="All">All Statuses</option>
                 <option value="Approved">Approved</option>
@@ -378,7 +358,7 @@ export const EventsBudgetPage: React.FC = () => {
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none focus:border-[#004848]"
+                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 outline-none focus:border-[#004848]"
               >
                 <option value="All">All Categories</option>
                 <option value="Venue & Catering">Venue & Catering</option>
@@ -389,7 +369,7 @@ export const EventsBudgetPage: React.FC = () => {
               </select>
             </div>
 
-            <span className="text-xs font-bold text-slate-500 pl-2 border-l border-slate-200">
+            <span className="text-xs font-medium text-slate-500 pl-2 border-l border-slate-200">
               ({filteredItems.length}) Budgets
             </span>
           </div>
@@ -397,8 +377,8 @@ export const EventsBudgetPage: React.FC = () => {
 
         <div className="border border-slate-200 rounded-xl overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-750">
-              <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+            <table className="w-full text-left text-xs text-slate-700">
+              <thead className="bg-slate-50 text-[11px] font-medium text-slate-500 border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-4">Event Name</th>
                   <th className="px-6 py-4">Category</th>
@@ -419,23 +399,23 @@ export const EventsBudgetPage: React.FC = () => {
                   </tr>
                 ) : (
                   filteredItems.map((item) => {
-                    const displayTitle = item.eventName || item.eventTitle || 'Untitled Event';
+                    const displayTitle = item.eventName || item.eventTitle || '';
                     const expenseCount = item.expenses?.length || 0;
 
                     return (
                       <tr key={item.id} className="hover:bg-slate-50/50">
-                        <td className="px-6 py-4 whitespace-nowrap font-bold text-slate-900">{displayTitle}</td>
+                        <td className="px-6 py-4 whitespace-nowrap font-medium text-slate-900">{displayTitle}</td>
                         <td className="px-6 py-4 whitespace-nowrap font-semibold text-slate-500">{item.category}</td>
                         <td className="px-6 py-4 whitespace-nowrap font-semibold text-slate-700">{item.owner}</td>
-                        <td className="px-6 py-4 whitespace-nowrap font-mono font-bold text-slate-800">
+                        <td className="px-6 py-4 whitespace-nowrap font-mono font-medium text-slate-800">
                           ${(item.allocated || 0).toLocaleString()}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap font-mono font-bold text-[#006666]">
+                        <td className="px-6 py-4 whitespace-nowrap font-mono font-medium text-[#006666]">
                           ${(item.spent || 0).toLocaleString()}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                            className={`px-2.5 py-0.5 rounded-sm text-[11px] font-semibold ${
                               item.status === 'Approved'
                                 ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                                 : item.status === 'Over Budget'
@@ -452,7 +432,7 @@ export const EventsBudgetPage: React.FC = () => {
                           <div className="flex items-center justify-center gap-1.5">
                             <button
                               onClick={() => setViewExpensesItem(item)}
-                              className="text-[11px] font-bold text-[#006666] hover:underline flex items-center gap-1 cursor-pointer"
+                              className="text-[11px] font-medium text-[#006666] hover:underline flex items-center gap-1 cursor-pointer"
                               title="View Expenses Breakdown"
                             >
                               <Receipt className="h-3.5 w-3.5" />
@@ -463,10 +443,10 @@ export const EventsBudgetPage: React.FC = () => {
                                 setExpenseBudgetItem(item);
                                 setExpenseForm({
                                   ...expenseForm,
-                                  category: item.category || 'Venue & Catering',
+                                  category: item.category || '',
                                 });
                               }}
-                              className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                              className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
                               title="Record Expense"
                             >
                               + Expense
@@ -532,7 +512,7 @@ export const EventsBudgetPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 m-0">Record Actual Expense</h3>
+                <h3 className="text-sm font-semibold text-slate-900 m-0">Record Actual Expense</h3>
                 <span className="text-xs text-slate-400 font-semibold">
                   For: {expenseBudgetItem.eventName || expenseBudgetItem.eventTitle}
                 </span>
@@ -547,20 +527,20 @@ export const EventsBudgetPage: React.FC = () => {
 
             <form onSubmit={handleRecordExpense} className="space-y-3.5 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Expense Description *</label>
+                <label className="block mb-1 font-medium text-slate-800">Expense Description *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Grand Ballroom Audio Rental"
                   value={expenseForm.description}
                   onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Amount ($) *</label>
+                  <label className="block mb-1 font-medium text-slate-800">Amount ($) *</label>
                   <input
                     type="number"
                     min="1"
@@ -568,38 +548,38 @@ export const EventsBudgetPage: React.FC = () => {
                     placeholder="e.g. 1200"
                     value={expenseForm.amount}
                     onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848] font-mono"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848] font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Date</label>
+                  <label className="block mb-1 font-medium text-slate-800">Date</label>
                   <input
                     type="date"
                     required
                     value={expenseForm.date}
                     onChange={(e) => setExpenseForm({ ...expenseForm, date: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Vendor / Supplier</label>
+                  <label className="block mb-1 font-medium text-slate-800">Vendor / Supplier</label>
                   <input
                     type="text"
                     placeholder="e.g. Skyline AV Solutions"
                     value={expenseForm.vendor}
                     onChange={(e) => setExpenseForm({ ...expenseForm, vendor: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Category</label>
+                  <label className="block mb-1 font-medium text-slate-800">Category</label>
                   <select
                     value={expenseForm.category}
                     onChange={(e) => setExpenseForm({ ...expenseForm, category: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   >
                     <option value="Venue & Catering">Venue & Catering</option>
                     <option value="Audio/Visual & Tech">Audio/Visual & Tech</option>
@@ -612,20 +592,20 @@ export const EventsBudgetPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Recorded By</label>
+                  <label className="block mb-1 font-medium text-slate-800">Recorded By</label>
                   <input
                     type="text"
                     value={expenseForm.recordedBy}
                     onChange={(e) => setExpenseForm({ ...expenseForm, recordedBy: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Expense Status</label>
+                  <label className="block mb-1 font-medium text-slate-800">Expense Status</label>
                   <select
                     value={expenseForm.status}
                     onChange={(e) => setExpenseForm({ ...expenseForm, status: e.target.value as any })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   >
                     <option value="Approved">Approved</option>
                     <option value="Pending">Pending</option>
@@ -638,13 +618,13 @@ export const EventsBudgetPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setExpenseBudgetItem(null)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition"
+                  className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition"
                 >
                   Save Expense
                 </button>
@@ -660,7 +640,7 @@ export const EventsBudgetPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 m-0">
+                <h3 className="text-sm font-semibold text-slate-900 m-0">
                   Expenses Breakdown: {viewExpensesItem.eventName || viewExpensesItem.eventTitle}
                 </h3>
                 <span className="text-xs text-slate-400 font-semibold">
@@ -687,8 +667,8 @@ export const EventsBudgetPage: React.FC = () => {
                     className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs flex justify-between items-center"
                   >
                     <div>
-                      <div className="font-bold text-slate-900">{exp.description}</div>
-                      <div className="text-[10px] text-slate-400 flex items-center gap-2 mt-0.5">
+                      <div className="font-medium text-slate-900">{exp.description}</div>
+                      <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
                         <span>Vendor: {exp.vendor}</span>
                         <span>&bull;</span>
                         <span>Date: {exp.date}</span>
@@ -697,11 +677,11 @@ export const EventsBudgetPage: React.FC = () => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-mono font-extrabold text-slate-900">
+                      <div className="font-mono font-semibold text-slate-900">
                         ${(exp.amount || 0).toLocaleString()}
                       </div>
                       <span
-                        className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                        className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${
                           exp.status === 'Approved'
                             ? 'bg-emerald-50 text-emerald-700'
                             : 'bg-amber-50 text-amber-700'
@@ -723,7 +703,7 @@ export const EventsBudgetPage: React.FC = () => {
                   setViewExpensesItem(null);
                   setExpenseBudgetItem(itm);
                 }}
-                className="px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition flex items-center gap-1.5"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Expense</span>
@@ -731,7 +711,7 @@ export const EventsBudgetPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewExpensesItem(null)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer"
               >
                 Close
               </button>
@@ -746,7 +726,7 @@ export const EventsBudgetPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 m-0">
+                <h3 className="text-sm font-semibold text-slate-900 m-0">
                   Edit Budget: {editingItem.eventName || editingItem.eventTitle}
                 </h3>
                 <span className="text-xs text-slate-400">{editingItem.category}</span>
@@ -761,35 +741,35 @@ export const EventsBudgetPage: React.FC = () => {
 
             <form onSubmit={handleUpdateBudget} className="space-y-3.5 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Allocated Budget ($)</label>
+                <label className="block mb-1 font-medium text-slate-800">Allocated Budget ($)</label>
                 <input
                   type="number"
                   min="0"
                   required
                   value={editAllocated}
                   onChange={(e) => setEditAllocated(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Actual Spent ($)</label>
+                <label className="block mb-1 font-medium text-slate-800">Actual Spent ($)</label>
                 <input
                   type="number"
                   min="0"
                   required
                   value={editSpent}
                   onChange={(e) => setEditSpent(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 />
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Approval Status</label>
+                <label className="block mb-1 font-medium text-slate-800">Approval Status</label>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value as any)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                 >
                   <option value="Approved">Approved</option>
                   <option value="Pending Review">Pending Review</option>
@@ -802,13 +782,13 @@ export const EventsBudgetPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditingItem(null)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition"
+                  className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition"
                 >
                   Save Changes
                 </button>

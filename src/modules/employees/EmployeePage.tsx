@@ -18,6 +18,7 @@ import {
 import employeeService from '../../services/employeeService';
 import adminService, { JobTitleRecord, DepartmentRecord, LocationRecord } from '../../services/adminService';
 import Loader from '../../components/common/Loader';
+import { UserAvatar } from '../../components/common/UserAvatar';
 import EmptyState from '../../components/common/EmptyState';
 import { useToast } from '../../hooks/useToast';
 import Badge from '../../components/common/Badge';
@@ -31,7 +32,6 @@ export const CANONICAL_EMPLOYMENT_STATUSES = [
   'Part-Time Internship',
 ] as const;
 
-const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80';
 
 export const EmployeePage: React.FC = () => {
   const toast = useToast();
@@ -64,9 +64,9 @@ export const EmployeePage: React.FC = () => {
   const [quickSearch, setQuickSearch] = useState('');
 
   // Master Data Options from Admin
-  const [jobTitlesList, setJobTitlesList] = useState<string[]>(['Engineering', 'Marketing', 'Sales']);
-  const [departmentsList, setDepartmentsList] = useState<string[]>(['Software', 'Marketing', 'Sales']);
-  const [locationsList, setLocationsList] = useState<string[]>(['Kochi', 'Texas', 'California', 'New York']);
+  const [jobTitlesList, setJobTitlesList] = useState<string[]>([]);
+  const [departmentsList, setDepartmentsList] = useState<string[]>([]);
+  const [locationsList, setLocationsList] = useState<string[]>([]);
   const [employmentStatusesList, setEmploymentStatusesList] = useState<string[]>([...CANONICAL_EMPLOYMENT_STATUSES]);
 
   // Search Filter States
@@ -85,13 +85,13 @@ export const EmployeePage: React.FC = () => {
   const [newLastName, setNewLastName] = useState('');
   const [newId, setNewId] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [newPhone, setNewPhone] = useState('+1-555-0199');
-  const [newJob, setNewJob] = useState('Engineering');
-  const [newSubUnit, setNewSubUnit] = useState('Software');
+  const [newPhone, setNewPhone] = useState('');
+  const [newJob, setNewJob] = useState('');
+  const [newSubUnit, setNewSubUnit] = useState('');
   const [newSupervisor, setNewSupervisor] = useState('');
-  const [newEmploymentStatus, setNewEmploymentStatus] = useState<string>('Full-Time Permanent');
+  const [newEmploymentStatus, setNewEmploymentStatus] = useState<string>('');
   const [newInclude, setNewInclude] = useState('Current Employees Only');
-  const [newLocation, setNewLocation] = useState('Kochi');
+  const [newLocation, setNewLocation] = useState('');
   const [avatarPreview, setAvatarPreview] = useState<string>('');
 
   // Edit Mode State
@@ -108,17 +108,17 @@ export const EmployeePage: React.FC = () => {
 
       if (jobs.status === 'fulfilled' && Array.isArray(jobs.value) && jobs.value.length > 0) {
         const titles = jobs.value.map((j: JobTitleRecord) => j.title).filter(Boolean);
-        if (titles.length > 0) setJobTitlesList(Array.from(new Set([...titles, 'Engineering', 'Marketing', 'Sales'])));
+        if (titles.length > 0) setJobTitlesList(Array.from(new Set(titles)));
       }
 
       if (depts.status === 'fulfilled' && Array.isArray(depts.value) && depts.value.length > 0) {
         const deptNames = depts.value.map((d: DepartmentRecord) => d.name).filter(Boolean);
-        if (deptNames.length > 0) setDepartmentsList(Array.from(new Set([...deptNames, 'Software', 'Marketing', 'Sales'])));
+        if (deptNames.length > 0) setDepartmentsList(Array.from(new Set(deptNames)));
       }
 
       if (locs.status === 'fulfilled' && Array.isArray(locs.value) && locs.value.length > 0) {
         const locNames = locs.value.map((l: LocationRecord) => l.name || l.city).filter(Boolean);
-        if (locNames.length > 0) setLocationsList(Array.from(new Set([...locNames, 'Kochi', 'Texas', 'California'])));
+        if (locNames.length > 0) setLocationsList(Array.from(new Set(locNames)));
       }
 
       // Try loading admin employment statuses if available
@@ -150,7 +150,7 @@ export const EmployeePage: React.FC = () => {
         category: activeTab !== 'staff' ? activeTab : undefined,
       });
       setEmployees(data);
-    } catch (err) {
+    } catch {
       setError('Failed to load employee records.');
     } finally {
       setIsLoading(false);
@@ -206,7 +206,7 @@ export const EmployeePage: React.FC = () => {
       }
 
       setEmployees(filtered);
-    } catch (err) {
+    } catch {
       setError('Failed to filter employees.');
     } finally {
       setIsLoading(false);
@@ -266,13 +266,13 @@ export const EmployeePage: React.FC = () => {
     setNewLastName('');
     setNewId('');
     setNewEmail('');
-    setNewPhone('+1-555-0199');
-    setNewJob(jobTitlesList[0] || 'Engineering');
-    setNewSubUnit(departmentsList[0] || 'Software');
+    setNewPhone('');
+    setNewJob('');
+    setNewSubUnit('');
     setNewSupervisor('');
-    setNewEmploymentStatus(employmentStatusesList[2] || 'Full-Time Permanent');
+    setNewEmploymentStatus('');
     setNewInclude('Current Employees Only');
-    setNewLocation(locationsList[0] || 'Kochi');
+    setNewLocation('');
     setAvatarPreview('');
     setEditingId(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -281,12 +281,17 @@ export const EmployeePage: React.FC = () => {
   const handleSaveEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newFirstName.trim() || !newLastName.trim()) {
-      toast.error('First Name and Last Name are required!');
+      toast.error('First Name and Last Name are required');
       return;
     }
 
     const fullName = `${newFirstName.trim()} ${newMiddleName.trim() ? newMiddleName.trim() + ' ' : ''}${newLastName.trim()}`;
-    const emailToUse = newEmail.trim() || `${newFirstName.toLowerCase().trim()}.${newLastName.toLowerCase().trim()}@company.com`;
+    // Email is required and unique for every employee; never invent one.
+    const emailToUse = newEmail.trim();
+    if (!emailToUse) {
+      toast.error('Email is required');
+      return;
+    }
     const isTerminatedValue = newInclude === 'Include Terminated';
 
     try {
@@ -307,7 +312,7 @@ export const EmployeePage: React.FC = () => {
           isTerminated: isTerminatedValue,
           avatar: avatarPreview || undefined,
         });
-        toast.success('Employee details updated successfully!');
+        toast.success('Employee details updated successfully');
       } else {
         await employeeService.create({
           employeeId: newId.trim() || undefined,
@@ -316,7 +321,7 @@ export const EmployeePage: React.FC = () => {
           middleName: newMiddleName.trim(),
           lastName: newLastName.trim(),
           email: emailToUse,
-          phone: newPhone.trim() || '+1-555-0199',
+          phone: newPhone.trim(),
           department: newSubUnit,
           jobTitle: newJob,
           subUnit: newSubUnit,
@@ -328,7 +333,7 @@ export const EmployeePage: React.FC = () => {
           category: activeTab,
           avatar: avatarPreview || undefined,
         });
-        toast.success('Employee added successfully!');
+        toast.success('Employee added successfully');
       }
       await loadEmployees();
       resetForm();
@@ -346,13 +351,13 @@ export const EmployeePage: React.FC = () => {
     setNewLastName(names.length > 1 ? names[names.length - 1] || '' : '');
     setNewId(emp.id);
     setNewEmail(emp.email || '');
-    setNewPhone(emp.phone || '+1-555-0199');
-    setNewJob(emp.jobTitle || 'Engineering');
-    setNewSubUnit(emp.subUnit || emp.department || 'Software');
+    setNewPhone(emp.phone || '');
+    setNewJob(emp.jobTitle || '');
+    setNewSubUnit(emp.subUnit || emp.department || '');
     setNewSupervisor(emp.supervisor || '');
-    setNewEmploymentStatus(emp.employmentStatus || 'Full-Time Permanent');
+    setNewEmploymentStatus(emp.employmentStatus || '');
     setNewInclude(emp.isTerminated ? 'Include Terminated' : 'Current Employees Only');
-    setNewLocation(emp.location || 'Kochi');
+    setNewLocation(emp.location || '');
     setAvatarPreview(emp.avatar || '');
     setIsFormOpen(true);
     
@@ -412,9 +417,9 @@ export const EmployeePage: React.FC = () => {
                 setActiveTab(tab.id as any);
                 navigate(tab.path);
               }}
-              className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`px-5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-blue-50 text-[#0473b8] font-extrabold border border-blue-200 shadow-sm'
+                  ? 'bg-blue-50 text-[#006666] font-semibold border border-blue-200 shadow-sm'
                   : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
               }`}
             >
@@ -427,11 +432,11 @@ export const EmployeePage: React.FC = () => {
       {/* 1. Search Filter Card */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-          <h2 className="text-sm font-bold text-slate-800">Search</h2>
+          <h2 className="text-sm font-medium text-slate-800">Search</h2>
           <button
             type="button"
             onClick={handleResetSearch}
-            className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#0473b8] transition-colors cursor-pointer"
+            className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#006666] transition-colors cursor-pointer"
           >
             <RotateCcw className="h-3 w-3" />
             <span>Reset</span>
@@ -546,7 +551,7 @@ export const EmployeePage: React.FC = () => {
           <div className="col-span-1 sm:col-span-4 flex justify-end gap-2 pt-2">
             <button 
               type="submit"
-              className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+              className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
             >
               Search
             </button>
@@ -557,7 +562,7 @@ export const EmployeePage: React.FC = () => {
       {/* 2. Employee List Grid Card */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span className="text-xs font-bold text-slate-500">
+          <span className="text-xs font-medium text-slate-500">
             ({displayedEmployees.length}) Employee{displayedEmployees.length === 1 ? '' : 's'} Found
           </span>
           <div className="flex items-center gap-3">
@@ -583,7 +588,7 @@ export const EmployeePage: React.FC = () => {
                   setIsFormOpen(false);
                 }
               }}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003838] text-white text-xs font-bold rounded-lg shadow-sm cursor-pointer transition-colors whitespace-nowrap"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003838] text-white text-xs font-medium rounded-lg shadow-sm cursor-pointer transition-colors whitespace-nowrap"
             >
               <Plus className="h-4 w-4" />
               <span>{isFormOpen ? 'Close Form' : 'Add Employee'}</span>
@@ -594,7 +599,7 @@ export const EmployeePage: React.FC = () => {
         {error && (
           <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700 flex justify-between items-center">
             <span>{error}</span>
-            <button onClick={loadEmployees} className="font-bold underline ml-2">Retry</button>
+            <button onClick={loadEmployees} className="font-medium underline ml-2">Retry</button>
           </div>
         )}
 
@@ -605,14 +610,14 @@ export const EmployeePage: React.FC = () => {
         ) : (
           <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-750">
-              <thead className="bg-slate-50 text-[10px] font-bold text-slate-550 uppercase tracking-wider border-b border-slate-200">
+            <table className="w-full text-left text-xs text-slate-700">
+              <thead className="bg-slate-50 text-[11px] font-medium text-slate-500 border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-4">ID</th>
                   <th className="px-6 py-4">Employee Name</th>
                   <th className="px-6 py-4 flex items-center gap-1">
                     <span>Job Title</span>
-                    <span className="text-[9px] font-semibold text-slate-400">↑↓</span>
+                    <span className="text-[11px] font-semibold text-slate-400">↑↓</span>
                   </th>
                   <th className="px-6 py-4">Sub Unit</th>
                   <th className="px-6 py-4">Supervisor</th>
@@ -627,17 +632,10 @@ export const EmployeePage: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap font-mono font-semibold text-slate-600">{emp.id.replace('EMP', '')}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-7 w-7 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center font-bold text-[8px] text-slate-600 shrink-0">
-                          <img 
-                            src={emp.avatar || DEFAULT_AVATAR} 
-                            alt={emp.name} 
-                            className="h-full w-full object-cover"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = DEFAULT_AVATAR;
-                            }}
-                          />
+                        <div className="h-7 w-7 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center font-medium text-[11px] text-slate-600 shrink-0">
+                          <UserAvatar name={emp.name} src={emp.avatar} className="w-full h-full" />
                         </div>
-                        <span className="font-bold text-slate-800">{emp.name}</span>
+                        <span className="font-medium text-slate-800">{emp.name}</span>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-slate-600 font-semibold">{emp.jobTitle}</td>
@@ -645,7 +643,7 @@ export const EmployeePage: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-slate-600 font-semibold">{emp.supervisor || 'None'}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Badge variant="neutral" size="sm">
-                        {emp.employmentStatus || 'Full-Time Permanent'}
+                        {emp.employmentStatus || '—'}
                       </Badge>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-slate-600 font-semibold">{emp.location}</td>
@@ -680,7 +678,7 @@ export const EmployeePage: React.FC = () => {
           <button className="p-1 border border-slate-200 rounded hover:bg-slate-50 text-slate-500 cursor-pointer">
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="text-xs font-bold text-slate-700 px-2 py-1 bg-slate-55 border border-slate-200 rounded">1</span>
+          <span className="text-xs font-medium text-slate-700 px-2 py-1 bg-slate-50 border border-slate-200 rounded">1</span>
           <button className="p-1 border border-slate-200 rounded hover:bg-slate-50 text-slate-500 cursor-pointer">
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -691,7 +689,7 @@ export const EmployeePage: React.FC = () => {
       {isFormOpen && (
         <div id="add-employee-form-section" className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4 animate-fade-in">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold text-slate-900">{editingId ? 'Edit Employee Details' : 'Add Employee'}</h3>
+            <h3 className="text-sm font-medium text-slate-900">{editingId ? 'Edit Employee Details' : 'Add Employee'}</h3>
             <div className="flex items-center gap-3">
               {/* Toggle button matching design */}
               <label className="relative inline-flex items-center cursor-pointer">
@@ -701,7 +699,7 @@ export const EmployeePage: React.FC = () => {
                   checked={isFormOpen} 
                   onChange={() => setIsFormOpen(!isFormOpen)} 
                 />
-                <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#004848]"></div>
+                <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-colors peer-checked:bg-[#004848]"></div>
               </label>
               <button 
                 type="button"
@@ -731,7 +729,7 @@ export const EmployeePage: React.FC = () => {
             <div className="flex flex-col items-center justify-center space-y-3 p-4 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
               <div 
                 onClick={() => fileInputRef.current?.click()}
-                className="relative h-28 w-28 rounded-full border-2 border-slate-200 overflow-hidden bg-white flex items-center justify-center font-bold text-slate-400 text-lg cursor-pointer hover:opacity-90 group transition-all"
+                className="relative h-28 w-28 rounded-full border-2 border-slate-200 overflow-hidden bg-white flex items-center justify-center font-medium text-slate-400 text-lg cursor-pointer hover:opacity-90 group transition-colors"
               >
                 {avatarPreview ? (
                   <img 
@@ -761,12 +759,12 @@ export const EmployeePage: React.FC = () => {
                     setAvatarPreview('');
                     if (fileInputRef.current) fileInputRef.current.value = '';
                   }}
-                  className="text-[10px] text-rose-600 font-bold hover:underline cursor-pointer"
+                  className="text-[11px] text-rose-600 font-medium hover:underline cursor-pointer"
                 >
                   Remove photo
                 </button>
               )}
-              <p className="text-[9px] text-slate-400 text-center leading-relaxed">
+              <p className="text-[11px] text-slate-400 text-center leading-relaxed">
                 Accepts .jpg, .png, .gif up to 1MB. Recommended: 200px x 200px
               </p>
             </div>
@@ -804,6 +802,18 @@ export const EmployeePage: React.FC = () => {
                 </div>
               </div>
 
+              {/* Contact */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="block space-y-1.5">
+                  <span className="block text-slate-800">Email *</span>
+                  <input type="email" required placeholder="Work email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="w-full rounded border border-slate-200 px-3 py-2 text-slate-900 text-xs focus:border-[var(--primary-color)] outline-none" />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="block text-slate-800">Phone</span>
+                  <input type="tel" placeholder="Phone" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} className="w-full rounded border border-slate-200 px-3 py-2 text-slate-900 text-xs focus:border-[var(--primary-color)] outline-none" />
+                </label>
+              </div>
+
               {/* Row 2: Employee ID */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
@@ -827,6 +837,7 @@ export const EmployeePage: React.FC = () => {
                     onChange={(e) => setNewJob(e.target.value)}
                     className="w-full bg-white rounded border border-slate-200 px-3 py-2 text-slate-900 text-xs focus:border-[var(--primary-color)] outline-none"
                   >
+                    <option value="">Select job title</option>
                     {jobTitlesList.map((job) => (
                       <option key={job} value={job}>
                         {job}
@@ -841,6 +852,7 @@ export const EmployeePage: React.FC = () => {
                     onChange={(e) => setNewSubUnit(e.target.value)}
                     className="w-full bg-white rounded border border-slate-200 px-3 py-2 text-slate-900 text-xs focus:border-[var(--primary-color)] outline-none"
                   >
+                    <option value="">Select sub unit</option>
                     {departmentsList.map((dept) => (
                       <option key={dept} value={dept}>
                         {dept}
@@ -855,6 +867,7 @@ export const EmployeePage: React.FC = () => {
                     onChange={(e) => setNewLocation(e.target.value)}
                     className="w-full bg-white rounded border border-slate-200 px-3 py-2 text-slate-900 text-xs focus:border-[var(--primary-color)] outline-none"
                   >
+                    <option value="">Select location</option>
                     {locationsList.map((loc) => (
                       <option key={loc} value={loc}>
                         {loc}
@@ -889,6 +902,7 @@ export const EmployeePage: React.FC = () => {
                     onChange={(e) => setNewEmploymentStatus(e.target.value)}
                     className="w-full bg-white rounded border border-slate-200 px-3 py-2 text-slate-900 text-xs focus:border-[var(--primary-color)] outline-none"
                   >
+                    <option value="">Select status</option>
                     {employmentStatusesList.map((st) => (
                       <option key={st} value={st}>
                         {st}
@@ -917,13 +931,13 @@ export const EmployeePage: React.FC = () => {
                     setIsFormOpen(false);
                     resetForm();
                   }}
-                  className="px-5 py-2 border border-slate-200 text-slate-700 font-bold rounded-lg hover:bg-slate-50 transition-all bg-white cursor-pointer"
+                  className="px-5 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition-colors bg-white cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button 
                   type="submit"
-                  className="px-6 py-2 bg-[#004848] hover:bg-[#003838] text-white font-bold rounded-lg shadow-sm transition-all cursor-pointer"
+                  className="px-6 py-2 bg-[#004848] hover:bg-[#003838] text-white font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
                   {editingId ? 'Update Employee' : 'Save'}
                 </button>

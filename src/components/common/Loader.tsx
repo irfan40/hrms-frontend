@@ -16,15 +16,15 @@ export const Loader: React.FC<LoaderProps> = ({ size = 'md', fullScreen = false,
   const spinner = (
     <div className="flex flex-col items-center justify-center gap-3 p-4">
       <div
-        className={`${sizeClasses[size]} border-[#0473b8] border-t-transparent rounded-full animate-spin`}
+        className={`${sizeClasses[size]} border-slate-200 border-t-[#006666] rounded-full animate-spin`}
       />
-      {text && <p className="text-xs font-semibold text-slate-600">{text}</p>}
+      {text && <p className="text-[13px] text-slate-600">{text}</p>}
     </div>
   );
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-xs">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/80">
         {spinner}
       </div>
     );

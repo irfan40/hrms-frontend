@@ -52,10 +52,10 @@ export const RecruitmentPage: React.FC = () => {
       {!hideHeader && (
         <div className="flex justify-between items-center select-none">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 m-0 capitalize">
+            <h1 className="text-xl font-medium text-slate-900 m-0 capitalize">
               Recruitment Pipeline: {activeTab.replace('-', ' ')}
             </h1>
-            <p className="text-[10px] font-bold text-slate-400 mt-1.5 uppercase">
+            <p className="text-[11px] font-medium text-slate-400 mt-1.5">
               Huremaso Recruitment Pipeline Settings
             </p>
           </div>
@@ -73,7 +73,7 @@ export const RecruitmentPage: React.FC = () => {
       {activeTab === 'post-letgetin' && <PostInLetgetinTab />}
 
       {['onboarding', 'offboarding'].includes(activeTab) && (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-xs font-bold text-slate-400">
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-xs font-medium text-slate-400">
           Recruitment Hub option configs. Complete route layout is registered.
         </div>
       )}

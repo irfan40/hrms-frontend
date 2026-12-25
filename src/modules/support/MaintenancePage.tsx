@@ -1,27 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
-import {
-  CheckCircle,
-  Wrench,
-  RefreshCw,
-  Database,
-  Server,
-  Activity,
-  Search,
-  Plus,
-  AlertTriangle,
-  Clock,
-  User,
-  MessageSquare,
-  Calendar,
-  X,
-  Eye,
-  Check,
-  RotateCcw,
-  SlidersHorizontal,
-  Info,
-  ShieldCheck,
-} from 'lucide-react';
+import { CheckCircle, Wrench, RefreshCw, Database, Server, Activity, Search, Plus, User, MessageSquare, Calendar, Eye } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import Modal from '../../components/common/Modal';
 import Button from '../../components/common/Button';
@@ -179,7 +158,7 @@ export const MaintenancePage: React.FC = () => {
         department: newDepartment,
         requesterName: newRequesterName,
       });
-      toast.success('Support ticket created successfully!');
+      toast.success('Support ticket created successfully');
       setShowCreateModal(false);
       setNewTitle('');
       setNewDesc('');
@@ -255,7 +234,7 @@ export const MaintenancePage: React.FC = () => {
       const report = await maintenanceService.runSystemDiagnostics();
       setDiagnosticReport(report);
       setShowDiagnosticModal(true);
-      toast.success('System diagnostics executed successfully!');
+      toast.success('System diagnostics executed successfully');
       fetchOverview();
     } catch (err: any) {
       toast.error(err.message || 'Failed to execute system diagnostics');
@@ -287,7 +266,7 @@ export const MaintenancePage: React.FC = () => {
         responsibleAdmin: schedAdmin.trim(),
         notes: schedNotes.trim(),
       });
-      toast.success('Maintenance window scheduled successfully!');
+      toast.success('Maintenance window scheduled successfully');
       setShowScheduleModal(false);
       setSchedTitle('');
       setSchedDesc('');
@@ -342,13 +321,13 @@ export const MaintenancePage: React.FC = () => {
     return (
       <div className="space-y-6 max-w-5xl animate-fade-in">
         {/* Header Bar */}
-        <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="page-banner flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-medium">
               <Wrench className="h-3.5 w-3.5 text-teal-300" />
               <span>Huremaso Infrastructure Maintenance</span>
             </div>
-            <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">Huremaso</h1>
+            <h1 className="text-xl md:text-2xl font-semibold text-white m-0">Huremaso</h1>
             <p className="text-xs text-teal-100/80 m-0">
               System health diagnostics, database maintenance triggers, and scheduled platform upgrades.
             </p>
@@ -356,7 +335,7 @@ export const MaintenancePage: React.FC = () => {
           <button
             onClick={handleRunDiagnostics}
             disabled={runningDiagnostics}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#004848] hover:bg-teal-50 disabled:opacity-75 rounded-xl text-xs font-extrabold transition-all cursor-pointer shadow-sm shrink-0"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#004848] hover:bg-teal-50 disabled:opacity-75 rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-sm shrink-0"
           >
             <RefreshCw className={`h-4 w-4 ${runningDiagnostics ? 'animate-spin' : ''}`} />
             <span>{runningDiagnostics ? 'Running Diagnostics...' : 'Run System Diagnostics'}</span>
@@ -368,30 +347,30 @@ export const MaintenancePage: React.FC = () => {
           {/* Card 1: Application Servers */}
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-slate-500 font-bold text-xs">
+              <div className="flex items-center gap-2 text-slate-500 font-medium text-xs">
                 <Server className="h-4 w-4 text-[#004848]" />
                 <span>Application Servers</span>
               </div>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                 {serverHealth?.status || 'Healthy'}
               </span>
             </div>
-            <div className="text-2xl font-extrabold text-slate-900">
-              {serverHealth?.uptimeFormatted || 'Operational'}
+            <div className="text-2xl font-semibold text-slate-900">
+              {serverHealth?.uptimeFormatted || '—'}
             </div>
             <div className="text-[11px] font-semibold text-slate-500">
-              {serverHealth?.activeNodes || 1} instance active • RSS: {serverHealth?.memoryUsageMb || 0} MB
+              {serverHealth?.activeNodes ?? 0} instance active • RSS: {serverHealth?.memoryUsageMb || 0} MB
             </div>
           </div>
 
           {/* Card 2: Database Integrity */}
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-slate-500 font-bold text-xs">
+              <div className="flex items-center gap-2 text-slate-500 font-medium text-xs">
                 <Database className="h-4 w-4 text-[#004848]" />
                 <span>Database Integrity</span>
               </div>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              <span className={`px-2 py-0.5 rounded-sm text-[11px] font-medium ${
                 dbHealth?.status === 'Connected'
                   ? 'bg-teal-50 text-teal-700 border border-teal-200'
                   : 'bg-rose-50 text-rose-700 border border-rose-200'
@@ -399,7 +378,7 @@ export const MaintenancePage: React.FC = () => {
                 {dbHealth?.status || 'Connected'}
               </span>
             </div>
-            <div className="text-2xl font-extrabold text-slate-900">
+            <div className="text-2xl font-semibold text-slate-900">
               {dbHealth?.pingLatencyMs !== undefined ? `${dbHealth.pingLatencyMs} ms Ping` : 'Optimized'}
             </div>
             <div className="text-[11px] font-semibold text-teal-600">
@@ -410,19 +389,19 @@ export const MaintenancePage: React.FC = () => {
           {/* Card 3: Cache Latency */}
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-slate-500 font-bold text-xs">
+              <div className="flex items-center gap-2 text-slate-500 font-medium text-xs">
                 <Activity className="h-4 w-4 text-[#004848]" />
                 <span>Cache Latency</span>
               </div>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                {cacheHealth?.status || 'Not Configured'}
+              <span className="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                {cacheHealth?.status || '—'}
               </span>
             </div>
-            <div className="text-2xl font-extrabold text-slate-900">
+            <div className="text-2xl font-semibold text-slate-900">
               {cacheHealth?.redisConfigured ? `${cacheHealth.latencyMs} ms` : 'Not Configured'}
             </div>
             <div className="text-[11px] font-semibold text-slate-500">
-              {cacheHealth?.details || 'Direct database caching enabled'}
+              {cacheHealth?.details || '—'}
             </div>
           </div>
         </div>
@@ -431,14 +410,14 @@ export const MaintenancePage: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-150 pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 m-0">Scheduled Maintenance Log</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Scheduled Maintenance Log</h3>
               <p className="text-[11px] text-slate-400 font-medium mt-0.5">
                 Track and plan upcoming infrastructure maintenance windows
               </p>
             </div>
             <button
               onClick={() => setShowScheduleModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#004848] text-white hover:bg-[#003838] text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#004848] text-white hover:bg-[#003838] text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Schedule Maintenance</span>
@@ -474,11 +453,11 @@ export const MaintenancePage: React.FC = () => {
 
           {/* Schedules List or Empty State */}
           {loadingSchedules ? (
-            <div className="p-8 text-center text-xs font-bold text-slate-400">Loading maintenance logs...</div>
+            <div className="p-8 text-center text-xs font-medium text-slate-400">Loading maintenance logs...</div>
           ) : schedules.length === 0 ? (
             <div className="p-12 text-center bg-slate-50/60 rounded-xl border border-dashed border-slate-200 space-y-2">
               <Calendar className="w-8 h-8 text-slate-300 mx-auto" />
-              <h4 className="text-xs font-bold text-slate-700 m-0">No Scheduled Maintenance</h4>
+              <h4 className="text-xs font-medium text-slate-700 m-0">No Scheduled Maintenance</h4>
               <p className="text-[11px] text-slate-400 font-medium m-0">
                 There are currently no maintenance windows scheduled matching your criteria.
               </p>
@@ -492,9 +471,9 @@ export const MaintenancePage: React.FC = () => {
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-slate-900 m-0">{item.title}</h4>
+                      <h4 className="text-xs font-medium text-slate-900 m-0">{item.title}</h4>
                       {item.category && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-200 text-slate-700">
                           {item.category}
                         </span>
                       )}
@@ -509,7 +488,7 @@ export const MaintenancePage: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${
+                      className={`px-2.5 py-1 rounded-sm text-[11px] font-semibold border ${
                         item.status === 'Completed'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : item.status === 'In Progress'
@@ -526,7 +505,7 @@ export const MaintenancePage: React.FC = () => {
                         setSelectedSchedule(item);
                         setShowScheduleDetailsModal(true);
                       }}
-                      className="px-2.5 py-1 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 rounded text-xs font-bold cursor-pointer"
+                      className="px-2.5 py-1 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 rounded text-xs font-medium cursor-pointer"
                     >
                       Details
                     </button>
@@ -547,14 +526,14 @@ export const MaintenancePage: React.FC = () => {
             <div className="space-y-4 text-xs font-semibold text-slate-700">
               <div className="p-3 bg-teal-50 border border-teal-100 rounded-xl flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-teal-700">
+                  <div className="text-[11px] font-medium text-teal-700">
                     Diagnostic ID: {diagnosticReport.diagnosticId}
                   </div>
                   <div className="text-xs text-slate-600 font-medium">
                     Executed at: {new Date(diagnosticReport.startedAt).toLocaleString()} ({diagnosticReport.durationMs}ms duration)
                   </div>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800">
                   {diagnosticReport.overallStatus}
                 </span>
               </div>
@@ -562,46 +541,46 @@ export const MaintenancePage: React.FC = () => {
               {/* Component Health Breakdown */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3 border border-slate-200 rounded-xl space-y-1">
-                  <div className="flex items-center gap-1.5 text-[#004848] font-bold text-[11px]">
+                  <div className="flex items-center gap-1.5 text-[#004848] font-medium text-[11px]">
                     <Server className="w-3.5 h-3.5" />
                     <span>Application Server</span>
                   </div>
-                  <div className="text-xs font-bold text-slate-900">{diagnosticReport.serverHealth.status}</div>
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-xs font-medium text-slate-900">{diagnosticReport.serverHealth.status}</div>
+                  <div className="text-[11px] text-slate-500">
                     Uptime: {diagnosticReport.serverHealth.uptimeFormatted}
                   </div>
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-[11px] text-slate-500">
                     RSS Memory: {diagnosticReport.serverHealth.memoryUsageMb} MB
                   </div>
                 </div>
 
                 <div className="p-3 border border-slate-200 rounded-xl space-y-1">
-                  <div className="flex items-center gap-1.5 text-[#004848] font-bold text-[11px]">
+                  <div className="flex items-center gap-1.5 text-[#004848] font-medium text-[11px]">
                     <Database className="w-3.5 h-3.5" />
                     <span>Database Cluster</span>
                   </div>
-                  <div className="text-xs font-bold text-slate-900">{diagnosticReport.databaseHealth.status}</div>
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-xs font-medium text-slate-900">{diagnosticReport.databaseHealth.status}</div>
+                  <div className="text-[11px] text-slate-500">
                     Latency: {diagnosticReport.databaseHealth.pingLatencyMs} ms
                   </div>
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-[11px] text-slate-500">
                     Collections: {diagnosticReport.databaseHealth.collectionsCount} accessible
                   </div>
                 </div>
 
                 <div className="p-3 border border-slate-200 rounded-xl space-y-1">
-                  <div className="flex items-center gap-1.5 text-[#004848] font-bold text-[11px]">
+                  <div className="flex items-center gap-1.5 text-[#004848] font-medium text-[11px]">
                     <Activity className="w-3.5 h-3.5" />
                     <span>Cache Layer</span>
                   </div>
-                  <div className="text-xs font-bold text-slate-900">{diagnosticReport.cacheHealth.status}</div>
-                  <div className="text-[10px] text-slate-500">{diagnosticReport.cacheHealth.details}</div>
+                  <div className="text-xs font-medium text-slate-900">{diagnosticReport.cacheHealth.status}</div>
+                  <div className="text-[11px] text-slate-500">{diagnosticReport.cacheHealth.details}</div>
                 </div>
               </div>
 
               {/* Recommendations */}
               <div>
-                <h4 className="text-xs font-bold text-slate-900 mb-2">Diagnostic Findings & Recommendations</h4>
+                <h4 className="text-xs font-medium text-slate-900 mb-2">Diagnostic Findings & Recommendations</h4>
                 <ul className="space-y-1.5 pl-4 list-disc text-[11px] text-slate-600">
                   {diagnosticReport.recommendations.map((rec, idx) => (
                     <li key={idx}>{rec}</li>
@@ -624,7 +603,7 @@ export const MaintenancePage: React.FC = () => {
           onClose={() => setShowScheduleModal(false)}
           title="Schedule Infrastructure Maintenance"
         >
-          <div className="space-y-4 text-xs font-bold text-slate-700">
+          <div className="space-y-4 text-xs font-medium text-slate-700">
             <Input
               label="Maintenance Title"
               value={schedTitle}
@@ -726,13 +705,13 @@ export const MaintenancePage: React.FC = () => {
             <div className="space-y-4 text-xs font-semibold text-slate-700">
               <div className="flex justify-between items-start border-b border-slate-150 pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 m-0">{selectedSchedule.title}</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">{selectedSchedule.title}</h3>
                   <p className="text-[11px] text-slate-500 m-0 mt-0.5">
                     Category: {selectedSchedule.category} • Lead: {selectedSchedule.responsibleAdmin}
                   </p>
                 </div>
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                  className={`px-3 py-1 rounded-lg text-xs font-medium border ${
                     selectedSchedule.status === 'Completed'
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : selectedSchedule.status === 'In Progress'
@@ -748,18 +727,18 @@ export const MaintenancePage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="font-bold text-slate-500">Scheduled Date:</span>{' '}
+                  <span className="font-medium text-slate-500">Scheduled Date:</span>{' '}
                   <span className="text-slate-900">{selectedSchedule.scheduledDate} {selectedSchedule.scheduledTime}</span>
                 </div>
                 <div>
-                  <span className="font-bold text-slate-500">Duration:</span>{' '}
+                  <span className="font-medium text-slate-500">Duration:</span>{' '}
                   <span className="text-slate-900">{selectedSchedule.duration}</span>
                 </div>
               </div>
 
               {selectedSchedule.description && (
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-800">
-                  <div className="font-bold text-slate-600 mb-1">Description:</div>
+                  <div className="font-medium text-slate-600 mb-1">Description:</div>
                   {selectedSchedule.description}
                 </div>
               )}
@@ -767,11 +746,11 @@ export const MaintenancePage: React.FC = () => {
               {/* Execution History */}
               {selectedSchedule.executionHistory && selectedSchedule.executionHistory.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 mb-2">Execution Log & Audit Trail</h4>
+                  <h4 className="text-xs font-medium text-slate-900 mb-2">Execution Log & Audit Trail</h4>
                   <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
                     {selectedSchedule.executionHistory.map((entry, idx) => (
                       <div key={idx} className="p-2 border border-slate-200 rounded-lg text-[11px] bg-white">
-                        <div className="flex justify-between font-bold text-slate-700">
+                        <div className="flex justify-between font-medium text-slate-700">
                           <span>{entry.action}</span>
                           <span className="text-slate-400 font-normal">
                             {new Date(entry.timestamp).toLocaleString()}
@@ -788,7 +767,7 @@ export const MaintenancePage: React.FC = () => {
               {/* Cancellation Dialog inside modal */}
               {showCancelPrompt ? (
                 <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-2">
-                  <div className="text-xs font-bold text-rose-800">Cancel this Maintenance Window</div>
+                  <div className="text-xs font-medium text-rose-800">Cancel this Maintenance Window</div>
                   <Input
                     label="Cancellation Reason"
                     value={cancelReason}
@@ -855,14 +834,14 @@ export const MaintenancePage: React.FC = () => {
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 m-0">Active Support Tickets</h1>
+          <h1 className="text-xl font-medium text-slate-900 m-0">Active Support Tickets</h1>
           <p className="text-xs text-slate-500 font-medium mt-0.5">
             Manage system incident tickets, track resolution progress, and assign support personnel.
           </p>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-6 py-2.5 bg-[#85bfe2]/70 hover:bg-[#85bfe2] text-slate-800 text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer shrink-0"
+          className="px-6 py-2.5 bg-[#85bfe2]/70 hover:bg-[#85bfe2] text-slate-800 text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer shrink-0"
         >
           Create Support Ticket
         </button>
@@ -930,11 +909,11 @@ export const MaintenancePage: React.FC = () => {
 
       {/* Tickets Cards List or Empty State */}
       {loadingTickets ? (
-        <div className="p-12 text-center text-xs font-bold text-slate-400">Loading support tickets...</div>
+        <div className="p-12 text-center text-xs font-medium text-slate-400">Loading support tickets...</div>
       ) : tickets.length === 0 ? (
         <div className="p-12 text-center bg-white rounded-xl border border-dashed border-slate-200 space-y-2">
           <Wrench className="w-8 h-8 text-slate-300 mx-auto" />
-          <h4 className="text-xs font-bold text-slate-700 m-0">No Support Tickets Found</h4>
+          <h4 className="text-xs font-medium text-slate-700 m-0">No Support Tickets Found</h4>
           <p className="text-[11px] text-slate-400 font-medium m-0">
             There are currently no active support tickets in the system matching your criteria.
           </p>
@@ -944,38 +923,38 @@ export const MaintenancePage: React.FC = () => {
           {tickets.map((t) => (
             <div
               key={t.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3.5 hover:shadow-md transition-all relative overflow-hidden"
+              className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3.5 transition-colors relative overflow-hidden"
             >
               {/* Status & Priority Badges */}
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
                   {t.status === 'Open' ? (
-                    <span className="flex items-center gap-1.5 px-3 py-0.5 bg-rose-50 text-rose-600 rounded-full text-[10px] font-bold border border-rose-100">
+                    <span className="flex items-center gap-1.5 px-3 py-0.5 bg-rose-50 text-rose-600 rounded-sm text-[11px] font-medium border border-rose-100">
                       <span className="w-1.5 h-1.5 bg-rose-600 rounded-full"></span>
                       <span>Open</span>
                     </span>
                   ) : t.status === 'Resolved' ? (
-                    <span className="flex items-center gap-1.5 px-3 py-0.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold border border-emerald-100">
+                    <span className="flex items-center gap-1.5 px-3 py-0.5 bg-emerald-50 text-emerald-600 rounded-sm text-[11px] font-medium border border-emerald-100">
                       <CheckCircle className="w-3 h-3 text-emerald-600" />
                       <span>Resolved</span>
                     </span>
                   ) : t.status === 'In Progress' ? (
-                    <span className="flex items-center gap-1.5 px-3 py-0.5 bg-blue-50 text-blue-600 rounded-full text-[10px] font-bold border border-blue-100">
+                    <span className="flex items-center gap-1.5 px-3 py-0.5 bg-blue-50 text-blue-600 rounded-sm text-[11px] font-medium border border-blue-100">
                       <span className="w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
                       <span>In Progress</span>
                     </span>
                   ) : t.status === 'Closed' ? (
-                    <span className="flex items-center gap-1.5 px-3 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold border border-slate-200">
+                    <span className="flex items-center gap-1.5 px-3 py-0.5 bg-slate-100 text-slate-600 rounded-sm text-[11px] font-medium border border-slate-200">
                       <span>Closed</span>
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1.5 px-3 py-0.5 bg-purple-50 text-purple-600 rounded-full text-[10px] font-bold border border-purple-100">
+                    <span className="flex items-center gap-1.5 px-3 py-0.5 bg-purple-50 text-purple-600 rounded-sm text-[11px] font-medium border border-purple-100">
                       <span>{t.status}</span>
                     </span>
                   )}
 
                   {t.ticketNumber && (
-                    <span className="text-[11px] font-bold text-slate-400">
+                    <span className="text-[11px] font-medium text-slate-400">
                       {t.ticketNumber}
                     </span>
                   )}
@@ -983,7 +962,7 @@ export const MaintenancePage: React.FC = () => {
 
                 <div className="flex items-center gap-2">
                   {t.priority && (
-                    <span className={`px-3 py-0.5 rounded-full text-[10px] font-bold border ${
+                    <span className={`px-3 py-0.5 rounded-sm text-[11px] font-medium border ${
                       t.priority === 'Critical'
                         ? 'bg-rose-100 text-rose-700 border-rose-200'
                         : t.priority === 'High'
@@ -995,7 +974,7 @@ export const MaintenancePage: React.FC = () => {
                   )}
                   <button
                     onClick={() => handleOpenDetails(t)}
-                    className="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>View Details</span>
@@ -1005,14 +984,14 @@ export const MaintenancePage: React.FC = () => {
 
               {/* Title & Description */}
               <div className="space-y-1.5">
-                <h3 className="text-sm font-bold text-slate-900 m-0">{t.title}</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">{t.title}</h3>
                 <p className="text-xs font-semibold text-slate-500 leading-relaxed">
                   {t.description}
                 </p>
               </div>
 
               {/* Metadata Footer line */}
-              <div className="flex flex-wrap gap-4 text-[10px] font-bold text-slate-400 pt-1 border-t border-slate-100">
+              <div className="flex flex-wrap gap-4 text-[11px] font-medium text-slate-400 pt-1 border-t border-slate-100">
                 <span>Created : {t.createdDate}</span>
                 {t.requesterName && <span>Requester: {t.requesterName}</span>}
                 {t.department && <span>Dept: {t.department}</span>}
@@ -1029,7 +1008,7 @@ export const MaintenancePage: React.FC = () => {
 
       {/* Create Support Ticket Modal */}
       <Modal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} title="Create Support Ticket">
-        <div className="space-y-4 text-xs font-bold text-slate-700">
+        <div className="space-y-4 text-xs font-medium text-slate-700">
           <Input
             label="Ticket Title"
             type="text"
@@ -1083,7 +1062,7 @@ export const MaintenancePage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block mb-1.5 text-xs font-bold">Ticket Description</label>
+            <label className="block mb-1.5 text-xs font-medium">Ticket Description</label>
             <textarea
               rows={4}
               value={newDesc}
@@ -1124,16 +1103,16 @@ export const MaintenancePage: React.FC = () => {
             {/* Header info */}
             <div className="flex flex-wrap justify-between items-start gap-2 border-b border-slate-150 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 m-0">{selectedTicket.title}</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">{selectedTicket.title}</h3>
                 <p className="text-[11px] text-slate-500 m-0 mt-0.5">
                   Category: {selectedTicket.category} • Requester: {selectedTicket.requesterName} ({selectedTicket.department})
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                <span className="px-2.5 py-0.5 rounded-sm text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
                   {selectedTicket.priority} Priority
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                <span className="px-2.5 py-0.5 rounded-sm text-[11px] font-medium bg-teal-50 text-teal-700 border border-teal-200">
                   {selectedTicket.status}
                 </span>
               </div>
@@ -1141,7 +1120,7 @@ export const MaintenancePage: React.FC = () => {
 
             {/* Description */}
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-              <div className="text-[11px] font-bold text-slate-600">Issue Description:</div>
+              <div className="text-[11px] font-medium text-slate-600">Issue Description:</div>
               <p className="text-xs text-slate-800 m-0 leading-relaxed">{selectedTicket.description}</p>
             </div>
 
@@ -1149,8 +1128,8 @@ export const MaintenancePage: React.FC = () => {
             <div className="p-3 bg-slate-50/70 border border-slate-200 rounded-xl flex flex-wrap justify-between items-center gap-3">
               <div className="flex items-center gap-2">
                 <User className="w-3.5 h-3.5 text-slate-400" />
-                <span className="text-[11px] font-bold text-slate-600">Assigned Agent:</span>
-                <span className="text-xs font-bold text-slate-900">{selectedTicket.assignedAgent || 'Unassigned'}</span>
+                <span className="text-[11px] font-medium text-slate-600">Assigned Agent:</span>
+                <span className="text-xs font-medium text-slate-900">{selectedTicket.assignedAgent || 'Unassigned'}</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -1170,10 +1149,10 @@ export const MaintenancePage: React.FC = () => {
             {/* Resolution Details if resolved */}
             {selectedTicket.resolutionDetails && (
               <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1">
-                <div className="text-[11px] font-bold text-emerald-800">Resolution Details:</div>
+                <div className="text-[11px] font-medium text-emerald-800">Resolution Details:</div>
                 <p className="text-xs text-emerald-900 m-0">{selectedTicket.resolutionDetails}</p>
                 {selectedTicket.resolvedDate && (
-                  <div className="text-[10px] text-emerald-700 font-semibold mt-1">
+                  <div className="text-[11px] text-emerald-700 font-semibold mt-1">
                     Resolved Date: {selectedTicket.resolvedDate}
                   </div>
                 )}
@@ -1182,7 +1161,7 @@ export const MaintenancePage: React.FC = () => {
 
             {/* Comments Thread */}
             <div className="space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-900">
                 <MessageSquare className="w-3.5 h-3.5 text-[#004848]" />
                 <span>Comments & Communication ({selectedTicket.comments?.length || 0})</span>
               </div>
@@ -1191,10 +1170,10 @@ export const MaintenancePage: React.FC = () => {
                 {selectedTicket.comments?.map((c) => (
                   <div key={c.id} className="p-2.5 border border-slate-200 rounded-lg text-xs bg-white space-y-1">
                     <div className="flex justify-between items-center">
-                      <span className="font-bold text-slate-800">
-                        {c.author} <span className="text-[10px] text-slate-400 font-normal">({c.role})</span>
+                      <span className="font-medium text-slate-800">
+                        {c.author} <span className="text-[11px] text-slate-400 font-normal">({c.role})</span>
                       </span>
-                      <span className="text-[10px] text-slate-400">{c.timestamp}</span>
+                      <span className="text-[11px] text-slate-400">{c.timestamp}</span>
                     </div>
                     <p className="text-xs text-slate-700 m-0">{c.text}</p>
                   </div>
@@ -1218,15 +1197,15 @@ export const MaintenancePage: React.FC = () => {
 
             {/* Activity Timeline */}
             <div>
-              <h4 className="text-xs font-bold text-slate-900 mb-2">Activity Timeline</h4>
+              <h4 className="text-xs font-medium text-slate-900 mb-2">Activity Timeline</h4>
               <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
                 {selectedTicket.history?.map((h) => (
                   <div key={h.id} className="p-2 border border-slate-100 rounded text-[11px] bg-slate-50/50 flex justify-between">
                     <div>
-                      <span className="font-bold text-slate-800">{h.action}</span>
+                      <span className="font-medium text-slate-800">{h.action}</span>
                       {h.details && <span className="text-slate-500 font-normal"> — {h.details}</span>}
                     </div>
-                    <span className="text-[10px] text-slate-400 shrink-0">
+                    <span className="text-[11px] text-slate-400 shrink-0">
                       {new Date(h.timestamp).toLocaleString()}
                     </span>
                   </div>
@@ -1237,7 +1216,7 @@ export const MaintenancePage: React.FC = () => {
             {/* Status Transition Dialog */}
             {showResolvePrompt ? (
               <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
-                <div className="text-xs font-bold text-emerald-800">Resolve Ticket</div>
+                <div className="text-xs font-medium text-emerald-800">Resolve Ticket</div>
                 <Input
                   label="Resolution Notes"
                   value={resolveNotes}

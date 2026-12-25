@@ -9,7 +9,7 @@
   --border-color: #e2e5e8;
   --text-primary: #202124;
   --text-secondary: #5f6368;
-  --link-blue: #1a73e8;
+  --link-blue: #006666;
 
   width: 100%;
   color: var(--text-primary);
@@ -142,7 +142,7 @@
   height: 40px;
   border-radius: 50%;
   background: #f0f4f9;
-  color: #1a73e8;
+  color: #006666;
   flex-shrink: 0;
 }
 
@@ -199,7 +199,7 @@
   height: 32px;
   border-radius: 50%;
   background: #f0f4f9;
-  color: #1a73e8;
+  color: #006666;
   flex-shrink: 0;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -246,7 +246,7 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: #6d4c41;
+  background: #004848;
   color: #fff;
   display: flex;
   align-items: center;
@@ -295,7 +295,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #6d4c41;
+  background: #004848;
   color: #fff;
   display: flex;
   align-items: center;
@@ -305,8 +305,6 @@
 
 .field-label {
   font-size: 11px;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
   color: var(--text-secondary);
   margin: 0 0 2px;
 }
@@ -446,8 +444,8 @@
 }
 
 .input-control:focus {
-  border-color: #0284c7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  border-color: #006666;
+  box-shadow: 0 0 0 3px rgba(0, 102, 102, 0.15);
 }
 
 .input-error-msg {
@@ -566,7 +564,7 @@
   height: 40px;
   border-radius: 50%;
   background: #f0f4f9;
-  color: #1a73e8;
+  color: #006666;
   margin-bottom: 12px;
 }
 

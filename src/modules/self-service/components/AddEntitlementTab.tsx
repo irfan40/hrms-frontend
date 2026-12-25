@@ -3,28 +3,21 @@ import { ChevronDown } from 'lucide-react';
 import { EntitlementTargetType } from '../../../types';
 import leaveService from '../../../services/leaveService';
 import { useToast } from '../../../hooks/useToast';
+import { useLeaveTypeOptions, useLeavePeriodOptions } from '../../../hooks/useLookupOptions';
+import { useEmployeeOptions } from '../../time/components/TimeRecordsKit';
 
 interface AddEntitlementTabProps {
   onCancel: () => void;
   onSuccess: () => void;
 }
 
-const LEAVE_TYPE_OPTIONS = [
-  { value: '', label: 'Select Leave Type' },
-  { value: 'CAN-Vacation', label: 'CAN - Vacation' },
-  { value: 'CAN-Personal', label: 'CAN - Personal' },
-  { value: 'CAN-Sick', label: 'CAN - Sick' },
-];
-
-const LEAVE_PERIOD_OPTIONS = [
-  { value: '', label: 'Select Leave Period' },
-  { value: '2026-01-01 - 2026-12-31', label: '2026-01-01 - 2026-12-31' },
-  { value: '2025-01-01 - 2025-12-31', label: '2025-01-01 - 2025-12-31' },
-];
-
 export const AddEntitlementTab: React.FC<AddEntitlementTabProps> = ({ onCancel, onSuccess }) => {
+  const LEAVE_TYPE_OPTIONS = useLeaveTypeOptions('Select Leave Type');
+  const LEAVE_PERIOD_OPTIONS = useLeavePeriodOptions('Select Leave Period');
   const toast = useToast();
   const [targetType, setTargetType] = useState<EntitlementTargetType>('individual');
+  // Entitlements are keyed by the employee's stored name, so pick from real employees rather than free text.
+  const { employees, loading: employeesLoading } = useEmployeeOptions();
   const [employeeName, setEmployeeName] = useState('');
   const [leaveType, setLeaveType] = useState('');
   const [leavePeriod, setLeavePeriod] = useState('');
@@ -36,20 +29,24 @@ export const AddEntitlementTab: React.FC<AddEntitlementTabProps> = ({ onCancel, 
       toast.error('Please select leave type and leave period.');
       return;
     }
+    if (targetType === 'individual' && !employeeName.trim()) {
+      toast.error('Enter the employee this entitlement is for.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
       await leaveService.addEntitlement({
         targetType,
-        employeeName: employeeName || 'Sarah Johnson',
+        employeeName: employeeName.trim(),
         leaveType,
         leavePeriod,
         entitlement: Number(entitlement) || 0,
       });
       toast.success('Leave entitlement added successfully.');
       onSuccess();
-    } catch {
-      toast.error('Failed to add entitlement. Please try again.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to add entitlement. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -57,7 +54,7 @@ export const AddEntitlementTab: React.FC<AddEntitlementTabProps> = ({ onCancel, 
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Add Leave Entitlement</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Add Leave Entitlement</h2>
 
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
         {/* Target Type Radio Group */}
@@ -68,7 +65,7 @@ export const AddEntitlementTab: React.FC<AddEntitlementTabProps> = ({ onCancel, 
               name="entitlement-target"
               checked={targetType === 'individual'}
               onChange={() => setTargetType('individual')}
-              className="w-4 h-4 accent-[#0473b8]"
+              className="w-4 h-4 accent-[#006666]"
             />
             <span className="text-xs font-semibold text-slate-700">Individual Employee</span>
           </label>
@@ -78,23 +75,30 @@ export const AddEntitlementTab: React.FC<AddEntitlementTabProps> = ({ onCancel, 
               name="entitlement-target"
               checked={targetType === 'multiple'}
               onChange={() => setTargetType('multiple')}
-              className="w-4 h-4 accent-[#0473b8]"
+              className="w-4 h-4 accent-[#006666]"
             />
             <span className="text-xs font-semibold text-slate-700">Multiple Employees</span>
           </label>
         </div>
 
         {/* Form Fields Row 1 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-700">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
           <div>
-            <label className="block mb-1.5">Employee Name</label>
-            <input
-              type="text"
+            <label className="block mb-1.5" htmlFor="entitlement-employee">Employee Name</label>
+            <select
+              id="entitlement-employee"
               value={employeeName}
               onChange={(e) => setEmployeeName(e.target.value)}
-              placeholder="Enter employee name"
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-900 font-semibold text-xs outline-none focus:border-[#0473b8]"
-            />
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-900 font-semibold text-xs outline-none focus:border-[#006666]"
+            >
+              <option value="">{employeesLoading ? 'Loading employees' : employees.length ? 'Select employee' : 'No employees found'}</option>
+              {employees.map((e) => (
+                <option key={e._id} value={e.name}>
+                  {e.name}
+                  {e.code ? ` (${e.code})` : ''}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -119,7 +123,7 @@ export const AddEntitlementTab: React.FC<AddEntitlementTabProps> = ({ onCancel, 
         </div>
 
         {/* Form Fields Row 2 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-700">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Leave Period</label>
             <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
@@ -148,7 +152,7 @@ export const AddEntitlementTab: React.FC<AddEntitlementTabProps> = ({ onCancel, 
               onChange={(e) => setEntitlement(e.target.value)}
               placeholder="0"
               min={0}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-900 font-semibold text-xs outline-none focus:border-[#0473b8]"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-900 font-semibold text-xs outline-none focus:border-[#006666]"
             />
           </div>
         </div>
@@ -158,7 +162,7 @@ export const AddEntitlementTab: React.FC<AddEntitlementTabProps> = ({ onCancel, 
           <button
             type="button"
             onClick={onCancel}
-            className="px-6 py-2 border border-[#0473b8] text-[#0473b8] text-xs font-bold rounded-lg hover:bg-blue-50/50 transition-all bg-white cursor-pointer"
+            className="px-6 py-2 border border-[#006666] text-[#006666] text-xs font-medium rounded-lg hover:bg-blue-50/50 transition-colors bg-white cursor-pointer"
           >
             Cancel
           </button>
@@ -166,7 +170,7 @@ export const AddEntitlementTab: React.FC<AddEntitlementTabProps> = ({ onCancel, 
             type="button"
             onClick={handleSave}
             disabled={isSubmitting}
-            className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? 'Saving...' : 'Save'}
           </button>

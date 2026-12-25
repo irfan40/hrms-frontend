@@ -1,19 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Filter,
-  Plus,
-  Calendar as CalendarIcon,
-  Clock,
-  MapPin,
-  RefreshCw,
-  X,
-  Users,
-  Building,
-  CheckCircle2,
-  DollarSign
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Filter, Plus, Calendar as CalendarIcon, Clock, MapPin, RefreshCw, X, Users, Building, DollarSign } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../hooks/useToast';
 import { eventService } from '../../services/eventService';
@@ -205,7 +191,7 @@ export const EventsCalendarPage: React.FC = () => {
         <div className="flex items-center gap-4">
           <button
             onClick={handleToday}
-            className="px-4 py-1.5 bg-white border border-slate-200 text-xs font-bold text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer transition shadow-2xs"
+            className="px-4 py-1.5 bg-white border border-slate-200 text-xs font-medium text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer transition shadow-2xs"
           >
             Today
           </button>
@@ -218,7 +204,7 @@ export const EventsCalendarPage: React.FC = () => {
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-sm font-extrabold text-slate-800 min-w-[130px] text-center">
+            <span className="text-sm font-semibold text-slate-800 min-w-[130px] text-center">
               {monthYearLabel}
             </span>
             <button
@@ -233,15 +219,15 @@ export const EventsCalendarPage: React.FC = () => {
 
         {/* Right Month/Week/Day tabs and Add button */}
         <div className="flex items-center gap-4 select-none">
-          <div className="flex bg-[#e2e4e7] p-1 rounded-lg text-xs font-bold">
+          <div className="flex bg-[#e2e4e7] p-1 rounded-lg text-xs font-medium">
             {(['Month', 'Week', 'Day'] as const).map((segment) => (
               <button
                 key={segment}
                 type="button"
                 onClick={() => setActiveSegment(segment.toLowerCase() as 'month' | 'week' | 'day')}
-                className={`px-4 py-1 rounded cursor-pointer transition-all ${
+                className={`px-4 py-1 rounded cursor-pointer transition-colors ${
                   activeSegment === segment.toLowerCase()
-                    ? 'bg-white text-slate-900 font-extrabold shadow-sm'
+                    ? 'bg-white text-slate-900 font-semibold shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -260,7 +246,7 @@ export const EventsCalendarPage: React.FC = () => {
 
           <button
             onClick={() => navigate('/events/add')}
-            className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
+            className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Event</span>
@@ -273,7 +259,7 @@ export const EventsCalendarPage: React.FC = () => {
         {/* Left Side: Days grid (8/12 grid span) */}
         <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
           {/* Days labels */}
-          <div className="grid grid-cols-7 border-b border-slate-100 bg-slate-50/50 py-3 text-center text-xs font-bold text-slate-400">
+          <div className="grid grid-cols-7 border-b border-slate-100 bg-slate-50/50 py-3 text-center text-xs font-medium text-slate-400">
             <span className="text-rose-500">Su</span>
             <span>Mo</span>
             <span>Tu</span>
@@ -284,7 +270,7 @@ export const EventsCalendarPage: React.FC = () => {
           </div>
 
           {/* Dates Grid (7 columns × 5 or 6 rows) */}
-          <div className="grid grid-cols-7 text-xs font-bold text-slate-700 min-h-[480px]">
+          <div className="grid grid-cols-7 text-xs font-medium text-slate-700 min-h-[480px]">
             {calendarCells.map((cell, idx) => {
               const cellEvents = getEventsForDate(cell.dateStr);
               const hasEvents = cellEvents.length > 0;
@@ -298,7 +284,7 @@ export const EventsCalendarPage: React.FC = () => {
                 >
                   <div className="flex justify-between items-center w-full">
                     {cell.isToday ? (
-                      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#0473b8] text-white font-extrabold text-[11px] shadow-xs">
+                      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#006666] text-white font-semibold text-[11px] shadow-xs">
                         {cell.day}
                       </span>
                     ) : (
@@ -321,7 +307,7 @@ export const EventsCalendarPage: React.FC = () => {
                               e.stopPropagation();
                               setSelectedEventModal(ev);
                             }}
-                            className={`truncate text-[9px] px-1.5 py-0.5 rounded font-bold border transition ${
+                            className={`truncate text-[11px] px-1.5 py-0.5 rounded font-medium border transition ${
                               isTraining
                                 ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
                                 : isMeeting
@@ -337,7 +323,7 @@ export const EventsCalendarPage: React.FC = () => {
                         );
                       })}
                     {cellEvents.length > 2 && (
-                      <span className="text-[9px] text-slate-400 font-bold block">
+                      <span className="text-[11px] text-slate-400 font-medium block">
                         +{cellEvents.length - 2} more
                       </span>
                     )}
@@ -353,12 +339,12 @@ export const EventsCalendarPage: React.FC = () => {
           {/* Panel 1: Event Types Filter */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
             <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <span className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Event Types Filter</span>
+              <span className="text-xs font-semibold text-slate-800">Event Types Filter</span>
               <Filter className="h-3.5 w-3.5 text-slate-400" />
             </div>
 
             {/* Event Checkboxes */}
-            <div className="space-y-3 text-xs font-bold text-slate-700 pl-1">
+            <div className="space-y-3 text-xs font-medium text-slate-700 pl-1">
               <label className="flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
@@ -415,7 +401,7 @@ export const EventsCalendarPage: React.FC = () => {
 
           {/* Panel 2: Upcoming Schedule from MongoDB */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-            <span className="block text-xs font-extrabold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-2">
+            <span className="block text-xs font-semibold text-slate-800 border-b border-slate-100 pb-2">
               Upcoming Schedule ({upcomingEvents.length})
             </span>
 
@@ -427,15 +413,15 @@ export const EventsCalendarPage: React.FC = () => {
                   <div
                     key={ev.id}
                     onClick={() => setSelectedEventModal(ev)}
-                    className="bg-slate-50 border border-slate-200 rounded-xl p-4 shadow-xs space-y-2 hover:bg-white hover:border-blue-300 transition-all cursor-pointer"
+                    className="bg-slate-50 border border-slate-200 rounded-xl p-4 shadow-xs space-y-2 hover:bg-white hover:border-blue-300 transition-colors cursor-pointer"
                   >
                     <div className="flex justify-between items-center">
-                      <span className="text-xs font-bold text-slate-800 truncate max-w-[170px]">{ev.title}</span>
-                      <span className="text-[9px] font-bold px-2 py-0.5 bg-blue-50 text-blue-700 rounded border border-blue-200">
+                      <span className="text-xs font-medium text-slate-800 truncate max-w-[170px]">{ev.title}</span>
+                      <span className="text-[11px] font-medium px-2 py-0.5 bg-blue-50 text-blue-700 rounded border border-blue-200">
                         {ev.status}
                       </span>
                     </div>
-                    <div className="text-[10px] font-bold text-slate-400 space-y-1">
+                    <div className="text-[11px] font-medium text-slate-400 space-y-1">
                       <div className="flex items-center gap-1.5">
                         <Clock className="h-3 w-3 text-slate-400" />
                         <span>{ev.startTime} {ev.endTime ? `- ${ev.endTime}` : ''}</span>
@@ -458,7 +444,7 @@ export const EventsCalendarPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
-              <h3 className="text-sm font-extrabold text-slate-900 m-0">Scheduled Events ({selectedDayEvents.length})</h3>
+              <h3 className="text-sm font-semibold text-slate-900 m-0">Scheduled Events ({selectedDayEvents.length})</h3>
               <button
                 onClick={() => setSelectedDayEvents(null)}
                 className="p-1 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
@@ -478,16 +464,16 @@ export const EventsCalendarPage: React.FC = () => {
                   className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-2 hover:border-blue-300 transition cursor-pointer"
                 >
                   <div className="flex justify-between items-center">
-                    <h4 className="text-xs font-bold text-slate-900 m-0">{ev.title}</h4>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200">
+                    <h4 className="text-xs font-medium text-slate-900 m-0">{ev.title}</h4>
+                    <span className="px-2.5 py-0.5 rounded-sm text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                       {ev.eventType}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 font-medium m-0">{ev.description || 'No additional details.'}</p>
-                  <div className="flex items-center gap-4 text-[10px] font-bold text-slate-500 pt-1 border-t border-slate-200/60">
-                    <span>🕒 {ev.startTime}</span>
-                    <span>📍 {ev.venue || 'Virtual'}</span>
-                    <span>👥 {ev.attendeeCount || 15} Attendees</span>
+                  <p className="text-xs text-slate-600 font-medium m-0">{ev.description || '—'}</p>
+                  <div className="flex items-center gap-4 text-[11px] font-medium text-slate-500 pt-1 border-t border-slate-200/60">
+                    <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-slate-400" strokeWidth={1.5} /><span className="font-mono">{ev.startTime}</span></span>
+                    <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-slate-400" strokeWidth={1.5} />{ev.venue || 'Virtual'}</span>
+                    <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5 text-slate-400" strokeWidth={1.5} /><span className="font-mono">{ev.attendeeCount ?? 0}</span> attendees</span>
                   </div>
                 </div>
               ))}
@@ -502,10 +488,10 @@ export const EventsCalendarPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
               <div>
-                <span className="text-[10px] font-bold text-[#0473b8] uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-medium text-[#006666] bg-blue-50 px-2 py-0.5 rounded">
                   {selectedEventModal.eventType}
                 </span>
-                <h3 className="text-sm font-extrabold text-slate-900 mt-1 m-0">{selectedEventModal.title}</h3>
+                <h3 className="text-sm font-semibold text-slate-900 mt-1 m-0">{selectedEventModal.title}</h3>
               </div>
               <button
                 onClick={() => setSelectedEventModal(null)}
@@ -526,7 +512,7 @@ export const EventsCalendarPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 text-emerald-500" />
-                <span>Venue: {selectedEventModal.venue || 'Virtual Meeting'}</span>
+                <span>Venue: {selectedEventModal.venue || '—'}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Building className="h-3.5 w-3.5 text-indigo-500" />
@@ -552,7 +538,7 @@ export const EventsCalendarPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedEventModal(null)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer"
               >
                 Close
               </button>
@@ -562,7 +548,7 @@ export const EventsCalendarPage: React.FC = () => {
                   setSelectedEventModal(null);
                   navigate('/events/all');
                 }}
-                className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition"
+                className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition"
               >
                 Manage in All Events
               </button>

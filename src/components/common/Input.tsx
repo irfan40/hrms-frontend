@@ -19,7 +19,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   return (
     <div className="w-full flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">
+        <label htmlFor={inputId} className="text-[13px] font-medium text-slate-700">
           {label}
         </label>
       )}
@@ -32,13 +32,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
         <input
           ref={ref}
           id={inputId}
-          className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#0473b8] focus:ring-1 focus:ring-[#0473b8] ${
+          className={`h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#006666] focus:ring-2 focus:ring-[#006666]/15 ${
             icon ? 'pl-9' : ''
-          } ${error ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-slate-300'} ${className}`}
+          } ${error ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/15' : 'border-slate-200'} ${className}`}
           {...props}
         />
       </div>
-      {error && <span className="text-[11px] text-red-500">{error}</span>}
+      {error && <span className="text-xs text-rose-600">{error}</span>}
     </div>
   );
 });

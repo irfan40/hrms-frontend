@@ -1,3 +1,4 @@
+import employeeService from './employeeService';
 const VITE_API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(/\/$/, '');
 const BASE_URL = `${VITE_API_URL}/hr-letters`;
 
@@ -397,32 +398,15 @@ export const hrLetterService = {
   // EMPLOYEE DIRECTORY LOOKUP (FOR HR LETTERS)
   // ==========================================
   async getEmployees(): Promise<EmployeePickerItem[]> {
-    try {
-      const res = await fetch(`${VITE_API_URL}/employees`, {
-        headers: getAuthHeaders(),
-      });
-      if (!res.ok) return [];
-      const json = await res.json();
-      const list = json.data || json || [];
-      return list.map((emp: any) => ({
-        id: emp.id || emp._id,
-        employeeId: emp.employeeId || emp.empId || emp.id || 'EMP',
-        name: emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || 'Employee',
-        department: emp.department || 'General',
-        jobTitle: emp.jobTitle || emp.designation || 'Staff',
-        email: emp.email,
-      }));
-    } catch {
-      return [
-        {
-          id: 'EMP2024001',
-          employeeId: 'EMP2024001',
-          name: 'Sarah Johnson',
-          department: 'Software Engineering',
-          jobTitle: 'Senior Full Stack Engineer',
-        },
-      ];
-    }
+    const list: any[] = await employeeService.getEvery();
+    return list.map((emp: any) => ({
+      id: emp._id || emp.id,
+      employeeId: emp.employeeId || emp.empId || emp.id || '',
+      name: emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim(),
+      department: emp.department || '',
+      jobTitle: emp.jobTitle || emp.designation || '',
+      email: emp.email,
+    }));
   },
 };
 

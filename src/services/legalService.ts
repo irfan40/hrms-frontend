@@ -52,7 +52,7 @@ export const legalService = {
   },
 
   async queryAi(query: string, context?: any): Promise<LegalQueryResponse> {
-    return fetchJson<LegalQueryResponse>(`${BASE_URL}/query`, {
+    return fetchJson<LegalQueryResponse>(`${BASE_URL}/ai-query`, {
       method: 'POST',
       body: JSON.stringify({ query, context }),
     });

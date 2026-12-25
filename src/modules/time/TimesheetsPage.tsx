@@ -1,26 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Building2,
-  ShieldCheck,
-  Briefcase,
-  MapPin,
-  Plus,
-  Search,
-  RotateCcw,
-  Eye,
-  Edit2,
-  Trash2,
-  CheckCircle2,
-  XCircle,
-  X,
-  FileText,
-  Clock,
-  Radio,
-  AlertCircle,
-  HelpCircle,
-  ChevronRight,
-  Filter,
-} from 'lucide-react';
+import { Building2, ShieldCheck, Briefcase, MapPin, Plus, Search, RotateCcw, Eye, Edit2, Trash2, CheckCircle2, XCircle, X, FileText, Radio } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import { timeService } from '../../services/timeService';
 import { employeeService } from '../../services/employeeService';
@@ -171,30 +150,30 @@ export const TimesheetsPage: React.FC = () => {
   const [formEmployeeId, setFormEmployeeId] = useState('');
   const [formEmployeeCode, setFormEmployeeCode] = useState('');
   const [formEmployeeName, setFormEmployeeName] = useState('');
-  const [formCompanyName, setFormCompanyName] = useState('HUREMASO Global Technologies');
+  const [formCompanyName, setFormCompanyName] = useState('');
   const [formJobDescription, setFormJobDescription] = useState('');
-  const [formOfficeLocation, setFormOfficeLocation] = useState('Kochi HQ');
-  const [formLoginSource, setFormLoginSource] = useState('Biometric Sign-in');
-  const [formLoginTime, setFormLoginTime] = useState('09:00 AM');
-  const [formLogoutTime, setFormLogoutTime] = useState('05:30 PM');
-  const [formSignInMethod, setFormSignInMethod] = useState('Biometric Sign-in');
-  const [formGpsLocation, setFormGpsLocation] = useState('9.9312° N, 76.2673° E (Main Campus)');
+  const [formOfficeLocation, setFormOfficeLocation] = useState('');
+  const [formLoginSource, setFormLoginSource] = useState('');
+  const [formLoginTime, setFormLoginTime] = useState('');
+  const [formLogoutTime, setFormLogoutTime] = useState('');
+  const [formSignInMethod, setFormSignInMethod] = useState('');
+  const [formGpsLocation, setFormGpsLocation] = useState('');
   const [formDate, setFormDate] = useState(new Date().toISOString().split('T')[0]);
   const [formPeriodStart, setFormPeriodStart] = useState(new Date().toISOString().split('T')[0]);
   const [formPeriodEnd, setFormPeriodEnd] = useState(new Date().toISOString().split('T')[0]);
-  const [formCheckIn, setFormCheckIn] = useState('08:45 AM');
-  const [formCheckOut, setFormCheckOut] = useState('05:15 PM');
+  const [formCheckIn, setFormCheckIn] = useState('');
+  const [formCheckOut, setFormCheckOut] = useState('');
   const [formProjectName, setFormProjectName] = useState('');
   const [formProjectLocation, setFormProjectLocation] = useState('');
   const [formSiteLocation, setFormSiteLocation] = useState('');
   const [formSupervisorName, setFormSupervisorName] = useState('');
   const [formSupervisorId, setFormSupervisorId] = useState('');
-  const [formTimeIn, setFormTimeIn] = useState('08:00 AM');
-  const [formTimeOut, setFormTimeOut] = useState('05:00 PM');
-  const [formWorkingHours, setFormWorkingHours] = useState('8.5');
-  const [formOvertimeHours, setFormOvertimeHours] = useState('0.5');
-  const [formAssignedField, setFormAssignedField] = useState('Field Inspection & Quality Audit');
-  const [formLocation, setFormLocation] = useState('Industrial Zone East Sector');
+  const [formTimeIn, setFormTimeIn] = useState('');
+  const [formTimeOut, setFormTimeOut] = useState('');
+  const [formWorkingHours, setFormWorkingHours] = useState('');
+  const [formOvertimeHours, setFormOvertimeHours] = useState('');
+  const [formAssignedField, setFormAssignedField] = useState('');
+  const [formLocation, setFormLocation] = useState('');
   const [formStatus, setFormStatus] = useState<'Draft' | 'Submitted' | 'Pending Approval' | 'Approved' | 'Rejected'>('Submitted');
   const [formWorkDetails, setFormWorkDetails] = useState('');
   const [savingForm, setSavingForm] = useState(false);
@@ -205,7 +184,7 @@ export const TimesheetsPage: React.FC = () => {
     try {
       // 1. Employees & Projects
       const [empList, projList] = await Promise.all([
-        employeeService.getAll().catch(() => []),
+        employeeService.getEvery().catch(() => []),
         projectService.getProjects().catch(() => []),
       ]);
       setEmployees(empList);
@@ -247,14 +226,20 @@ export const TimesheetsPage: React.FC = () => {
       (e) => (e.name || `${e.firstName || ''} ${e.lastName || ''}`.trim()) === empName
     );
     if (emp) {
-      setFormEmployeeId(emp.id);
-      setFormEmployeeCode(emp.employeeId || emp.id || 'EMP-001');
+      setFormEmployeeId((emp as Employee & { _id?: string })._id || '');
+      setFormEmployeeCode(emp.id || '');
       if (emp.jobTitle) setFormJobDescription(emp.jobTitle);
       if (emp.location) setFormOfficeLocation(emp.location);
       if (emp.supervisor) setFormSupervisorName(emp.supervisor);
       if (emp.supervisorId) setFormSupervisorId(emp.supervisorId);
     }
   };
+
+  // A name typed before the employee list arrived is matched once it loads.
+  useEffect(() => {
+    if (modalMode && formEmployeeName && !formEmployeeId) handleEmployeeSelect(formEmployeeName);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [employees]);
 
   // When Supervisor is selected in Site Work modal, auto-populate Supervisor ID
   const handleSupervisorSelect = (supName: string) => {
@@ -263,20 +248,13 @@ export const TimesheetsPage: React.FC = () => {
       (e) => (e.name || `${e.firstName || ''} ${e.lastName || ''}`.trim()) === supName
     );
     if (sup) {
-      setFormSupervisorId(sup.employeeId || sup.id || 'SUP-101');
+      setFormSupervisorId(sup.employeeId || sup.id || '');
     }
   };
 
-  // When Project is selected in Site Work modal, auto-populate Project Location
+  // Projects carry no location, so the project location is typed in.
   const handleProjectSelect = (projName: string) => {
     setFormProjectName(projName);
-    const proj = projects.find((p) => p.name === projName);
-    if (proj) {
-      setFormProjectLocation(proj.customerName ? `${proj.customerName} Project Facility` : 'Kochi Site Corridor');
-      if (!formSiteLocation) {
-        setFormSiteLocation(`${projName} - Zone A`);
-      }
-    }
   };
 
   // Auto-calculate hours for Office Time modal
@@ -319,38 +297,34 @@ export const TimesheetsPage: React.FC = () => {
   const handleOpenAddModal = () => {
     setModalMode('add');
     setEditingItem(null);
-    const defaultEmp = employees[0];
-    const defaultName = defaultEmp ? (defaultEmp.name || `${defaultEmp.firstName || ''} ${defaultEmp.lastName || ''}`.trim()) : 'Sarah Jenkins';
-    setFormEmployeeName(defaultName);
-    setFormEmployeeId(defaultEmp?.id || '');
-    setFormEmployeeCode(defaultEmp?.employeeId || 'EMP-001');
-    setFormCompanyName('HUREMASO Global Technologies');
-    setFormJobDescription(defaultEmp?.jobTitle || 'Senior Software Engineer');
-    setFormOfficeLocation(defaultEmp?.location || 'Kochi HQ Block A');
-    setFormLoginSource('Mobile App Sign-in');
-    setFormLoginTime('09:00 AM');
-    setFormLogoutTime('05:30 PM');
-    setFormSignInMethod('Biometric Sign-in');
-    setFormGpsLocation('9.9312° N, 76.2673° E (Main Campus)');
+    setFormEmployeeName('');
+    setFormEmployeeId('');
+    setFormEmployeeCode('');
+    setFormCompanyName('');
+    setFormJobDescription('');
+    setFormOfficeLocation('');
+    setFormLoginSource('');
+    setFormLoginTime('');
+    setFormLogoutTime('');
+    setFormSignInMethod('');
+    setFormGpsLocation('');
     const today = new Date().toISOString().split('T')[0];
     setFormDate(today);
     setFormPeriodStart(today);
     setFormPeriodEnd(today);
-    setFormCheckIn('08:45 AM');
-    setFormCheckOut('05:15 PM');
-    const firstProj = projects[0]?.name || 'Metro Rail Infrastructure';
-    setFormProjectName(firstProj);
-    setFormProjectLocation('North Corridor Hub');
-    setFormSiteLocation(`${firstProj} - Station Pier 12`);
-    const defaultSup = employees[1] || defaultEmp;
-    setFormSupervisorName(defaultSup ? (defaultSup.name || `${defaultSup.firstName || ''} ${defaultSup.lastName || ''}`.trim()) : 'David Miller');
-    setFormSupervisorId(defaultSup?.employeeId || 'SUP-202');
-    setFormTimeIn('08:00 AM');
-    setFormTimeOut('05:00 PM');
-    setFormWorkingHours('8.5');
-    setFormOvertimeHours('0.5');
-    setFormAssignedField('Technical Field Operations');
-    setFormLocation('Kochi Industrial Complex');
+    setFormCheckIn('');
+    setFormCheckOut('');
+    setFormProjectName('');
+    setFormProjectLocation('');
+    setFormSiteLocation('');
+    setFormSupervisorName('');
+    setFormSupervisorId('');
+    setFormTimeIn('');
+    setFormTimeOut('');
+    setFormWorkingHours('');
+    setFormOvertimeHours('');
+    setFormAssignedField('');
+    setFormLocation('');
     setFormStatus('Submitted');
     setFormWorkDetails('');
   };
@@ -362,26 +336,26 @@ export const TimesheetsPage: React.FC = () => {
     setFormEmployeeName(item.employeeName || '');
     setFormEmployeeId(item.employeeId?._id || item.employeeId || '');
     setFormEmployeeCode(item.employeeCode || '');
-    setFormCompanyName(item.companyName || 'HUREMASO Global Technologies');
+    setFormCompanyName(item.companyName || '');
     setFormJobDescription(item.jobDescription || '');
-    setFormOfficeLocation(item.officeLocation || item.location || 'Kochi HQ');
-    setFormLoginSource(item.loginSource || 'Mobile App Sign-in');
-    setFormLoginTime(item.loginTime || item.timeIn || '09:00 AM');
-    setFormLogoutTime(item.logoutTime || item.timeOut || '05:30 PM');
-    setFormSignInMethod(item.signInMethod || 'Biometric Sign-in');
-    setFormGpsLocation(item.gpsLocation || '9.9312° N, 76.2673° E');
+    setFormOfficeLocation(item.officeLocation || item.location || '');
+    setFormLoginSource(item.loginSource || '');
+    setFormLoginTime(item.loginTime || item.timeIn || '');
+    setFormLogoutTime(item.logoutTime || item.timeOut || '');
+    setFormSignInMethod(item.signInMethod || '');
+    setFormGpsLocation(item.gpsLocation || '');
     setFormDate(item.date || item.periodStartDate || new Date().toISOString().split('T')[0]);
     setFormPeriodStart(item.periodStartDate || new Date().toISOString().split('T')[0]);
     setFormPeriodEnd(item.periodEndDate || new Date().toISOString().split('T')[0]);
-    setFormCheckIn(item.checkInTime || item.loginTime || '08:45 AM');
-    setFormCheckOut(item.checkOutTime || item.logoutTime || '05:15 PM');
+    setFormCheckIn(item.checkInTime || item.loginTime || '');
+    setFormCheckOut(item.checkOutTime || item.logoutTime || '');
     setFormProjectName(item.projectName || item.siteName || '');
     setFormProjectLocation(item.projectLocation || item.location || '');
     setFormSiteLocation(item.siteLocation || item.siteName || '');
     setFormSupervisorName(item.supervisorName || '');
     setFormSupervisorId(item.supervisorId || '');
-    setFormTimeIn(item.timeIn || item.checkInTime || '08:00 AM');
-    setFormTimeOut(item.timeOut || item.checkOutTime || '05:00 PM');
+    setFormTimeIn(item.timeIn || item.checkInTime || '');
+    setFormTimeOut(item.timeOut || item.checkOutTime || '');
     setFormWorkingHours((item.workingHours || item.totalPeriodHours || 8).toString());
     setFormOvertimeHours((item.overtimeHours || 0).toString());
     setFormAssignedField(item.assignedField || '');
@@ -406,8 +380,8 @@ export const TimesheetsPage: React.FC = () => {
         periodStartDate: formPeriodStart,
         periodEndDate: formPeriodEnd,
         period: formPeriodStart === formPeriodEnd ? formPeriodStart : `${formPeriodStart} to ${formPeriodEnd}`,
-        workingHours: Number(formWorkingHours) || 8,
-        hours: Number(formWorkingHours) || 8,
+        workingHours: Number(formWorkingHours) || 0,
+        hours: Number(formWorkingHours) || 0,
         overtimeHours: Number(formOvertimeHours) || 0,
         status: formStatus,
         workDetails: formWorkDetails,
@@ -446,10 +420,10 @@ export const TimesheetsPage: React.FC = () => {
         const id = editingItem.id || editingItem._id;
         if (!id) throw new Error('Record identifier missing');
         await timeService.updateTimesheet(id, payload);
-        toast.success('Timesheet record updated successfully!');
+        toast.success('Timesheet record updated successfully');
       } else {
         await timeService.saveTimesheet(payload);
-        toast.success('Timesheet record created successfully!');
+        toast.success('Timesheet record created successfully');
       }
 
       setModalMode(null);
@@ -484,7 +458,7 @@ export const TimesheetsPage: React.FC = () => {
   const handleApprove = async (id: string, empName = 'Employee') => {
     try {
       await timeService.approveTimesheet(id, 'Admin Manager', 'Timesheet approved');
-      toast.success(`Timesheet for ${empName} approved!`);
+      toast.success(`Timesheet for ${empName} approved`);
       if (detailModalItem && (detailModalItem.id === id || detailModalItem._id === id)) {
         setDetailModalItem((prev) => (prev ? { ...prev, status: 'Approved' } : null));
       }
@@ -672,9 +646,9 @@ export const TimesheetsPage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white shadow-xs'
+                  ? 'bg-[#004848] text-white shadow-xs'
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
               }`}
             >
@@ -693,7 +667,7 @@ export const TimesheetsPage: React.FC = () => {
           {/* Header Action & Top Filter Card */}
           <div className="flex justify-between items-center">
             <div>
-              <h2 className="text-base font-bold text-slate-900 m-0">Office Time Management</h2>
+              <h2 className="text-base font-medium text-slate-900 m-0">Office Time Management</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Manage office employee timesheet records, working hours, login sources, and approval status.
               </p>
@@ -701,7 +675,7 @@ export const TimesheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-lg shadow-xs cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-lg shadow-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Office Timesheet</span>
@@ -710,9 +684,9 @@ export const TimesheetsPage: React.FC = () => {
 
           {/* Screenshot-Matched Select Employee Card */}
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 m-0">Select Employee</h3>
+            <h3 className="text-sm font-medium text-slate-900 m-0">Select Employee</h3>
             <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
-              <div className="max-w-md text-xs font-bold text-slate-700">
+              <div className="max-w-md text-xs font-medium text-slate-700">
                 <label className="block mb-1.5">Employee Name</label>
                 <input
                   type="text"
@@ -728,7 +702,7 @@ export const TimesheetsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleViewEmployeeTimesheet}
-                  className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-xs transition-colors cursor-pointer"
+                  className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-xs transition-colors cursor-pointer"
                 >
                   View
                 </button>
@@ -741,16 +715,16 @@ export const TimesheetsPage: React.FC = () => {
             <div className="bg-white border border-blue-200 rounded-xl p-5 shadow-xs space-y-4 animate-scale-up">
               <div className="flex justify-between items-center border-b border-slate-100 pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 m-0">
-                    Timesheet: {selectedEmpTimesheet.employeeName} ({selectedEmpTimesheet.employeeCode || 'EMP-001'})
+                  <h3 className="text-sm font-medium text-slate-900 m-0">
+                    Timesheet: {selectedEmpTimesheet.employeeName} ({selectedEmpTimesheet.employeeCode || '—'})
                   </h3>
                   <span className="text-xs text-slate-500 font-semibold">
-                    Location: {selectedEmpTimesheet.officeLocation || 'Kochi HQ'} • Period: {selectedEmpTimesheet.period} • Hours: {selectedEmpTimesheet.workingHours || selectedEmpTimesheet.totalPeriodHours || 8} hrs
+                    Location: {selectedEmpTimesheet.officeLocation || '—'} • Period: {selectedEmpTimesheet.period} • Hours: {selectedEmpTimesheet.workingHours || selectedEmpTimesheet.totalPeriodHours || 8} hrs
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                    className={`px-2.5 py-0.5 rounded-sm text-xs font-medium ${
                       selectedEmpTimesheet.status === 'Approved'
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : selectedEmpTimesheet.status === 'Submitted' || selectedEmpTimesheet.status === 'Pending Approval'
@@ -772,20 +746,20 @@ export const TimesheetsPage: React.FC = () => {
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
                 <div>
-                  <span className="text-slate-400 block text-[10px] font-bold uppercase">Login Source</span>
-                  <span className="font-bold text-slate-800">{selectedEmpTimesheet.loginSource || 'Mobile App Sign-in'}</span>
+                  <span className="text-slate-400 block text-[11px] font-medium">Login Source</span>
+                  <span className="font-medium text-slate-800">{selectedEmpTimesheet.loginSource || '—'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] font-bold uppercase">Login Time</span>
-                  <span className="font-bold text-slate-800">{selectedEmpTimesheet.loginTime || selectedEmpTimesheet.timeIn || '09:00 AM'}</span>
+                  <span className="text-slate-400 block text-[11px] font-medium">Login Time</span>
+                  <span className="font-medium text-slate-800">{selectedEmpTimesheet.loginTime || selectedEmpTimesheet.timeIn || '—'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] font-bold uppercase">Logout Time</span>
-                  <span className="font-bold text-slate-800">{selectedEmpTimesheet.logoutTime || selectedEmpTimesheet.timeOut || '05:30 PM'}</span>
+                  <span className="text-slate-400 block text-[11px] font-medium">Logout Time</span>
+                  <span className="font-medium text-slate-800">{selectedEmpTimesheet.logoutTime || selectedEmpTimesheet.timeOut || '—'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] font-bold uppercase">Total Working Hours</span>
-                  <span className="font-bold text-[#0473b8]">{selectedEmpTimesheet.workingHours || selectedEmpTimesheet.totalPeriodHours || 8.5} hrs</span>
+                  <span className="text-slate-400 block text-[11px] font-medium">Total Working Hours</span>
+                  <span className="font-medium text-[#006666]">{selectedEmpTimesheet.workingHours || selectedEmpTimesheet.totalPeriodHours || 8.5} hrs</span>
                 </div>
               </div>
 
@@ -794,14 +768,14 @@ export const TimesheetsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleReject(selectedEmpTimesheet.id || selectedEmpTimesheet._id || '', selectedEmpTimesheet.employeeName)}
-                    className="px-4 py-1.5 border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 font-bold text-xs rounded-lg cursor-pointer"
+                    className="px-4 py-1.5 border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 font-medium text-xs rounded-lg cursor-pointer"
                   >
                     Reject
                   </button>
                   <button
                     type="button"
                     onClick={() => handleApprove(selectedEmpTimesheet.id || selectedEmpTimesheet._id || '', selectedEmpTimesheet.employeeName)}
-                    className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg cursor-pointer"
+                    className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs rounded-lg cursor-pointer"
                   >
                     Approve Timesheet
                   </button>
@@ -813,7 +787,7 @@ export const TimesheetsPage: React.FC = () => {
           {/* Search & Filters Card */}
           <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs font-semibold">
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Search Employee</label>
+              <label className="block text-slate-600 mb-1 font-medium">Search Employee</label>
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                 <input
@@ -826,7 +800,7 @@ export const TimesheetsPage: React.FC = () => {
               </div>
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Office Location</label>
+              <label className="block text-slate-600 mb-1 font-medium">Office Location</label>
               <input
                 type="text"
                 placeholder="Filter location..."
@@ -836,7 +810,7 @@ export const TimesheetsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Period / Date</label>
+              <label className="block text-slate-600 mb-1 font-medium">Period / Date</label>
               <input
                 type="text"
                 placeholder="YYYY-MM-DD or period..."
@@ -846,7 +820,7 @@ export const TimesheetsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Login Source</label>
+              <label className="block text-slate-600 mb-1 font-medium">Login Source</label>
               <select
                 value={officeFilterSource}
                 onChange={(e) => setOfficeFilterSource(e.target.value)}
@@ -859,7 +833,7 @@ export const TimesheetsPage: React.FC = () => {
             </div>
             <div className="flex items-end gap-2">
               <div className="flex-1">
-                <label className="block text-slate-600 mb-1 font-bold">Status</label>
+                <label className="block text-slate-600 mb-1 font-medium">Status</label>
                 <select
                   value={officeFilterStatus}
                   onChange={(e) => setOfficeFilterStatus(e.target.value)}
@@ -892,14 +866,14 @@ export const TimesheetsPage: React.FC = () => {
 
           {/* Office Time Records Table (Exact Column Structure Required) */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-3">
-            <div className="flex justify-between items-center text-xs text-slate-500 font-bold">
+            <div className="flex justify-between items-center text-xs text-slate-500 font-medium">
               <span>({filteredOfficeRecords.length}) Records Found</span>
               <span className="text-[11px] text-slate-400 font-normal">Table: Employee Name | Employee ID | Office Location | Timesheet Period | Login Source | Login Time | Logout Time | Working Hours | Status | Actions</span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 font-bold text-slate-500 uppercase border-b border-slate-100 text-[10px]">
+                <thead className="bg-slate-50 font-medium text-slate-500 border-b border-slate-100 text-[11px]">
                   <tr>
                     <th className="py-2.5 px-3">Employee Name</th>
                     <th className="py-2.5 px-2">Employee ID</th>
@@ -919,23 +893,23 @@ export const TimesheetsPage: React.FC = () => {
                       const recId = row.id || row._id || `office_${idx}`;
                       return (
                         <tr key={recId} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-3 px-3 font-bold text-slate-900">{row.employeeName || 'Staff Member'}</td>
-                          <td className="py-3 px-2 font-mono text-slate-600">{row.employeeCode || row.employeeId?.employeeId || 'EMP-001'}</td>
-                          <td className="py-3 px-2 text-slate-600">{row.officeLocation || row.location || 'Kochi HQ'}</td>
+                          <td className="py-3 px-3 font-medium text-slate-900">{row.employeeName || '—'}</td>
+                          <td className="py-3 px-2 font-mono text-slate-600">{row.employeeCode || row.employeeId?.employeeId || '—'}</td>
+                          <td className="py-3 px-2 text-slate-600">{row.officeLocation || row.location || '—'}</td>
                           <td className="py-3 px-2 text-slate-600">{row.period || `${row.periodStartDate} - ${row.periodEndDate}`}</td>
                           <td className="py-3 px-2">
                             <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700">
-                              {row.loginSource || 'Biometric Sign-in'}
+                              {row.loginSource || '—'}
                             </span>
                           </td>
-                          <td className="py-3 px-2 font-mono text-[11px] text-slate-600">{row.loginTime || row.timeIn || '09:00 AM'}</td>
-                          <td className="py-3 px-2 font-mono text-[11px] text-slate-600">{row.logoutTime || row.timeOut || '05:30 PM'}</td>
-                          <td className="py-3 px-2 text-center font-bold text-[#0473b8]">
+                          <td className="py-3 px-2 font-mono text-[11px] text-slate-600">{row.loginTime || row.timeIn || '—'}</td>
+                          <td className="py-3 px-2 font-mono text-[11px] text-slate-600">{row.logoutTime || row.timeOut || '—'}</td>
+                          <td className="py-3 px-2 text-center font-medium text-[#006666]">
                             {row.workingHours || row.totalPeriodHours || 8.5} hrs
                           </td>
                           <td className="py-3 px-2 text-center">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              className={`px-2 py-0.5 rounded-sm text-[11px] font-medium ${
                                 row.status === 'Approved'
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                   : row.status === 'Submitted' || row.status === 'Pending Approval'
@@ -953,7 +927,7 @@ export const TimesheetsPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setDetailModalItem(row)}
-                                className="p-1 text-slate-400 hover:text-[#0473b8] transition-colors cursor-pointer"
+                                className="p-1 text-slate-400 hover:text-[#006666] transition-colors cursor-pointer"
                                 title="View details"
                               >
                                 <Eye className="w-3.5 h-3.5" />
@@ -1004,11 +978,11 @@ export const TimesheetsPage: React.FC = () => {
                       <td colSpan={10} className="py-10 text-center text-slate-400">
                         <div className="flex flex-col items-center justify-center space-y-2">
                           <Building2 className="w-8 h-8 text-slate-300" />
-                          <span className="font-bold text-xs">No office timesheet records match the criteria.</span>
+                          <span className="font-medium text-xs">No office timesheet records match the criteria.</span>
                           <button
                             type="button"
                             onClick={handleOpenAddModal}
-                            className="mt-1 px-3 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg cursor-pointer"
+                            className="mt-1 px-3 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg cursor-pointer"
                           >
                             + Add Office Timesheet
                           </button>
@@ -1030,7 +1004,7 @@ export const TimesheetsPage: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex justify-between items-center">
             <div>
-              <h2 className="text-base font-bold text-slate-900 m-0">Access Control Attendance</h2>
+              <h2 className="text-base font-medium text-slate-900 m-0">Access Control Attendance</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Attendance records captured through biometric devices, camera sign-in stations, and access-control hardware.
               </p>
@@ -1038,7 +1012,7 @@ export const TimesheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-lg shadow-xs cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-lg shadow-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Log Access Record</span>
@@ -1049,14 +1023,14 @@ export const TimesheetsPage: React.FC = () => {
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
-                <Radio className="w-5 h-5 animate-pulse" />
+                <Radio className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-900">
+                  <span className="text-xs font-medium text-slate-900">
                     Hardware Status: {accessHardwareStatus.hardwareStatus === 'connected' ? 'Connected & Online' : 'Hardware Disconnected / Offline'}
                   </span>
-                  <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-200">
+                  <span className="text-[11px] bg-amber-100 text-amber-800 font-medium px-2 py-0.5 rounded-sm border border-amber-200">
                     {accessHardwareStatus.provider}
                   </span>
                 </div>
@@ -1068,7 +1042,7 @@ export const TimesheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => toast.info('Access hardware gateway checked: Provider is currently offline. You can manually log verified access punches.')}
-              className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-lg shadow-xs cursor-pointer"
+              className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium text-xs rounded-lg shadow-xs cursor-pointer"
             >
               Ping Gateway
             </button>
@@ -1077,7 +1051,7 @@ export const TimesheetsPage: React.FC = () => {
           {/* Search & Filters */}
           <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs font-semibold">
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Search Employee</label>
+              <label className="block text-slate-600 mb-1 font-medium">Search Employee</label>
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                 <input
@@ -1090,7 +1064,7 @@ export const TimesheetsPage: React.FC = () => {
               </div>
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Sign-in Method</label>
+              <label className="block text-slate-600 mb-1 font-medium">Sign-in Method</label>
               <select
                 value={accessFilterMethod}
                 onChange={(e) => setAccessFilterMethod(e.target.value)}
@@ -1102,7 +1076,7 @@ export const TimesheetsPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Date</label>
+              <label className="block text-slate-600 mb-1 font-medium">Date</label>
               <input
                 type="date"
                 value={accessFilterDate}
@@ -1111,7 +1085,7 @@ export const TimesheetsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">GPS Location</label>
+              <label className="block text-slate-600 mb-1 font-medium">GPS Location</label>
               <input
                 type="text"
                 placeholder="Filter GPS..."
@@ -1122,7 +1096,7 @@ export const TimesheetsPage: React.FC = () => {
             </div>
             <div className="flex items-end gap-2">
               <div className="flex-1">
-                <label className="block text-slate-600 mb-1 font-bold">Status</label>
+                <label className="block text-slate-600 mb-1 font-medium">Status</label>
                 <select
                   value={accessFilterStatus}
                   onChange={(e) => setAccessFilterStatus(e.target.value)}
@@ -1153,14 +1127,14 @@ export const TimesheetsPage: React.FC = () => {
 
           {/* Access Control Table (Exact Column Structure Required) */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-3">
-            <div className="flex justify-between items-center text-xs text-slate-500 font-bold">
+            <div className="flex justify-between items-center text-xs text-slate-500 font-medium">
               <span>({filteredAccessRecords.length}) Records Found</span>
               <span className="text-[11px] text-slate-400 font-normal">Table: Employee Name | Company Name | Employee ID | Job Description | Sign-in Method | GPS Location | Date | Check-in | Check-out | Actions</span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 font-bold text-slate-500 uppercase border-b border-slate-100 text-[10px]">
+                <thead className="bg-slate-50 font-medium text-slate-500 border-b border-slate-100 text-[11px]">
                   <tr>
                     <th className="py-2.5 px-3">Employee Name</th>
                     <th className="py-2.5 px-2">Company Name</th>
@@ -1180,27 +1154,27 @@ export const TimesheetsPage: React.FC = () => {
                       const recId = row.id || row._id || `access_${idx}`;
                       return (
                         <tr key={recId} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-3 px-3 font-bold text-slate-900">{row.employeeName}</td>
-                          <td className="py-3 px-2 text-slate-600">{row.companyName || 'HUREMASO Global Technologies'}</td>
-                          <td className="py-3 px-2 font-mono text-slate-600">{row.employeeCode || row.employeeId?.employeeId || 'EMP-001'}</td>
-                          <td className="py-3 px-2 text-slate-600">{row.jobDescription || 'Staff Member'}</td>
+                          <td className="py-3 px-3 font-medium text-slate-900">{row.employeeName}</td>
+                          <td className="py-3 px-2 text-slate-600">{row.companyName || '—'}</td>
+                          <td className="py-3 px-2 font-mono text-slate-600">{row.employeeCode || row.employeeId?.employeeId || '—'}</td>
+                          <td className="py-3 px-2 text-slate-600">{row.jobDescription || '—'}</td>
                           <td className="py-3 px-2">
                             <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              {row.signInMethod || 'Biometric Sign-in'}
+                              {row.signInMethod || '—'}
                             </span>
                           </td>
                           <td className="py-3 px-2 font-mono text-[11px] text-slate-500 truncate max-w-[140px]" title={row.gpsLocation}>
-                            {row.gpsLocation || '9.9312° N, 76.2673° E'}
+                            {row.gpsLocation || '—'}
                           </td>
                           <td className="py-3 px-2 text-slate-600">{row.date || row.periodStartDate}</td>
-                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.checkInTime || row.loginTime || '08:45 AM'}</td>
-                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.checkOutTime || row.logoutTime || '05:15 PM'}</td>
+                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.checkInTime || row.loginTime || '—'}</td>
+                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.checkOutTime || row.logoutTime || '—'}</td>
                           <td className="py-3 px-3 text-right">
                             <div className="flex items-center justify-end gap-1">
                               <button
                                 type="button"
                                 onClick={() => setDetailModalItem(row)}
-                                className="p-1 text-slate-400 hover:text-[#0473b8] transition-colors cursor-pointer"
+                                className="p-1 text-slate-400 hover:text-[#006666] transition-colors cursor-pointer"
                                 title="View details"
                               >
                                 <Eye className="w-3.5 h-3.5" />
@@ -1231,11 +1205,11 @@ export const TimesheetsPage: React.FC = () => {
                       <td colSpan={10} className="py-10 text-center text-slate-400">
                         <div className="flex flex-col items-center justify-center space-y-2">
                           <ShieldCheck className="w-8 h-8 text-slate-300" />
-                          <span className="font-bold text-xs">No access control records match your filter criteria.</span>
+                          <span className="font-medium text-xs">No access control records match your filter criteria.</span>
                           <button
                             type="button"
                             onClick={handleOpenAddModal}
-                            className="mt-1 px-3 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg cursor-pointer"
+                            className="mt-1 px-3 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg cursor-pointer"
                           >
                             + Log Access Record
                           </button>
@@ -1257,7 +1231,7 @@ export const TimesheetsPage: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex justify-between items-center">
             <div>
-              <h2 className="text-base font-bold text-slate-900 m-0">Project Site Timesheets</h2>
+              <h2 className="text-base font-medium text-slate-900 m-0">Project Site Timesheets</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Manage project sites, assigned personnel, supervisor approvals, working hours, and automatic Overtime (OT).
               </p>
@@ -1265,7 +1239,7 @@ export const TimesheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-lg shadow-xs cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-lg shadow-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Site Timesheet</span>
@@ -1275,7 +1249,7 @@ export const TimesheetsPage: React.FC = () => {
           {/* Search & Filters */}
           <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs font-semibold">
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Search Employee</label>
+              <label className="block text-slate-600 mb-1 font-medium">Search Employee</label>
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                 <input
@@ -1288,7 +1262,7 @@ export const TimesheetsPage: React.FC = () => {
               </div>
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Project Name</label>
+              <label className="block text-slate-600 mb-1 font-medium">Project Name</label>
               <input
                 type="text"
                 placeholder="Filter project..."
@@ -1298,7 +1272,7 @@ export const TimesheetsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Site Location</label>
+              <label className="block text-slate-600 mb-1 font-medium">Site Location</label>
               <input
                 type="text"
                 placeholder="Filter site location..."
@@ -1308,7 +1282,7 @@ export const TimesheetsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Work Date / Period</label>
+              <label className="block text-slate-600 mb-1 font-medium">Work Date / Period</label>
               <input
                 type="text"
                 placeholder="YYYY-MM-DD or period..."
@@ -1319,7 +1293,7 @@ export const TimesheetsPage: React.FC = () => {
             </div>
             <div className="flex items-end gap-2">
               <div className="flex-1">
-                <label className="block text-slate-600 mb-1 font-bold">Status</label>
+                <label className="block text-slate-600 mb-1 font-medium">Status</label>
                 <select
                   value={siteFilterStatus}
                   onChange={(e) => setSiteFilterStatus(e.target.value)}
@@ -1352,14 +1326,14 @@ export const TimesheetsPage: React.FC = () => {
 
           {/* Site Work Table (Exact Column Structure Required) */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-3">
-            <div className="flex justify-between items-center text-xs text-slate-500 font-bold">
+            <div className="flex justify-between items-center text-xs text-slate-500 font-medium">
               <span>({filteredSiteRecords.length}) Records Found</span>
               <span className="text-[11px] text-slate-400 font-normal">Table: Project Name | Project Location | Site Location | Employee Name | Employee ID | Supervisor | Supervisor ID | Date | Timesheet Period | Time In | Time Out | OT | Status | Actions</span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 font-bold text-slate-500 uppercase border-b border-slate-100 text-[10px]">
+                <thead className="bg-slate-50 font-medium text-slate-500 border-b border-slate-100 text-[11px]">
                   <tr>
                     <th className="py-2.5 px-3">Project Name</th>
                     <th className="py-2.5 px-2">Project Location</th>
@@ -1383,23 +1357,23 @@ export const TimesheetsPage: React.FC = () => {
                       const recId = row.id || row._id || `site_${idx}`;
                       return (
                         <tr key={recId} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-3 px-3 font-bold text-slate-900">{row.projectName || row.siteName || 'Metro Extension'}</td>
-                          <td className="py-3 px-2 text-slate-600">{row.projectLocation || 'North Corridor Hub'}</td>
-                          <td className="py-3 px-2 text-slate-600">{row.siteLocation || 'Pier Site 44'}</td>
-                          <td className="py-3 px-2 font-bold text-slate-800">{row.employeeName}</td>
-                          <td className="py-3 px-2 font-mono text-slate-600">{row.employeeCode || row.employeeId?.employeeId || 'EMP-001'}</td>
-                          <td className="py-3 px-2 text-slate-600">{row.supervisorName || 'David Miller'}</td>
-                          <td className="py-3 px-2 font-mono text-slate-500">{row.supervisorId || 'SUP-202'}</td>
+                          <td className="py-3 px-3 font-medium text-slate-900">{row.projectName || row.siteName || '—'}</td>
+                          <td className="py-3 px-2 text-slate-600">{row.projectLocation || '—'}</td>
+                          <td className="py-3 px-2 text-slate-600">{row.siteLocation || '—'}</td>
+                          <td className="py-3 px-2 font-medium text-slate-800">{row.employeeName}</td>
+                          <td className="py-3 px-2 font-mono text-slate-600">{row.employeeCode || row.employeeId?.employeeId || '—'}</td>
+                          <td className="py-3 px-2 text-slate-600">{row.supervisorName || '—'}</td>
+                          <td className="py-3 px-2 font-mono text-slate-500">{row.supervisorId || '—'}</td>
                           <td className="py-3 px-2 text-slate-600">{row.date || row.periodStartDate}</td>
                           <td className="py-3 px-2 text-slate-600">{row.period || `${row.periodStartDate} - ${row.periodEndDate}`}</td>
-                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.timeIn || '08:00 AM'}</td>
-                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.timeOut || '05:00 PM'}</td>
-                          <td className="py-3 px-2 text-center font-bold text-amber-700">
+                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.timeIn || '—'}</td>
+                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.timeOut || '—'}</td>
+                          <td className="py-3 px-2 text-center font-medium text-amber-700">
                             {row.overtimeHours ? `${row.overtimeHours}h` : '0h'}
                           </td>
                           <td className="py-3 px-2 text-center">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              className={`px-2 py-0.5 rounded-sm text-[11px] font-medium ${
                                 row.status === 'Approved'
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                   : row.status === 'Submitted' || row.status === 'Pending Approval'
@@ -1417,7 +1391,7 @@ export const TimesheetsPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setDetailModalItem(row)}
-                                className="p-1 text-slate-400 hover:text-[#0473b8] transition-colors cursor-pointer"
+                                className="p-1 text-slate-400 hover:text-[#006666] transition-colors cursor-pointer"
                                 title="View details"
                               >
                                 <Eye className="w-3.5 h-3.5" />
@@ -1468,11 +1442,11 @@ export const TimesheetsPage: React.FC = () => {
                       <td colSpan={14} className="py-10 text-center text-slate-400">
                         <div className="flex flex-col items-center justify-center space-y-2">
                           <Briefcase className="w-8 h-8 text-slate-300" />
-                          <span className="font-bold text-xs">No project site timesheets match the filter criteria.</span>
+                          <span className="font-medium text-xs">No project site timesheets match the filter criteria.</span>
                           <button
                             type="button"
                             onClick={handleOpenAddModal}
-                            className="mt-1 px-3 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg cursor-pointer"
+                            className="mt-1 px-3 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg cursor-pointer"
                           >
                             + Add Site Timesheet
                           </button>
@@ -1494,7 +1468,7 @@ export const TimesheetsPage: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex justify-between items-center">
             <div>
-              <h2 className="text-base font-bold text-slate-900 m-0">Field Work Timesheets</h2>
+              <h2 className="text-base font-medium text-slate-900 m-0">Field Work Timesheets</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Manage field personnel duties, assigned locations, work deliverables, working hours, and field approvals.
               </p>
@@ -1502,7 +1476,7 @@ export const TimesheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-lg shadow-xs cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-lg shadow-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Field Timesheet</span>
@@ -1512,7 +1486,7 @@ export const TimesheetsPage: React.FC = () => {
           {/* Search & Filters */}
           <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs font-semibold">
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Search Employee</label>
+              <label className="block text-slate-600 mb-1 font-medium">Search Employee</label>
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                 <input
@@ -1525,7 +1499,7 @@ export const TimesheetsPage: React.FC = () => {
               </div>
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Company Name</label>
+              <label className="block text-slate-600 mb-1 font-medium">Company Name</label>
               <input
                 type="text"
                 placeholder="Filter company..."
@@ -1535,7 +1509,7 @@ export const TimesheetsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Assigned Field</label>
+              <label className="block text-slate-600 mb-1 font-medium">Assigned Field</label>
               <input
                 type="text"
                 placeholder="Filter field duty..."
@@ -1545,7 +1519,7 @@ export const TimesheetsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-slate-600 mb-1 font-bold">Work Date / Period</label>
+              <label className="block text-slate-600 mb-1 font-medium">Work Date / Period</label>
               <input
                 type="text"
                 placeholder="YYYY-MM-DD or period..."
@@ -1556,7 +1530,7 @@ export const TimesheetsPage: React.FC = () => {
             </div>
             <div className="flex items-end gap-2">
               <div className="flex-1">
-                <label className="block text-slate-600 mb-1 font-bold">Status</label>
+                <label className="block text-slate-600 mb-1 font-medium">Status</label>
                 <select
                   value={fieldFilterStatus}
                   onChange={(e) => setFieldFilterStatus(e.target.value)}
@@ -1589,14 +1563,14 @@ export const TimesheetsPage: React.FC = () => {
 
           {/* Field Work Table (Exact Column Structure Required) */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-3">
-            <div className="flex justify-between items-center text-xs text-slate-500 font-bold">
+            <div className="flex justify-between items-center text-xs text-slate-500 font-medium">
               <span>({filteredFieldRecords.length}) Records Found</span>
               <span className="text-[11px] text-slate-400 font-normal">Table: Company Name | Employee Name | Employee ID | Job Description | Assigned Field | Timesheet Period | Location | Date | Time In | Time Out | Working Hours | Status | Actions</span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 font-bold text-slate-500 uppercase border-b border-slate-100 text-[10px]">
+                <thead className="bg-slate-50 font-medium text-slate-500 border-b border-slate-100 text-[11px]">
                   <tr>
                     <th className="py-2.5 px-3">Company Name</th>
                     <th className="py-2.5 px-2">Employee Name</th>
@@ -1608,7 +1582,7 @@ export const TimesheetsPage: React.FC = () => {
                     <th className="py-2.5 px-2">Date</th>
                     <th className="py-2.5 px-2 font-mono">Time In</th>
                     <th className="py-2.5 px-2 font-mono">Time Out</th>
-                    <th className="py-2.5 px-2 text-center text-[#0473b8]">Working Hours</th>
+                    <th className="py-2.5 px-2 text-center text-[#006666]">Working Hours</th>
                     <th className="py-2.5 px-2 text-center">Status</th>
                     <th className="py-2.5 px-3 text-right">Actions</th>
                   </tr>
@@ -1619,22 +1593,22 @@ export const TimesheetsPage: React.FC = () => {
                       const recId = row.id || row._id || `field_${idx}`;
                       return (
                         <tr key={recId} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-3 px-3 text-slate-600">{row.companyName || 'HUREMASO Global Technologies'}</td>
-                          <td className="py-3 px-2 font-bold text-slate-900">{row.employeeName}</td>
-                          <td className="py-3 px-2 font-mono text-slate-600">{row.employeeCode || row.employeeId?.employeeId || 'EMP-001'}</td>
-                          <td className="py-3 px-2 text-slate-600">{row.jobDescription || 'Field Specialist'}</td>
-                          <td className="py-3 px-2 font-semibold text-slate-800">{row.assignedField || 'Field Inspection & Quality Audit'}</td>
+                          <td className="py-3 px-3 text-slate-600">{row.companyName || '—'}</td>
+                          <td className="py-3 px-2 font-medium text-slate-900">{row.employeeName}</td>
+                          <td className="py-3 px-2 font-mono text-slate-600">{row.employeeCode || row.employeeId?.employeeId || '—'}</td>
+                          <td className="py-3 px-2 text-slate-600">{row.jobDescription || '—'}</td>
+                          <td className="py-3 px-2 font-semibold text-slate-800">{row.assignedField || '—'}</td>
                           <td className="py-3 px-2 text-slate-600">{row.period || `${row.periodStartDate} - ${row.periodEndDate}`}</td>
-                          <td className="py-3 px-2 text-slate-600">{row.location || 'Industrial Zone East Sector'}</td>
+                          <td className="py-3 px-2 text-slate-600">{row.location || '—'}</td>
                           <td className="py-3 px-2 text-slate-600">{row.date || row.periodStartDate}</td>
-                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.timeIn || '08:30 AM'}</td>
-                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.timeOut || '05:00 PM'}</td>
-                          <td className="py-3 px-2 text-center font-bold text-[#0473b8]">
+                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.timeIn || '—'}</td>
+                          <td className="py-3 px-2 font-mono text-[11px] text-slate-700">{row.timeOut || '—'}</td>
+                          <td className="py-3 px-2 text-center font-medium text-[#006666]">
                             {row.workingHours || row.totalPeriodHours || 8.5} hrs
                           </td>
                           <td className="py-3 px-2 text-center">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              className={`px-2 py-0.5 rounded-sm text-[11px] font-medium ${
                                 row.status === 'Approved'
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                   : row.status === 'Submitted' || row.status === 'Pending Approval'
@@ -1652,7 +1626,7 @@ export const TimesheetsPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setDetailModalItem(row)}
-                                className="p-1 text-slate-400 hover:text-[#0473b8] transition-colors cursor-pointer"
+                                className="p-1 text-slate-400 hover:text-[#006666] transition-colors cursor-pointer"
                                 title="View details"
                               >
                                 <Eye className="w-3.5 h-3.5" />
@@ -1703,11 +1677,11 @@ export const TimesheetsPage: React.FC = () => {
                       <td colSpan={13} className="py-10 text-center text-slate-400">
                         <div className="flex flex-col items-center justify-center space-y-2">
                           <MapPin className="w-8 h-8 text-slate-300" />
-                          <span className="font-bold text-xs">No field work timesheets match the filter criteria.</span>
+                          <span className="font-medium text-xs">No field work timesheets match the filter criteria.</span>
                           <button
                             type="button"
                             onClick={handleOpenAddModal}
-                            className="mt-1 px-3 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg cursor-pointer"
+                            className="mt-1 px-3 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg cursor-pointer"
                           >
                             + Add Field Timesheet
                           </button>
@@ -1734,7 +1708,7 @@ export const TimesheetsPage: React.FC = () => {
                 {activeTab === 'access_control' && <ShieldCheck className="w-4 h-4 text-[#004848]" />}
                 {activeTab === 'site_work' && <Briefcase className="w-4 h-4 text-[#004848]" />}
                 {activeTab === 'field_work' && <MapPin className="w-4 h-4 text-[#004848]" />}
-                <h3 className="text-base font-bold text-slate-900 m-0">
+                <h3 className="text-base font-medium text-slate-900 m-0">
                   {modalMode === 'add' ? 'Add' : 'Edit'}{' '}
                   {activeTab === 'office' && 'Office Timesheet'}
                   {activeTab === 'access_control' && 'Access Control Log'}
@@ -1751,7 +1725,7 @@ export const TimesheetsPage: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSaveForm} className="space-y-4 text-xs font-bold text-slate-700">
+            <form onSubmit={handleSaveForm} className="space-y-4 text-xs font-medium text-slate-700">
               {/* Employee Selection & Auto-Population */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
@@ -1799,6 +1773,7 @@ export const TimesheetsPage: React.FC = () => {
                         onChange={(e) => setFormLoginSource(e.target.value)}
                         className="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-800 bg-white"
                       >
+                        <option value="">Select source</option>
                         <option value="Mobile App Sign-in">Mobile App Sign-in</option>
                         <option value="Biometric Sign-in">Biometric Sign-in</option>
                       </select>
@@ -1857,7 +1832,7 @@ export const TimesheetsPage: React.FC = () => {
                         required
                         value={formWorkingHours}
                         onChange={(e) => setFormWorkingHours(e.target.value)}
-                        className="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-800 bg-blue-50/50 text-[#0473b8]"
+                        className="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-800 bg-blue-50/50 text-[#006666]"
                       />
                     </div>
                   </div>
@@ -1897,6 +1872,7 @@ export const TimesheetsPage: React.FC = () => {
                         onChange={(e) => setFormSignInMethod(e.target.value)}
                         className="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-800 bg-white"
                       >
+                        <option value="">Select method</option>
                         <option value="Biometric Sign-in">Biometric Sign-in</option>
                         <option value="Camera Sign-in">Camera Sign-in</option>
                       </select>
@@ -1957,7 +1933,7 @@ export const TimesheetsPage: React.FC = () => {
                       step="0.5"
                       value={formWorkingHours}
                       onChange={(e) => setFormWorkingHours(e.target.value)}
-                      className="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-800 bg-blue-50/50 text-[#0473b8]"
+                      className="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-800 bg-blue-50/50 text-[#006666]"
                     />
                   </div>
                 </>
@@ -2097,7 +2073,7 @@ export const TimesheetsPage: React.FC = () => {
                         step="0.5"
                         value={formOvertimeHours}
                         onChange={(e) => setFormOvertimeHours(e.target.value)}
-                        className="w-full border border-slate-200 rounded-lg px-3 py-2 text-amber-800 bg-amber-50/50 font-bold"
+                        className="w-full border border-slate-200 rounded-lg px-3 py-2 text-amber-800 bg-amber-50/50 font-medium"
                       />
                     </div>
                   </div>
@@ -2212,7 +2188,7 @@ export const TimesheetsPage: React.FC = () => {
                         required
                         value={formWorkingHours}
                         onChange={(e) => setFormWorkingHours(e.target.value)}
-                        className="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-800 bg-blue-50/50 text-[#0473b8]"
+                        className="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-800 bg-blue-50/50 text-[#006666]"
                       />
                     </div>
                   </div>
@@ -2259,7 +2235,7 @@ export const TimesheetsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={savingForm}
-                  className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg shadow-xs cursor-pointer"
+                  className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg shadow-xs cursor-pointer"
                 >
                   {savingForm ? 'Saving...' : modalMode === 'add' ? 'Save Record' : 'Update Record'}
                 </button>
@@ -2278,7 +2254,7 @@ export const TimesheetsPage: React.FC = () => {
             <div className="flex justify-between items-center pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[#004848]" />
-                <h3 className="text-base font-bold text-slate-900 m-0">Timesheet Details</h3>
+                <h3 className="text-base font-medium text-slate-900 m-0">Timesheet Details</h3>
               </div>
               <button
                 type="button"
@@ -2292,40 +2268,40 @@ export const TimesheetsPage: React.FC = () => {
             <div className="space-y-3 text-xs text-slate-700">
               <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Employee</span>
-                  <span className="font-bold text-slate-900">{detailModalItem.employeeName}</span>
+                  <span className="text-slate-400 block text-[11px] font-medium">Employee</span>
+                  <span className="font-medium text-slate-900">{detailModalItem.employeeName}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Employee ID</span>
-                  <span className="font-mono text-slate-800">{detailModalItem.employeeCode || 'EMP-001'}</span>
+                  <span className="text-slate-400 block text-[11px] font-medium">Employee ID</span>
+                  <span className="font-mono text-slate-800">{detailModalItem.employeeCode || '—'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Category</span>
-                  <span className="font-bold capitalize text-slate-800">{(detailModalItem.workType || 'Office').replace('_', ' ')}</span>
+                  <span className="text-slate-400 block text-[11px] font-medium">Category</span>
+                  <span className="font-medium capitalize text-slate-800">{(detailModalItem.workType || 'Office').replace('_', ' ')}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Working Hours</span>
-                  <span className="font-bold text-[#0473b8]">{detailModalItem.workingHours || detailModalItem.totalPeriodHours || 0} hrs</span>
+                  <span className="text-slate-400 block text-[11px] font-medium">Working Hours</span>
+                  <span className="font-medium text-[#006666]">{detailModalItem.workingHours || detailModalItem.totalPeriodHours || 0} hrs</span>
                 </div>
               </div>
 
               {detailModalItem.companyName && (
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Company Name</span>
+                  <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Company Name</span>
                   <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.companyName}</div>
                 </div>
               )}
 
               {detailModalItem.jobDescription && (
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Job Description</span>
+                  <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Job Description</span>
                   <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.jobDescription}</div>
                 </div>
               )}
 
               {detailModalItem.officeLocation && (
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Office Location</span>
+                  <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Office Location</span>
                   <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.officeLocation}</div>
                 </div>
               )}
@@ -2333,15 +2309,15 @@ export const TimesheetsPage: React.FC = () => {
               {detailModalItem.loginSource && (
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Login Source</span>
+                    <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Login Source</span>
                     <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.loginSource}</div>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Login Time</span>
+                    <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Login Time</span>
                     <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.loginTime || detailModalItem.timeIn}</div>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Logout Time</span>
+                    <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Logout Time</span>
                     <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.logoutTime || detailModalItem.timeOut}</div>
                   </div>
                 </div>
@@ -2350,11 +2326,11 @@ export const TimesheetsPage: React.FC = () => {
               {detailModalItem.signInMethod && (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Sign-in Method</span>
+                    <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Sign-in Method</span>
                     <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.signInMethod}</div>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">GPS Location</span>
+                    <span className="text-slate-400 block text-[11px] font-medium mb-0.5">GPS Location</span>
                     <div className="p-2 border border-slate-200 rounded font-semibold bg-white font-mono">{detailModalItem.gpsLocation}</div>
                   </div>
                 </div>
@@ -2363,11 +2339,11 @@ export const TimesheetsPage: React.FC = () => {
               {detailModalItem.projectName && (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Project</span>
+                    <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Project</span>
                     <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.projectName}</div>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Site Location</span>
+                    <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Site Location</span>
                     <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.siteLocation || detailModalItem.location}</div>
                   </div>
                 </div>
@@ -2376,11 +2352,11 @@ export const TimesheetsPage: React.FC = () => {
               {detailModalItem.supervisorName && (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Supervisor</span>
+                    <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Supervisor</span>
                     <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.supervisorName}</div>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Supervisor ID</span>
+                    <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Supervisor ID</span>
                     <div className="p-2 border border-slate-200 rounded font-semibold bg-white font-mono">{detailModalItem.supervisorId}</div>
                   </div>
                 </div>
@@ -2388,16 +2364,16 @@ export const TimesheetsPage: React.FC = () => {
 
               {detailModalItem.assignedField && (
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Assigned Field Duty</span>
+                  <span className="text-slate-400 block text-[11px] font-medium mb-0.5">Assigned Field Duty</span>
                   <div className="p-2 border border-slate-200 rounded font-semibold bg-white">{detailModalItem.assignedField}</div>
                 </div>
               )}
 
               {/* Status and Action Buttons */}
               <div className="flex items-center justify-between pt-2">
-                <span className="font-bold text-slate-700">Approval Status:</span>
+                <span className="font-medium text-slate-700">Approval Status:</span>
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-bold ${
+                  className={`px-3 py-1 rounded-lg text-xs font-medium ${
                     detailModalItem.status === 'Approved'
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                       : detailModalItem.status === 'Submitted' || detailModalItem.status === 'Pending Approval'
@@ -2416,7 +2392,7 @@ export const TimesheetsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDetailModalItem(null)}
-                className="px-4 py-2 border border-slate-200 text-slate-600 rounded-lg text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 text-slate-600 rounded-lg text-xs font-medium hover:bg-slate-50 cursor-pointer"
               >
                 Close
               </button>
@@ -2425,14 +2401,14 @@ export const TimesheetsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleReject(detailModalItem.id || detailModalItem._id || '', detailModalItem.employeeName)}
-                    className="px-4 py-2 border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg text-xs font-bold cursor-pointer"
+                    className="px-4 py-2 border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg text-xs font-medium cursor-pointer"
                   >
                     Reject
                   </button>
                   <button
                     type="button"
                     onClick={() => handleApprove(detailModalItem.id || detailModalItem._id || '', detailModalItem.employeeName)}
-                    className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs cursor-pointer"
+                    className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium shadow-xs cursor-pointer"
                   >
                     Approve
                   </button>
@@ -2453,24 +2429,24 @@ export const TimesheetsPage: React.FC = () => {
               <Trash2 className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 m-0">Delete Timesheet Record</h3>
+              <h3 className="text-base font-medium text-slate-900 m-0">Delete Timesheet Record</h3>
               <p className="text-xs text-slate-500 mt-1">
                 Are you sure you want to permanently delete the timesheet record for{' '}
-                <span className="font-bold text-slate-800">{deleteTargetItem.employeeName}</span>? This action cannot be undone.
+                <span className="font-medium text-slate-800">{deleteTargetItem.employeeName}</span>? This action cannot be undone.
               </p>
             </div>
             <div className="flex justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setDeleteTargetItem(null)}
-                className="px-4 py-2 border border-slate-200 text-slate-600 rounded-lg text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 text-slate-600 rounded-lg text-xs font-medium hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shadow-xs cursor-pointer"
+                className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-medium shadow-xs cursor-pointer"
               >
                 Delete Record
               </button>

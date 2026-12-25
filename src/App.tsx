@@ -1,7 +1,11 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
 import Loader from './components/common/Loader';
+import { authApi, getSession, installAuthFetch, onSessionChange, SESSION_EVENT, type Session } from './services/apiClient';
+
+// Attach the session token to API calls before any screen mounts and fetches.
+installAuthFetch();
 
 // Lazy loading route components for performance & bundle splitting
 const LoginPage = lazy(() => import('./modules/login/LoginPage'));
@@ -77,41 +81,34 @@ const ProfilePage = lazy(() => import('./modules/profile/ProfilePage'));
 
 export interface HuremasoAppProps {
   basename?: string;
-  initialAuth?: boolean;
 }
 
-export const App: React.FC<HuremasoAppProps> = ({ basename, initialAuth }) => {
-  // Session authentication check with server-timestamp trial enforcement
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    if (initialAuth) return true;
-    const sessionRaw = localStorage.getItem('letgetin_huremaso_session');
-    if (sessionRaw) {
-      try {
-        const session = JSON.parse(sessionRaw);
-        if (session.status === 'trial_active' && session.trialExpiresAt) {
-          if (new Date(session.trialExpiresAt).getTime() <= Date.now()) {
-            localStorage.removeItem('hr_demo_auth');
-            localStorage.removeItem('letgetin_huremaso_session');
-            return false;
-          }
-        }
-      } catch {
-        // ignore invalid json
-      }
+export const App: React.FC<HuremasoAppProps> = ({ basename }) => {
+  // The signed access token is the session; there is no client-side "logged in" flag to forge.
+  const [session, setSessionState] = useState<Session | null>(() => getSession());
+  const isAuthenticated = !!session && !session.user.mustChangePassword;
+
+  useEffect(() => {
+    installAuthFetch();
+    const off = onSessionChange(setSessionState);
+    // Re-validate a stored session with the server (it may have been revoked or the role changed).
+    if (getSession()) {
+      authApi.me().catch(() => undefined);
     }
-    return localStorage.getItem('hr_demo_auth') === 'true';
-  });
+    const onExpired = () => {
+      if (!window.location.pathname.endsWith('/login')) window.location.assign(`${basename || ''}/login?expired=1`);
+    };
+    window.addEventListener(SESSION_EVENT, onExpired);
+    return () => {
+      off();
+      window.removeEventListener(SESSION_EVENT, onExpired);
+    };
+  }, [basename]);
 
-  const handleLogin = () => {
-    localStorage.setItem('hr_demo_auth', 'true');
-    setIsAuthenticated(true);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem('hr_demo_auth');
-    localStorage.removeItem('letgetin_huremaso_session');
-    setIsAuthenticated(false);
-  };
+  const handleLogin = useCallback((s: Session) => setSessionState(s), []);
+  const handleLogout = useCallback(() => {
+    void authApi.logout();
+  }, []);
 
   return (
     <BrowserRouter basename={basename}>
@@ -121,7 +118,7 @@ export const App: React.FC<HuremasoAppProps> = ({ basename, initialAuth }) => {
           <Route
             path="/login"
             element={
-              (isAuthenticated && !window.location.search.includes('token=') && !window.location.search.includes('expired=')) ? (
+              (isAuthenticated && !window.location.search.includes('token=')) ? (
                 <Navigate to="/dashboard" replace />
               ) : (
                 <LoginPage onLogin={handleLogin} />
@@ -134,6 +131,7 @@ export const App: React.FC<HuremasoAppProps> = ({ basename, initialAuth }) => {
             element={
               <AppLayout
                 isAuthenticated={isAuthenticated}
+                session={session}
                 onLogout={handleLogout}
               />
             }

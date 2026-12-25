@@ -30,7 +30,20 @@ const mapEmployeeResponse = (item: any): Employee => {
   };
 };
 
+/** The server returns at most this many employees per page. */
+const MAX_PAGE_SIZE = 100;
+
 export const employeeService = {
+  /** Every employee matching the filters, read page by page (pickers need the whole list). */
+  async getEvery(params: Omit<EmployeeQueryParams, 'page' | 'limit'> = {}): Promise<Employee[]> {
+    const all: Employee[] = [];
+    for (let page = 1; ; page++) {
+      const batch = await this.getAll({ ...params, page, limit: MAX_PAGE_SIZE });
+      all.push(...batch);
+      if (batch.length < MAX_PAGE_SIZE) return all;
+    }
+  },
+
   async getAll(params?: EmployeeQueryParams): Promise<Employee[]> {
     try {
       const searchParams = new URLSearchParams();

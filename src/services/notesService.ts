@@ -56,21 +56,9 @@ export interface CategoryCounts {
 }
 
 function getAuthHeaders(): HeadersInit {
-  const token = localStorage.getItem('token') || localStorage.getItem('auth_token') || '';
-  const userId = localStorage.getItem('userId') || 'user-admin';
-  const userRole = localStorage.getItem('userRole') || 'hr-admin';
-
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'x-user-id': userId,
-    'x-user-role': userRole,
-  };
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  return headers;
+  // The session token is attached to every API request centrally (services/apiClient.ts).
+  // Identity is never asserted by the client: the server reads it from the token.
+  return { 'Content-Type': 'application/json' };
 }
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {

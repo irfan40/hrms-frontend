@@ -20,6 +20,7 @@ import { AppNotificationsTab } from './components/AppNotificationsTab';
 import { AppRequestsTab } from './components/AppRequestsTab';
 import { AppActivityAuditTab } from './components/AppActivityAuditTab';
 import { AppSettingsConfigTab } from './components/AppSettingsConfigTab';
+import { UserAvatar } from '../../components/common/UserAvatar';
 
 export const EmployeeAppPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -154,10 +155,10 @@ export const EmployeeAppPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-gradient-to-br from-[#002222] to-[#006666] text-white shadow-xs">
+            <div className="p-2 rounded-xl bg-[#004848] text-white shadow-xs">
               <Smartphone className="w-5 h-5" />
             </div>
-            <h1 className="text-xl font-bold text-slate-900 m-0">Employee App Management</h1>
+            <h1 className="text-xl font-medium text-slate-900 m-0">Employee App Management</h1>
           </div>
           <p className="text-xs text-slate-500 mt-1">
             Administer mobile application users, hardware device access, granular security permissions, push broadcasts, employee requests, and global app settings.
@@ -167,7 +168,7 @@ export const EmployeeAppPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={handleRefreshAll}
-            className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer select-none"
+            className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer select-none"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#004848]" />
             <span>Sync Data</span>
@@ -184,9 +185,9 @@ export const EmployeeAppPage: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all border flex items-center gap-2 cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors border flex items-center gap-2 cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#002222] via-[#004848] to-[#007878] text-white border-transparent shadow-xs'
+                  ? 'bg-[#004848] text-white border-transparent shadow-xs'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
@@ -194,7 +195,7 @@ export const EmployeeAppPage: React.FC = () => {
               <span>{tab.label}</span>
               {typeof tab.count === 'number' && tab.count > 0 && (
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                  className={`px-1.5 py-0.2 rounded-sm text-[11px] font-semibold ${
                     isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
                   }`}
                 >
@@ -222,11 +223,11 @@ export const EmployeeAppPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
                     <Users className="w-4 h-4 text-[#004848]" />
-                    <h4 className="text-sm font-bold text-slate-900">Recent Mobile App Users</h4>
+                    <h4 className="text-sm font-medium text-slate-900">Recent Mobile App Users</h4>
                   </div>
                   <button
                     onClick={() => handleTabChange('users')}
-                    className="text-xs font-bold text-[#006666] hover:text-[#004848]"
+                    className="text-xs font-medium text-[#006666] hover:text-[#004848]"
                   >
                     View All &rarr;
                   </button>
@@ -236,17 +237,13 @@ export const EmployeeAppPage: React.FC = () => {
                   {users.slice(0, 4).map((u) => (
                     <div key={u.id} className="py-2.5 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <img
-                          src={u.avatarUrl || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80'}
-                          alt={u.fullName}
-                          className="w-8 h-8 rounded-full object-cover border border-slate-200"
-                        />
+                        <UserAvatar name={u.fullName} src={u.avatarUrl} className="w-8 h-8" />
                         <div>
-                          <p className="text-xs font-bold text-slate-900">{u.fullName}</p>
+                          <p className="text-xs font-medium text-slate-900">{u.fullName}</p>
                           <p className="text-[11px] text-slate-500">{u.department} &bull; {u.deviceType}</p>
                         </div>
                       </div>
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-sm bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {u.status}
                       </span>
                     </div>
@@ -259,11 +256,11 @@ export const EmployeeAppPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
                     <Inbox className="w-4 h-4 text-[#004848]" />
-                    <h4 className="text-sm font-bold text-slate-900">Pending App Requests</h4>
+                    <h4 className="text-sm font-medium text-slate-900">Pending App Requests</h4>
                   </div>
                   <button
                     onClick={() => handleTabChange('requests')}
-                    className="text-xs font-bold text-[#006666] hover:text-[#004848]"
+                    className="text-xs font-medium text-[#006666] hover:text-[#004848]"
                   >
                     Review &rarr;
                   </button>
@@ -276,10 +273,10 @@ export const EmployeeAppPage: React.FC = () => {
                     requests.slice(0, 4).map((r) => (
                       <div key={r.id} className="py-2.5 flex items-center justify-between">
                         <div>
-                          <p className="text-xs font-bold text-slate-900">{r.title}</p>
+                          <p className="text-xs font-medium text-slate-900">{r.title}</p>
                           <p className="text-[11px] text-slate-500">{r.employeeName} &bull; {r.requestType.replace(/_/g, ' ')}</p>
                         </div>
-                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-sm ${
                           r.status === 'Approved'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : r.status === 'Rejected'

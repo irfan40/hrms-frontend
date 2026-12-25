@@ -30,7 +30,7 @@ export const ConfigurationPage: React.FC = () => {
       {/* Top Title & Header Navigation Bar */}
       <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 m-0">System Configuration</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-slate-900 m-0">System Configuration</h1>
           <p className="text-sm text-slate-500 mt-1">Manage core application preferences, authentication settings, and localization.</p>
         </div>
 
@@ -40,9 +40,9 @@ export const ConfigurationPage: React.FC = () => {
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`px-4 py-2.5 text-xs font-bold transition-all border-b-2 whitespace-nowrap cursor-pointer ${
+              className={`px-4 py-2.5 text-xs font-medium transition-colors border-b-2 whitespace-nowrap cursor-pointer ${
                 activeTab === t.id
-                  ? 'border-[#0473b8] text-[#0473b8]'
+                  ? 'border-[#006666] text-[#006666]'
                   : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
               }`}
             >

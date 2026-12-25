@@ -12,18 +12,18 @@ export const OrganizationPage: React.FC = () => {
   // Org state
   const [orgData, setOrgData] = useState<OrganizationData>({
     name: 'HUREMASO',
-    regNumber: 'TX-90823812C',
-    taxId: 'TAX-884920',
-    phone: '1-876-267-6999',
-    fax: '1-876-267-7000',
-    email: 'info@huremaso.org',
-    addressStreet1: '324 Kochi Development Zone',
-    addressStreet2: 'Suite 400',
-    city: 'Kochi',
-    state: 'Kerala',
-    zipCode: '682030',
-    country: 'India',
-    notes: 'Primary corporate headquarters and offshore software engineering development center.',
+    regNumber: '',
+    taxId: '',
+    phone: '',
+    fax: '',
+    email: '',
+    addressStreet1: '',
+    addressStreet2: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    country: '',
+    notes: '',
     locations: [],
   });
 
@@ -35,7 +35,7 @@ export const OrganizationPage: React.FC = () => {
   const [searchLocCountry, setSearchLocCountry] = useState('');
 
   const [showAddModal, setShowAddModal] = useState(false);
-  const [newLoc, setNewLoc] = useState({ name: '', city: '', country: 'Canada', phone: '', employees: 1 });
+  const [newLoc, setNewLoc] = useState({ name: '', city: '', country: '', phone: '', employees: 1 });
   const [departments, setDepartments] = useState<DepartmentRecord[]>([]);
   const [showAddUnitModal, setShowAddUnitModal] = useState(false);
   const [newUnitName, setNewUnitName] = useState('');
@@ -50,7 +50,7 @@ export const OrganizationPage: React.FC = () => {
       ]);
       if (data) setOrgData(data);
       if (depts) setDepartments(depts);
-    } catch (err) {
+    } catch {
       toast.error('Failed to load organization data.');
     }
   };
@@ -77,7 +77,7 @@ export const OrganizationPage: React.FC = () => {
         notes: orgData.notes,
       });
       setOrgData(updated);
-      toast.success('Organization General Information updated successfully!');
+      toast.success('Organization General Information updated successfully');
     } catch (err: any) {
       toast.error(err.message || 'Failed to update organization profile.');
     }
@@ -89,7 +89,7 @@ export const OrganizationPage: React.FC = () => {
         const updated = await adminService.removeOrganizationLocation(id);
         setOrgData(updated);
         toast.success('Location removed successfully.');
-      } catch (err: any) {
+      } catch {
         toast.error('Failed to remove location.');
       }
     }
@@ -110,9 +110,9 @@ export const OrganizationPage: React.FC = () => {
       const updated = await adminService.addOrganizationLocation(newLoc);
       setOrgData(updated);
       setShowAddModal(false);
-      setNewLoc({ name: '', city: '', country: 'Canada', phone: '', employees: 1 });
+      setNewLoc({ name: '', city: '', country: '', phone: '', employees: 1 });
       toast.success('Location added successfully.');
-    } catch (err: any) {
+    } catch {
       toast.error('Failed to add location.');
     }
   };
@@ -161,7 +161,7 @@ export const OrganizationPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 m-0">Organization</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-slate-900 m-0">Organization</h1>
         <p className="text-sm text-slate-500 mt-1">Manage general company information, location branches, and organizational hierarchy structure.</p>
       </div>
 
@@ -175,9 +175,9 @@ export const OrganizationPage: React.FC = () => {
           <button
             key={pill.id}
             onClick={() => setActiveTab(pill.id)}
-            className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+            className={`px-5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
               activeTab === pill.id 
-                ? 'bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white font-extrabold shadow-sm'
+                ? 'bg-[#004848] text-white font-semibold shadow-sm'
                 : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
             }`}
           >
@@ -189,12 +189,12 @@ export const OrganizationPage: React.FC = () => {
       {/* Tab Panel 1: General Information */}
       {activeTab === 'info' && (
         <div className="space-y-4">
-          <h2 className="text-sm font-bold text-slate-900 m-0">General Information</h2>
+          <h2 className="text-sm font-medium text-slate-900 m-0">General Information</h2>
 
           <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
             {/* Edit Toggle Switch */}
             <div className="flex justify-end items-center gap-2">
-              <span className="text-xs font-bold text-slate-700">Edit</span>
+              <span className="text-xs font-medium text-slate-700">Edit</span>
               <button 
                 onClick={() => setEditEnabled(!editEnabled)}
                 className={`w-10 h-5 flex items-center rounded-full p-0.5 duration-300 ease-in-out cursor-pointer ${
@@ -208,7 +208,7 @@ export const OrganizationPage: React.FC = () => {
             </div>
 
             {/* Fields Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs font-bold text-slate-700">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs font-medium text-slate-700">
               <div className="lg:col-span-9 space-y-4">
                 <Input
                   label="Organization Name"
@@ -300,10 +300,10 @@ export const OrganizationPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block mb-1.5 font-bold text-slate-700">Country</label>
+                  <label className="block mb-1.5 font-medium text-slate-700">Country</label>
                   <select 
                     disabled={!editEnabled}
-                    value={orgData.country || 'India'}
+                    value={orgData.country || ''}
                     onChange={e => setOrgData({ ...orgData, country: e.target.value })}
                     className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 bg-white font-semibold text-xs outline-none disabled:bg-slate-50"
                   >
@@ -314,7 +314,7 @@ export const OrganizationPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block mb-1.5 font-bold text-slate-700">Notes</label>
+                  <label className="block mb-1.5 font-medium text-slate-700">Notes</label>
                   <textarea
                     rows={3}
                     value={orgData.notes || ''}
@@ -328,8 +328,8 @@ export const OrganizationPage: React.FC = () => {
               {/* Right Side Stats Panel */}
               <div className="lg:col-span-3 space-y-4">
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-                  <div className="text-xs text-slate-500 font-bold uppercase tracking-wider">Number of Employees</div>
-                  <div className="text-2xl font-extrabold text-[#004848]">{orgData.employeeCount !== undefined ? orgData.employeeCount : 6}</div>
+                  <div className="text-xs text-slate-500 font-medium">Number of Employees</div>
+                  <div className="text-2xl font-semibold text-[#004848]">{orgData.employeeCount !== undefined ? orgData.employeeCount : 6}</div>
                   <div className="text-[11px] text-slate-500">Active full-time across all branches</div>
                 </div>
 
@@ -353,8 +353,8 @@ export const OrganizationPage: React.FC = () => {
       {activeTab === 'locations' && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-            <h2 className="text-sm font-bold text-slate-900 m-0">Locations Search</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-bold text-slate-700">
+            <h2 className="text-sm font-medium text-slate-900 m-0">Locations Search</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-medium text-slate-700">
               <div>
                 <label className="block mb-1.5">Name</label>
                 <input 
@@ -395,13 +395,13 @@ export const OrganizationPage: React.FC = () => {
             <div className="flex justify-end gap-3 pt-2">
               <button 
                 onClick={handleResetLocation}
-                className="px-6 py-2 border border-slate-300 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-50 transition-all bg-white cursor-pointer"
+                className="px-6 py-2 border border-slate-300 text-slate-700 text-xs font-medium rounded-lg hover:bg-slate-50 transition-colors bg-white cursor-pointer"
               >
                 Reset
               </button>
               <button 
                 onClick={() => toast.info(`Filtered ${filteredLocations.length} locations`)}
-                className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+                className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
               >
                 Search
               </button>
@@ -410,10 +410,10 @@ export const OrganizationPage: React.FC = () => {
 
           <div className="bg-slate-100 border border-slate-200 rounded-xl p-5 space-y-3">
             <div className="flex justify-between items-center pb-1">
-              <span className="text-xs font-bold text-slate-500">({filteredLocations.length}) Records Found</span>
+              <span className="text-xs font-medium text-slate-500">({filteredLocations.length}) Records Found</span>
               <button 
                 onClick={() => setShowAddModal(true)} 
-                className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-md shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-md shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Location</span>
@@ -423,7 +423,7 @@ export const OrganizationPage: React.FC = () => {
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-50 font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                  <thead className="bg-slate-50 font-medium text-slate-500 border-b border-slate-200">
                     <tr>
                       <th className="px-6 py-3.5">Name</th>
                       <th className="px-6 py-3.5">City</th>
@@ -443,7 +443,7 @@ export const OrganizationPage: React.FC = () => {
                             <td className="px-6 py-4 text-slate-600">{loc.city}</td>
                             <td className="px-6 py-4 text-slate-600">{loc.country}</td>
                             <td className="px-6 py-4 text-slate-500 font-mono">{loc.phone || 'N/A'}</td>
-                            <td className="px-6 py-4 font-bold text-[#004848]">{loc.employees || 1}</td>
+                            <td className="px-6 py-4 font-medium text-[#004848]">{loc.employees || 1}</td>
                             <td className="px-6 py-4 text-right space-x-2">
                               <button 
                                 onClick={() => handleDeleteLocation(locId)}
@@ -476,12 +476,12 @@ export const OrganizationPage: React.FC = () => {
         <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
           <div className="flex justify-between items-center border-b border-slate-100 pb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900 m-0">Organization Structure Tree</h2>
+              <h2 className="text-base font-medium text-slate-900 m-0">Organization Structure Tree</h2>
               <p className="text-xs text-slate-500 mt-0.5">Hierarchical department decomposition and organizational reporting hierarchy.</p>
             </div>
             <button
               onClick={() => setShowAddUnitModal(true)}
-              className="flex items-center gap-1.5 px-4 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg hover:bg-[#003333] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg hover:bg-[#003333] transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Unit</span>
@@ -489,7 +489,7 @@ export const OrganizationPage: React.FC = () => {
           </div>
 
           <div className="p-6 bg-slate-50 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 space-y-4">
-            <div className="flex items-center gap-2.5 text-[#004848] font-bold text-sm">
+            <div className="flex items-center gap-2.5 text-[#004848] font-medium text-sm">
               <Network className="h-5 w-5" />
               <span>{orgData.name || 'HUREMASO'} (Corporate Parent Headquarters)</span>
             </div>
@@ -501,10 +501,10 @@ export const OrganizationPage: React.FC = () => {
                     <div key={deptId} className="flex items-center justify-between py-1 border-b border-slate-100/80">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-[#004848]" />
-                        <span className="font-bold text-slate-900">{dept.name}</span>
-                        {dept.code && <span className="text-[10px] text-slate-400 font-mono">({dept.code})</span>}
+                        <span className="font-medium text-slate-900">{dept.name}</span>
+                        {dept.code && <span className="text-[11px] text-slate-400 font-mono">({dept.code})</span>}
                         {dept.head && dept.head !== 'Unassigned' && (
-                          <span className="text-[10px] text-slate-500 font-semibold">• Lead: {dept.head}</span>
+                          <span className="text-[11px] text-slate-500 font-semibold">• Lead: {dept.head}</span>
                         )}
                       </div>
                       <button
@@ -521,23 +521,23 @@ export const OrganizationPage: React.FC = () => {
                 <>
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#004848]" />
-                    <span className="font-bold text-slate-900">Administration Department</span>
+                    <span className="font-medium text-slate-900">Administration Department</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#004848]" />
-                    <span className="font-bold text-slate-900">Engineering & Technology</span>
+                    <span className="font-medium text-slate-900">Engineering & Technology</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#004848]" />
-                    <span className="font-bold text-slate-900">Sales & Strategic Marketing</span>
+                    <span className="font-medium text-slate-900">Sales & Strategic Marketing</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#004848]" />
-                    <span className="font-bold text-slate-900">Client Services & Operations</span>
+                    <span className="font-medium text-slate-900">Client Services & Operations</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#004848]" />
-                    <span className="font-bold text-slate-900">Human Capital Management</span>
+                    <span className="font-medium text-slate-900">Human Capital Management</span>
                   </div>
                 </>
               )}
@@ -550,10 +550,10 @@ export const OrganizationPage: React.FC = () => {
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-base font-bold text-slate-900">Add New Location</h3>
+            <h3 className="text-base font-medium text-slate-900">Add New Location</h3>
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block mb-1 font-bold text-slate-700">Location Name *</label>
+                <label className="block mb-1 font-medium text-slate-700">Location Name *</label>
                 <input 
                   type="text" 
                   value={newLoc.name}
@@ -563,7 +563,7 @@ export const OrganizationPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-700">City *</label>
+                <label className="block mb-1 font-medium text-slate-700">City *</label>
                 <input 
                   type="text" 
                   value={newLoc.city}
@@ -573,7 +573,7 @@ export const OrganizationPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-700">Country *</label>
+                <label className="block mb-1 font-medium text-slate-700">Country *</label>
                 <input 
                   type="text" 
                   value={newLoc.country}
@@ -583,7 +583,7 @@ export const OrganizationPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-700">Phone</label>
+                <label className="block mb-1 font-medium text-slate-700">Phone</label>
                 <input 
                   type="text" 
                   value={newLoc.phone}
@@ -596,13 +596,13 @@ export const OrganizationPage: React.FC = () => {
             <div className="flex justify-end gap-3 pt-3">
               <button 
                 onClick={() => setShowAddModal(false)}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button 
                 onClick={handleAddLocation}
-                className="px-4 py-2 bg-[#004848] text-white rounded-lg text-xs font-bold hover:bg-[#003333] cursor-pointer"
+                className="px-4 py-2 bg-[#004848] text-white rounded-lg text-xs font-medium hover:bg-[#003333] cursor-pointer"
               >
                 Save Location
               </button>
@@ -615,10 +615,10 @@ export const OrganizationPage: React.FC = () => {
       {showAddUnitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-base font-bold text-slate-900">Add Organizational Unit</h3>
+            <h3 className="text-base font-medium text-slate-900">Add Organizational Unit</h3>
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block mb-1 font-bold text-slate-700">Unit / Department Name *</label>
+                <label className="block mb-1 font-medium text-slate-700">Unit / Department Name *</label>
                 <input
                   type="text"
                   value={newUnitName}
@@ -628,7 +628,7 @@ export const OrganizationPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-700">Unit Code</label>
+                <label className="block mb-1 font-medium text-slate-700">Unit Code</label>
                 <input
                   type="text"
                   value={newUnitCode}
@@ -638,7 +638,7 @@ export const OrganizationPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-700">Unit Lead / Head</label>
+                <label className="block mb-1 font-medium text-slate-700">Unit Lead / Head</label>
                 <input
                   type="text"
                   value={newUnitHead}
@@ -651,13 +651,13 @@ export const OrganizationPage: React.FC = () => {
             <div className="flex justify-end gap-3 pt-3">
               <button
                 onClick={() => setShowAddUnitModal(false)}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleAddUnit}
-                className="px-4 py-2 bg-[#004848] text-white rounded-lg text-xs font-bold hover:bg-[#003333] cursor-pointer"
+                className="px-4 py-2 bg-[#004848] text-white rounded-lg text-xs font-medium hover:bg-[#003333] cursor-pointer"
               >
                 Save Unit
               </button>

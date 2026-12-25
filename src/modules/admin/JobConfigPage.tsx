@@ -79,7 +79,7 @@ export const JobConfigPage: React.FC = () => {
     setActiveEditingId(item.id || item._id || '');
     setGradeForm({
       name: item.name,
-      currency: item.currency || 'United States Dollar',
+      currency: item.currency || '',
       minSalary: item.minSalary || 0,
       maxSalary: item.maxSalary || 0,
     });
@@ -238,9 +238,9 @@ export const JobConfigPage: React.FC = () => {
     setActiveEditingId(item.id || item._id || '');
     setShiftForm({
       name: item.name,
-      from: item.from || '08:00 AM',
-      to: item.to || '05:00 PM',
-      hours: item.hours || '9.00',
+      from: item.from || '',
+      to: item.to || '',
+      hours: item.hours || '',
     });
   };
 
@@ -305,9 +305,9 @@ export const JobConfigPage: React.FC = () => {
           <button
             key={pill.id}
             onClick={() => setActiveTab(pill.id as JobTabType)}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer select-none ${
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer select-none ${
               activeTab === pill.id 
-                ? 'bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white font-extrabold shadow-sm'
+                ? 'bg-[#004848] text-white font-semibold shadow-sm'
                 : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
@@ -322,14 +322,14 @@ export const JobConfigPage: React.FC = () => {
       {/* Tab Panel 2: Pay Grades */}
       {activeTab === 'grades' && (
         <div className="space-y-4">
-          <h2 className="text-sm font-bold text-slate-900 m-0">Pay Grades</h2>
+          <h2 className="text-sm font-medium text-slate-900 m-0">Pay Grades</h2>
 
           <div className="bg-slate-100 border border-slate-200 rounded-xl p-5 space-y-3">
             <div className="flex justify-between items-center pb-1">
-              <span className="text-[10px] font-bold text-slate-500">({payGrades.length}) Records Found</span>
+              <span className="text-[11px] font-medium text-slate-500">({payGrades.length}) Records Found</span>
               <button 
                 onClick={handleOpenAddGrade}
-                className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-[10px] font-bold rounded-md shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-[11px] font-medium rounded-md shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="h-3 w-3" />
                 <span>Add</span>
@@ -337,7 +337,7 @@ export const JobConfigPage: React.FC = () => {
             </div>
 
             {/* Table headers */}
-            <div className="grid grid-cols-3 px-4 py-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+            <div className="grid grid-cols-3 px-4 py-1 text-[11px] font-semibold text-slate-500">
               <span>Name</span>
               <span>Currency</span>
               <span className="text-right">Actions</span>
@@ -350,7 +350,7 @@ export const JobConfigPage: React.FC = () => {
                 return (
                   <div 
                     key={gId}
-                    className="grid grid-cols-3 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-bold text-slate-800"
+                    className="grid grid-cols-3 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-medium text-slate-800"
                   >
                     <span>{g.name}</span>
                     <span className="text-slate-500 font-semibold">{g.currency}</span>
@@ -375,14 +375,14 @@ export const JobConfigPage: React.FC = () => {
       {/* Tab Panel 3: Employment Status */}
       {activeTab === 'status' && (
         <div className="space-y-4">
-          <h2 className="text-sm font-bold text-slate-900 m-0">Employment Status</h2>
+          <h2 className="text-sm font-medium text-slate-900 m-0">Employment Status</h2>
 
           <div className="bg-slate-100 border border-slate-200 rounded-xl p-5 space-y-3">
             <div className="flex justify-between items-center pb-1">
-              <span className="text-[10px] font-bold text-slate-500">({empStatus.length}) Records Found</span>
+              <span className="text-[11px] font-medium text-slate-500">({empStatus.length}) Records Found</span>
               <button 
                 onClick={handleOpenAddStatus}
-                className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-[10px] font-bold rounded-md shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-[11px] font-medium rounded-md shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="h-3 w-3" />
                 <span>Add</span>
@@ -390,7 +390,7 @@ export const JobConfigPage: React.FC = () => {
             </div>
 
             {/* Table headers */}
-            <div className="grid grid-cols-2 px-4 py-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+            <div className="grid grid-cols-2 px-4 py-1 text-[11px] font-semibold text-slate-500">
               <span>Employment Status</span>
               <span className="text-right">Actions</span>
             </div>
@@ -402,7 +402,7 @@ export const JobConfigPage: React.FC = () => {
                 return (
                   <div 
                     key={sId}
-                    className="grid grid-cols-2 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-bold text-slate-800"
+                    className="grid grid-cols-2 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-medium text-slate-800"
                   >
                     <span>{s.status}</span>
                     
@@ -426,14 +426,14 @@ export const JobConfigPage: React.FC = () => {
       {/* Tab Panel 4: Job Categories */}
       {activeTab === 'categories' && (
         <div className="space-y-4">
-          <h2 className="text-sm font-bold text-slate-900 m-0">Job Categories</h2>
+          <h2 className="text-sm font-medium text-slate-900 m-0">Job Categories</h2>
 
           <div className="bg-slate-100 border border-slate-200 rounded-xl p-5 space-y-3">
             <div className="flex justify-between items-center pb-1">
-              <span className="text-[10px] font-bold text-slate-500">({categories.length}) Records Found</span>
+              <span className="text-[11px] font-medium text-slate-500">({categories.length}) Records Found</span>
               <button 
                 onClick={handleOpenAddCategory}
-                className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-[10px] font-bold rounded-md shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-[11px] font-medium rounded-md shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="h-3 w-3" />
                 <span>Add</span>
@@ -441,7 +441,7 @@ export const JobConfigPage: React.FC = () => {
             </div>
 
             {/* Table headers */}
-            <div className="grid grid-cols-2 px-4 py-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+            <div className="grid grid-cols-2 px-4 py-1 text-[11px] font-semibold text-slate-500">
               <span>Job Category</span>
               <span className="text-right">Actions</span>
             </div>
@@ -453,7 +453,7 @@ export const JobConfigPage: React.FC = () => {
                 return (
                   <div 
                     key={cId}
-                    className="grid grid-cols-2 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-bold text-slate-800"
+                    className="grid grid-cols-2 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-medium text-slate-800"
                   >
                     <span>{c.category}</span>
                     
@@ -477,14 +477,14 @@ export const JobConfigPage: React.FC = () => {
       {/* Tab Panel 5: Work Shifts */}
       {activeTab === 'shifts' && (
         <div className="space-y-4">
-          <h2 className="text-sm font-bold text-slate-900 m-0">Work Shifts</h2>
+          <h2 className="text-sm font-medium text-slate-900 m-0">Work Shifts</h2>
 
           <div className="bg-slate-100 border border-slate-200 rounded-xl p-5 space-y-3">
             <div className="flex justify-between items-center pb-1">
-              <span className="text-[10px] font-bold text-slate-500">({shifts.length}) Records Found</span>
+              <span className="text-[11px] font-medium text-slate-500">({shifts.length}) Records Found</span>
               <button 
                 onClick={handleOpenAddShift}
-                className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-[10px] font-bold rounded-md shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-[11px] font-medium rounded-md shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="h-3 w-3" />
                 <span>Add</span>
@@ -492,7 +492,7 @@ export const JobConfigPage: React.FC = () => {
             </div>
 
             {/* Table headers */}
-            <div className="grid grid-cols-5 px-4 py-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+            <div className="grid grid-cols-5 px-4 py-1 text-[11px] font-semibold text-slate-500">
               <span>Name</span>
               <span>From</span>
               <span>To</span>
@@ -507,7 +507,7 @@ export const JobConfigPage: React.FC = () => {
                 return (
                   <div 
                     key={sId}
-                    className="grid grid-cols-5 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-bold text-slate-800"
+                    className="grid grid-cols-5 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-medium text-slate-800"
                   >
                     <span>{s.name}</span>
                     <span className="text-slate-500 font-semibold">{s.from}</span>
@@ -544,7 +544,7 @@ export const JobConfigPage: React.FC = () => {
       {modalType && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-medium text-slate-900">
               {modalMode === 'add' ? 'Add' : 'Edit'}{' '}
               {modalType === 'grade' && 'Pay Grade'}
               {modalType === 'status' && 'Employment Status'}
@@ -556,44 +556,44 @@ export const JobConfigPage: React.FC = () => {
             {modalType === 'grade' && (
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-700">Name *</label>
+                  <label className="block mb-1 font-medium text-slate-700">Name *</label>
                   <input
                     type="text"
                     value={gradeForm.name}
                     onChange={e => setGradeForm({ ...gradeForm, name: e.target.value })}
                     placeholder="e.g. Grade A"
-                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#0473b8]"
+                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#006666]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-700">Currency</label>
+                  <label className="block mb-1 font-medium text-slate-700">Currency</label>
                   <input
                     type="text"
                     value={gradeForm.currency}
                     onChange={e => setGradeForm({ ...gradeForm, currency: e.target.value })}
                     placeholder="e.g. United States Dollar"
-                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#0473b8]"
+                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#006666]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block mb-1 font-bold text-slate-700">Min Salary</label>
+                    <label className="block mb-1 font-medium text-slate-700">Min Salary</label>
                     <input
                       type="number"
                       value={gradeForm.minSalary || ''}
                       onChange={e => setGradeForm({ ...gradeForm, minSalary: Number(e.target.value) })}
                       placeholder="0"
-                      className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#0473b8]"
+                      className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#006666]"
                     />
                   </div>
                   <div>
-                    <label className="block mb-1 font-bold text-slate-700">Max Salary</label>
+                    <label className="block mb-1 font-medium text-slate-700">Max Salary</label>
                     <input
                       type="number"
                       value={gradeForm.maxSalary || ''}
                       onChange={e => setGradeForm({ ...gradeForm, maxSalary: Number(e.target.value) })}
                       placeholder="0"
-                      className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#0473b8]"
+                      className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#006666]"
                     />
                   </div>
                 </div>
@@ -604,13 +604,13 @@ export const JobConfigPage: React.FC = () => {
             {modalType === 'status' && (
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-700">Status Name *</label>
+                  <label className="block mb-1 font-medium text-slate-700">Status Name *</label>
                   <input
                     type="text"
                     value={statusForm.status}
                     onChange={e => setStatusForm({ ...statusForm, status: e.target.value })}
                     placeholder="e.g. Full-Time Permanent"
-                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#0473b8]"
+                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#006666]"
                   />
                 </div>
               </div>
@@ -620,13 +620,13 @@ export const JobConfigPage: React.FC = () => {
             {modalType === 'category' && (
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-700">Category Name *</label>
+                  <label className="block mb-1 font-medium text-slate-700">Category Name *</label>
                   <input
                     type="text"
                     value={categoryForm.category}
                     onChange={e => setCategoryForm({ ...categoryForm, category: e.target.value })}
                     placeholder="e.g. Technology Professionals"
-                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#0473b8]"
+                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#006666]"
                   />
                 </div>
               </div>
@@ -636,45 +636,45 @@ export const JobConfigPage: React.FC = () => {
             {modalType === 'shift' && (
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-700">Shift Name *</label>
+                  <label className="block mb-1 font-medium text-slate-700">Shift Name *</label>
                   <input
                     type="text"
                     value={shiftForm.name}
                     onChange={e => setShiftForm({ ...shiftForm, name: e.target.value })}
                     placeholder="e.g. General Shift"
-                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#0473b8]"
+                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#006666]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block mb-1 font-bold text-slate-700">From</label>
+                    <label className="block mb-1 font-medium text-slate-700">From</label>
                     <input
                       type="text"
                       value={shiftForm.from}
                       onChange={e => setShiftForm({ ...shiftForm, from: e.target.value })}
                       placeholder="08:00 AM"
-                      className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#0473b8]"
+                      className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#006666]"
                     />
                   </div>
                   <div>
-                    <label className="block mb-1 font-bold text-slate-700">To</label>
+                    <label className="block mb-1 font-medium text-slate-700">To</label>
                     <input
                       type="text"
                       value={shiftForm.to}
                       onChange={e => setShiftForm({ ...shiftForm, to: e.target.value })}
                       placeholder="05:00 PM"
-                      className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#0473b8]"
+                      className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#006666]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-700">Hours Per Day</label>
+                  <label className="block mb-1 font-medium text-slate-700">Hours Per Day</label>
                   <input
                     type="text"
                     value={shiftForm.hours}
                     onChange={e => setShiftForm({ ...shiftForm, hours: e.target.value })}
                     placeholder="9.00"
-                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#0473b8]"
+                    className="w-full rounded-lg border border-slate-200 p-2.5 outline-none font-semibold text-slate-800 focus:border-[#006666]"
                   />
                 </div>
               </div>
@@ -684,7 +684,7 @@ export const JobConfigPage: React.FC = () => {
             <div className="flex justify-end gap-3 pt-3">
               <button
                 onClick={() => setModalType(null)}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
@@ -695,7 +695,7 @@ export const JobConfigPage: React.FC = () => {
                   else if (modalType === 'category') handleSaveCategory();
                   else if (modalType === 'shift') handleSaveShift();
                 }}
-                className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white rounded-lg text-xs font-bold cursor-pointer"
+                className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white rounded-lg text-xs font-medium cursor-pointer"
               >
                 Save
               </button>

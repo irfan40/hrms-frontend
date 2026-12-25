@@ -52,27 +52,9 @@ export interface CalendarEvent {
 }
 
 function getAuthHeaders(): Record<string, string> {
-  const token = localStorage.getItem('token') || localStorage.getItem('auth_token') || sessionStorage.getItem('token');
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  const userStr = localStorage.getItem('user');
-  if (userStr) {
-    try {
-      const u = JSON.parse(userStr);
-      if (u.id || u._id) headers['x-user-id'] = u.id || u._id;
-      if (u.name || u.empName) headers['x-user-name'] = u.name || u.empName;
-      if (u.role) headers['x-user-role'] = u.role;
-    } catch {
-      // Ignore
-    }
-  } else {
-    headers['x-user-id'] = 'user-1';
-    headers['x-user-name'] = 'Sarah Joseph';
-    headers['x-user-role'] = 'Admin';
-  }
-  return headers;
+  // The session token is attached to every API request centrally (services/apiClient.ts).
+  // Identity is never asserted by the client: the server reads it from the token.
+  return { 'Content-Type': 'application/json' };
 }
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {

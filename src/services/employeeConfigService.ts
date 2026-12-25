@@ -127,7 +127,7 @@ export const employeeConfigService = {
   },
 
   async importData(records: any[]): Promise<{ importedCount: number; errors: any[] }> {
-    return fetchJson<{ importedCount: number; errors: any[] }>(`${BASE_URL}/import`, {
+    return fetchJson<{ importedCount: number; errors: any[] }>(`${BASE_URL}/import-data`, {
       method: 'POST',
       body: JSON.stringify({ records }),
     });

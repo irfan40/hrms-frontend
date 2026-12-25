@@ -1,174 +1,368 @@
 @import "tailwindcss";
 
+/*
+ * HUREMASO interface tokens.
+ * Direction: the personnel office. Quiet graphite paper, one peacock-green ink (the brand),
+ * and figures set in mono like a time-card stamp.
+ *
+ * The colour ramps below re-point Tailwind's palette at that system, so the hundreds of
+ * existing `slate-*` / `blue-*` / `teal-*` classes across the modules resolve to it without
+ * per-file overrides.
+ */
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Graphite neutrals: every surface, border and text role. */
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f4f4f5;
+  --color-slate-150: #ececee;
+  --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #7c7c83;
+  --color-slate-500: #6b6b72;
+  --color-slate-600: #525258;
+  --color-slate-700: #3f3f45;
+  --color-slate-800: #27272a;
+  --color-slate-850: #1f1f22;
+  --color-slate-900: #171717;
+  --color-slate-950: #0f0f10;
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f4f4f5;
+  --color-gray-200: #e4e4e7;
+  --color-gray-300: #d4d4d8;
+  --color-gray-400: #7c7c83;
+  --color-gray-500: #6b6b72;
+  --color-gray-600: #525258;
+  --color-gray-700: #3f3f45;
+  --color-gray-800: #27272a;
+  --color-gray-900: #171717;
+
+  /* Brand ink: peacock green. Teal, blue, sky, cyan and indigo all point here, so there is one accent. */
+  --color-teal-50: #f0f7f7;
+  --color-teal-100: #dcecec;
+  --color-teal-200: #b9d9d9;
+  --color-teal-300: #8cc0c0;
+  --color-teal-400: #4f9c9c;
+  --color-teal-500: #1f7f7f;
+  --color-teal-600: #006666;
+  --color-teal-700: #004f4f;
+  --color-teal-800: #004040;
+  --color-teal-900: #003333;
+  --color-blue-50: #f0f7f7;
+  --color-blue-100: #dcecec;
+  --color-blue-200: #b9d9d9;
+  --color-blue-300: #8cc0c0;
+  --color-blue-400: #4f9c9c;
+  --color-blue-500: #1f7f7f;
+  --color-blue-600: #006666;
+  --color-blue-700: #004f4f;
+  --color-blue-800: #004040;
+  --color-blue-900: #003333;
+  --color-sky-50: #f0f7f7;
+  --color-sky-100: #dcecec;
+  --color-sky-200: #b9d9d9;
+  --color-sky-300: #8cc0c0;
+  --color-sky-400: #4f9c9c;
+  --color-sky-500: #1f7f7f;
+  --color-sky-600: #006666;
+  --color-sky-700: #004f4f;
+  --color-cyan-50: #f0f7f7;
+  --color-cyan-100: #dcecec;
+  --color-cyan-200: #b9d9d9;
+  --color-cyan-300: #8cc0c0;
+  --color-cyan-400: #4f9c9c;
+  --color-cyan-500: #1f7f7f;
+  --color-cyan-600: #006666;
+  --color-cyan-700: #004f4f;
+  --color-indigo-50: #f0f7f7;
+  --color-indigo-100: #dcecec;
+  --color-indigo-200: #b9d9d9;
+  --color-indigo-500: #1f7f7f;
+  --color-indigo-600: #006666;
+  --color-indigo-700: #004f4f;
+
+  /* Category ink for the few places that must tell a second kind apart: a muted slate-blue, not violet. */
+  --color-purple-50: #f3f4f7;
+  --color-purple-100: #e6e8ef;
+  --color-purple-200: #ccd1de;
+  --color-purple-300: #a9b0c4;
+  --color-purple-400: #7f88a3;
+  --color-purple-500: #5f6987;
+  --color-purple-600: #4c5573;
+  --color-purple-700: #3d455e;
+  --color-purple-800: #30364a;
+  --color-violet-50: #f3f4f7;
+  --color-violet-100: #e6e8ef;
+  --color-violet-500: #5f6987;
+  --color-violet-600: #4c5573;
+  --color-violet-700: #3d455e;
+  --color-fuchsia-50: #f3f4f7;
+  --color-fuchsia-100: #e6e8ef;
+  --color-fuchsia-600: #4c5573;
+  --color-pink-50: #fdf2f2;
+  --color-pink-100: #fbe4e4;
+  --color-pink-500: #c2414b;
+  --color-pink-600: #b3343e;
+
+  /* Semantic colours, toned to sit in the palette. */
+  --color-emerald-50: #effaf3;
+  --color-emerald-100: #d9f2e2;
+  --color-emerald-200: #b4e3c6;
+  --color-emerald-500: #1f9d55;
+  --color-emerald-600: #16833f;
+  --color-emerald-700: #126b34;
+  --color-rose-50: #fdf2f2;
+  --color-rose-100: #fbe4e4;
+  --color-rose-200: #f5c6c8;
+  --color-rose-500: #d9434b;
+  --color-rose-600: #c2343c;
+  --color-rose-700: #a12a31;
+  --color-amber-50: #fdf8ec;
+  --color-amber-100: #f9edcc;
+  --color-amber-200: #f1d99a;
+  --color-amber-500: #c98a14;
+  --color-amber-600: #a86f0c;
+  --color-amber-700: #87580b;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
+
+  --shadow-xs: 0 1px 1px rgba(0, 0, 0, 0.03);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.1);
+  --shadow-2xl: 0 16px 40px rgba(0, 0, 0, 0.12);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-scale-in: rise-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-scale-up: rise-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  --color-red-50: #fdf2f2;
+  --color-red-100: #fbe4e4;
+  --color-red-200: #f5c6c8;
+  --color-red-500: #d9434b;
+  --color-red-600: #c2343c;
+  --color-red-700: #a12a31;
+  --color-green-50: #effaf3;
+  --color-green-100: #d9f2e2;
+  --color-green-500: #1f9d55;
+  --color-green-600: #16833f;
+  --color-green-700: #126b34;
+  --color-yellow-50: #fdf8ec;
+  --color-yellow-100: #f9edcc;
+  --color-yellow-500: #c98a14;
+  --color-yellow-600: #a86f0c;
+  --color-yellow-700: #87580b;
+  --color-orange-50: #fdf8ec;
+  --color-orange-100: #f9edcc;
+  --color-orange-500: #c98a14;
+  --color-orange-600: #a86f0c;
+  --color-orange-700: #87580b;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   :root {
+    /* Corporate branding values (Admin → Corporate Branding) still override these at runtime. */
     --primary-color: #004848;
-    --primary-hover: #003333;
+    --primary-hover: #003a3a;
     --primary-font-color: #ffffff;
-    --secondary-color: #f3f4f6;
-    --secondary-font-color: #1f2937;
-    --primary-gradient-1: #002222;
-    --primary-gradient-2: #007878;
+    --secondary-color: #f4f4f5;
+    --secondary-font-color: #27272a;
+    --primary-gradient-1: #004848;
+    --primary-gradient-2: #004848;
+
+    --ink-1: #171717;
+    --ink-2: #525258;
+    --ink-3: #6b6b72;
+    --hairline: rgba(23, 23, 23, 0.08);
+    --accent: #006666;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    background-color: #fafafa;
+    color: var(--ink-1);
+  }
+
+  /* Figures, IDs, times and amounts: the time-card stamp. */
+  .font-mono,
+  .tabular-nums,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #dcecec;
+    color: #171717;
+  }
+
+  input[type='radio'],
+  input[type='checkbox'],
+  input[type='range'],
+  select {
+    accent-color: var(--accent);
+  }
+
+  select {
+    color-scheme: light;
   }
 }
 
-body {
-  margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #f8fafc;
-  color: #1e293b;
-}
-
-/* Global Blue UI to Sidebar Peacock Green Gradient Overrides */
-
-/* Primary Button Backgrounds */
-.bg-blue-600,
-.bg-blue-700,
-.bg-blue-500,
-.bg-sky-600,
-.bg-sky-500,
-.bg-indigo-600,
+/*
+ * Primary actions. Older modules hard-code their own blues; they read as the brand's one
+ * primary fill, solid, with no gradient.
+ */
 .bg-\[\#0a73b0\],
 .bg-\[\#0473b8\],
 .bg-\[\#09669c\],
 .bg-\[\#0073b0\],
 .bg-\[\#0284c7\],
 .bg-\[\#0275d8\] {
-  background-color: #004848 !important;
-  background-image: linear-gradient(to right, #002222, #004848, #007878) !important;
-  color: #ffffff !important;
+  background-color: var(--primary-color);
 }
-
-/* Hover States for Primary Buttons */
-.hover\:bg-blue-700:hover,
-.hover\:bg-blue-800:hover,
-.hover\:bg-blue-600:hover,
-.hover\:bg-sky-700:hover,
 .hover\:bg-\[\#09669c\]:hover,
 .hover\:bg-\[\#03629e\]:hover {
-  background-color: #003333 !important;
-  background-image: linear-gradient(to right, #001a1a, #003b3b, #006666) !important;
+  background-color: var(--primary-hover);
 }
-
-/* Active / Light Tint Backgrounds */
-.bg-blue-50,
-.bg-sky-50 {
-  background-color: rgba(0, 102, 102, 0.08) !important;
-}
-
-.bg-blue-100,
-.bg-sky-100 {
-  background-color: rgba(0, 102, 102, 0.15) !important;
-}
-
-/* Text Colors */
-.text-blue-400,
-.text-blue-500,
-.text-blue-600,
-.text-blue-700,
-.text-blue-800,
-.text-sky-600,
 .text-\[\#0a73b0\],
 .text-\[\#0473b8\],
 .text-\[\#0284c7\],
 .text-\[\#03629e\] {
-  color: #006666 !important;
+  color: var(--accent);
 }
-
-.hover\:text-blue-600:hover,
-.hover\:text-blue-700:hover {
-  color: #004848 !important;
-}
-
-/* Border Colors */
-.border-blue-400,
-.border-blue-500,
-.border-blue-600,
-.border-blue-700,
-.border-sky-500,
 .border-\[\#0a73b0\],
 .border-\[\#0473b8\],
 .border-\[\#0284c7\],
 .border-\[\#1487c8\] {
-  border-color: #006666 !important;
+  border-color: var(--accent);
 }
 
-.hover\:border-blue-500:hover,
-.hover\:border-blue-600:hover {
-  border-color: #004848 !important;
+/*
+ * Page headers. These used to be dark gradient banners; they are now a plain title on the
+ * page, so the content below carries the colour. Text and controls written for a dark
+ * background are re-pointed at the light text roles.
+ */
+.page-banner {
+  position: relative;
+  background: none;
+  color: var(--ink-1);
+  padding: 0 0 4px;
+}
+.page-banner > .absolute,
+.page-banner > .pointer-events-none {
+  display: none;
+}
+.page-banner :is(h1, h2) {
+  color: var(--ink-1);
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 500;
+  margin: 0;
+}
+.page-banner p {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+.page-banner .text-white {
+  color: var(--ink-1);
+}
+.page-banner :is([class*='text-teal-'], [class*='text-white\/'], [class*='text-emerald-'], [class*='text-cyan-'], [class*='text-slate-2'], [class*='text-slate-3']) {
+  color: var(--ink-2);
+}
+/* The eyebrow pill above a title becomes a quiet line of meta. */
+.page-banner :is([class*='bg-teal-400\/'], [class*='bg-teal-500\/'], [class*='bg-emerald-500\/']) {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+/* Translucent controls and tiles written for the dark banner: secondary surfaces. */
+.page-banner [class*='bg-white\/'] {
+  background-color: #ffffff;
+  border: 1px solid var(--hairline);
+  color: var(--ink-1);
+}
+.page-banner button[class*='bg-white\/']:hover {
+  background-color: #f4f4f5;
+}
+/* A bright button on the old banner was its primary action. */
+.page-banner :is(button, a):is(.bg-white, [class*='bg-teal-2'], [class*='bg-teal-3'], [class*='bg-teal-4'], [class*='bg-emerald-4']) {
+  background-color: var(--primary-color);
+  border-color: transparent;
+  color: #ffffff;
+}
+.page-banner :is(button, a):is(.bg-white, [class*='bg-teal-2'], [class*='bg-teal-3'], [class*='bg-teal-4'], [class*='bg-emerald-4']) * {
+  color: #ffffff;
+}
+.page-banner :is(button, a):is(.bg-white, [class*='bg-teal-2'], [class*='bg-teal-3'], [class*='bg-teal-4'], [class*='bg-emerald-4']):hover {
+  background-color: var(--primary-hover);
 }
 
-/* Focus Ring & Border Colors */
-.focus\:ring-blue-500:focus,
-.focus\:ring-blue-600:focus,
-.focus\:border-blue-500:focus {
-  --tw-ring-color: #006666 !important;
-  border-color: #006666 !important;
-}
-
-/* Radio Buttons, Checkboxes, Range Sliders */
-input[type="radio"],
-input[type="checkbox"],
-input[type="range"] {
-  accent-color: #006666 !important;
-}
-
-/* Peer-Checked Toggle Switches & Checkbox Badges */
-.peer:checked ~ div,
-.peer:checked + div,
-.peer:checked + span,
-input:checked + div,
-input:checked ~ div,
-[class*="peer-checked:bg-blue"],
-[class*="peer-checked:bg-sky"],
-[class*="peer-checked:bg-indigo"] {
-  background-color: #006666 !important;
-}
-
-/* HTML Select Dropdown Option Selection Colors & Focus Ring Overrides */
-select {
-  accent-color: #006666 !important;
-  color-scheme: light !important;
-}
-
-select:focus,
-select:focus-visible,
-select:focus-within {
-  border-color: #006666 !important;
-  --tw-ring-color: #006666 !important;
-  outline-color: #006666 !important;
-  box-shadow: 0 0 0 2px rgba(0, 102, 102, 0.2) !important;
-}
-
+/* Native select options. */
 select option {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
+  background-color: #ffffff;
+  color: #171717;
 }
 
-select option:checked,
-select option:hover,
-select option:focus,
-select option:active,
-select:focus option:checked {
-  background: #006666 linear-gradient(0deg, #006666 0%, #006666 100%) !important;
-  background-color: #006666 !important;
-  box-shadow: 0 0 10px 100px #006666 inset !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* Custom scrollbars */
+/* Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+  background: #d4d4d8;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a1a1aa;
+  background-clip: content-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

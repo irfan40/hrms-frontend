@@ -1,32 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Search, 
-  Filter, 
-  Plus, 
-  Smartphone, 
-  Fingerprint, 
-  Key, 
-  MoreVertical, 
-  Shield, 
-  CheckCircle, 
-  XCircle, 
-  AlertTriangle,
-  RotateCcw,
-  Edit2,
-  Trash2,
-  Eye,
-  Check,
-  X,
-  UserCheck,
-  ChevronLeft,
-  ChevronRight
-} from 'lucide-react';
+import { Search, Filter, Plus, Smartphone, Fingerprint, Shield, AlertTriangle, RotateCcw, Edit2, Trash2, Eye, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { 
   EmployeeAppUser, 
   AppUserStatus, 
   AppUserRole, 
   DeviceType 
 } from '../../../types/employeeApp.types';
+import { UserAvatar } from '../../../components/common/UserAvatar';
 
 interface AppUsersTabProps {
   users: EmployeeAppUser[];
@@ -174,28 +154,28 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
   const getStatusBadge = (status: AppUserStatus) => {
     switch (status) {
       case 'Active':
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>;
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-sm text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>;
       case 'Inactive':
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Inactive</span>;
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-sm text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Inactive</span>;
       case 'Suspended':
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Suspended</span>;
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-sm text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Suspended</span>;
       case 'Pending_Activation':
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Pending Invite</span>;
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-sm text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Pending Invite</span>;
       default:
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">{status}</span>;
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-sm text-xs font-semibold bg-slate-100 text-slate-700">{status}</span>;
     }
   };
 
   const getRoleBadge = (role: AppUserRole) => {
     switch (role) {
       case 'Admin':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Admin</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-200">Admin</span>;
       case 'Manager':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Manager</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Manager</span>;
       case 'Field_Staff':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Field Staff</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-teal-50 text-teal-700 border border-teal-200">Field Staff</span>;
       case 'Executive':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Executive</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">Executive</span>;
       default:
         return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">Standard</span>;
     }
@@ -213,14 +193,14 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
               placeholder="Search by name, email, Employee ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#004848] focus:bg-white transition-all"
+              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#004848] focus:bg-white transition-colors"
             />
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={handleOpenAdd}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#002222] via-[#004848] to-[#007878] text-white text-xs font-bold shadow-xs hover:shadow-md hover:opacity-95 transition-all flex items-center gap-1.5 cursor-pointer select-none"
+              className="px-4 py-2 rounded-xl bg-[#004848] text-white text-xs font-medium shadow-xs hover:opacity-95 transition-colors flex items-center gap-1.5 cursor-pointer select-none"
             >
               <Plus className="w-4 h-4" />
               <span>Register App User</span>
@@ -292,7 +272,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-medium text-slate-500">
                 <th className="py-3.5 px-4">Employee & App ID</th>
                 <th className="py-3.5 px-4">Department & Role</th>
                 <th className="py-3.5 px-4">Device & Biometrics</th>
@@ -323,24 +303,20 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
                         <div className="relative shrink-0">
-                          <img
-                            src={user.avatarUrl || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80'}
-                            alt={user.fullName}
-                            className="w-9 h-9 rounded-full object-cover border border-slate-200"
-                          />
+                          <UserAvatar name={user.fullName} src={user.avatarUrl} className="w-9 h-9" />
                           <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white ${user.isOnline ? 'bg-emerald-500' : 'bg-slate-300'}`} />
                         </div>
                         <div className="min-w-0">
                           <button
                             onClick={() => setViewingUser(user)}
-                            className="font-bold text-slate-900 hover:text-[#004848] transition-colors truncate block text-left"
+                            className="font-medium text-slate-900 hover:text-[#004848] transition-colors truncate block text-left"
                           >
                             {user.fullName}
                           </button>
                           <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
                             <span>{user.employeeId}</span>
                             <span>&bull;</span>
-                            <span className="font-mono text-[10px] text-teal-800 bg-teal-50 px-1 py-0.2 rounded border border-teal-200">{user.appUserId}</span>
+                            <span className="font-mono text-[11px] text-teal-800 bg-teal-50 px-1 py-0.2 rounded border border-teal-200">{user.appUserId}</span>
                           </div>
                         </div>
                       </div>
@@ -361,7 +337,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                         <div className="flex items-center gap-1.5 text-slate-700 font-medium">
                           <Smartphone className="w-3.5 h-3.5 text-slate-400" />
                           <span className="truncate max-w-[130px]">{user.deviceName || (user.deviceId ? 'Bound Device' : 'No device linked')}</span>
-                          <span className="text-[10px] bg-slate-100 text-slate-600 px-1 rounded font-mono">{user.deviceType}</span>
+                          <span className="text-[11px] bg-slate-100 text-slate-600 px-1 rounded font-mono">{user.deviceType}</span>
                         </div>
                         <div className="flex items-center gap-2 text-[11px]">
                           {user.biometricEnabled ? (
@@ -388,7 +364,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                       {user.lastLoginAt ? (
                         <div>
                           <p className="font-medium text-slate-700">{new Date(user.lastLoginAt).toLocaleDateString()}</p>
-                          <p className="text-[10px] text-slate-400">{new Date(user.lastLoginAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                          <p className="text-[11px] text-slate-400">{new Date(user.lastLoginAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                         </div>
                       ) : (
                         <span className="text-slate-400 italic">Never logged in</span>
@@ -437,7 +413,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
         {/* Pagination Bar */}
         <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-medium">
           <div>
-            Showing <span className="font-bold text-slate-800">{users.length}</span> of <span className="font-bold text-slate-800">{total}</span> app users
+            Showing <span className="font-medium text-slate-800">{users.length}</span> of <span className="font-medium text-slate-800">{total}</span> app users
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -471,7 +447,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-medium text-slate-900">
                     {editingUser ? 'Edit App User Profile' : 'Register New App User'}
                   </h3>
                   <p className="text-xs text-slate-500">Configure mobile identity, access status and device credentials.</p>
@@ -491,7 +467,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
             <form onSubmit={handleSaveUser} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Employee ID *</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Employee ID *</label>
                   <input
                     type="text"
                     required
@@ -501,7 +477,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Full Name *</label>
                   <input
                     type="text"
                     required
@@ -515,7 +491,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Work Email *</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Work Email *</label>
                   <input
                     type="email"
                     required
@@ -526,7 +502,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Phone Number</label>
                   <input
                     type="text"
                     placeholder="+1 (555) 000-0000"
@@ -539,7 +515,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Department</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Department</label>
                   <select
                     value={formData.department}
                     onChange={(e) => setFormData({ ...formData, department: e.target.value })}
@@ -554,7 +530,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Designation</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Designation</label>
                   <input
                     type="text"
                     placeholder="e.g. Lead Developer"
@@ -567,7 +543,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">App Role</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">App Role</label>
                   <select
                     value={formData.role}
                     onChange={(e) => setFormData({ ...formData, role: e.target.value as AppUserRole })}
@@ -581,7 +557,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Status</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Status</label>
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as AppUserStatus })}
@@ -594,7 +570,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Primary Device</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Primary Device</label>
                   <select
                     value={formData.deviceType}
                     onChange={(e) => setFormData({ ...formData, deviceType: e.target.value as DeviceType })}
@@ -609,7 +585,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
 
               {/* Security Switches */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <p className="text-xs font-bold text-slate-800">Security & Authentication</p>
+                <p className="text-xs font-medium text-slate-800">Security & Authentication</p>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600 font-medium">Allow Biometric Sign-in (FaceID / Fingerprint)</span>
                   <input
@@ -631,7 +607,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Admin Notes</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Admin Notes</label>
                 <textarea
                   rows={2}
                   placeholder="Optional internal remarks or hardware asset notes..."
@@ -648,14 +624,14 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                     setIsAddModalOpen(false);
                     setEditingUser(null);
                   }}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+                  className="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={formSubmitting}
-                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#002222] via-[#004848] to-[#007878] text-white text-xs font-bold shadow-xs hover:opacity-95 transition-all disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#004848] text-white text-xs font-medium shadow-xs hover:opacity-95 transition-colors disabled:opacity-50"
                 >
                   {formSubmitting ? 'Saving...' : editingUser ? 'Update User' : 'Register User'}
                 </button>
@@ -670,7 +646,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-base font-bold text-slate-900">Employee App Profile</h3>
+              <h3 className="text-base font-medium text-slate-900">Employee App Profile</h3>
               <button
                 onClick={() => setViewingUser(null)}
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700"
@@ -681,14 +657,10 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
 
             <div className="text-center py-2">
               <div className="relative inline-block">
-                <img
-                  src={viewingUser.avatarUrl || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80'}
-                  alt={viewingUser.fullName}
-                  className="w-16 h-16 rounded-full object-cover border-2 border-slate-200 mx-auto"
-                />
+                <UserAvatar name={viewingUser.fullName} src={viewingUser.avatarUrl} className="w-16 h-16 mx-auto" />
                 <span className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-white ${viewingUser.isOnline ? 'bg-emerald-500' : 'bg-slate-300'}`} />
               </div>
-              <h4 className="text-base font-bold text-slate-900 mt-2">{viewingUser.fullName}</h4>
+              <h4 className="text-base font-medium text-slate-900 mt-2">{viewingUser.fullName}</h4>
               <p className="text-xs text-slate-500">{viewingUser.designation} &bull; {viewingUser.department}</p>
               <div className="mt-2 flex items-center justify-center gap-2">
                 {getStatusBadge(viewingUser.status)}
@@ -699,7 +671,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
             <div className="space-y-2 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <div className="flex justify-between py-1 border-b border-slate-200/60">
                 <span className="text-slate-500 font-medium">Employee ID:</span>
-                <span className="font-bold text-slate-800">{viewingUser.employeeId}</span>
+                <span className="font-medium text-slate-800">{viewingUser.employeeId}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-200/60">
                 <span className="text-slate-500 font-medium">Mobile User ID:</span>
@@ -739,7 +711,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                   onToggleStatus(viewingUser.id, newStatus);
                   setViewingUser(null);
                 }}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors ${
+                className={`py-2 px-3 rounded-xl text-xs font-medium border transition-colors ${
                   viewingUser.status === 'Active'
                     ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
                     : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
@@ -752,7 +724,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                   onResetDevice(viewingUser.id, 'Admin unbind from profile');
                   setViewingUser(null);
                 }}
-                className="py-2 px-3 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors"
+                className="py-2 px-3 rounded-xl text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors"
               >
                 Reset Device
               </button>
@@ -769,15 +741,15 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">Remove App Account?</h3>
+              <h3 className="text-base font-medium text-slate-900">Remove App Account?</h3>
               <p className="text-xs text-slate-500 mt-1">
-                Are you sure you want to delete mobile access for <span className="font-bold text-slate-800">{confirmDeleteUser.fullName}</span>? This will wipe the mobile session token.
+                Are you sure you want to delete mobile access for <span className="font-medium text-slate-800">{confirmDeleteUser.fullName}</span>? This will wipe the mobile session token.
               </p>
             </div>
             <div className="flex items-center justify-center gap-2 pt-2">
               <button
                 onClick={() => setConfirmDeleteUser(null)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors"
               >
                 Cancel
               </button>
@@ -786,7 +758,7 @@ export const AppUsersTab: React.FC<AppUsersTabProps> = ({
                   await onDeleteUser(confirmDeleteUser.id);
                   setConfirmDeleteUser(null);
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-colors"
               >
                 Delete Account
               </button>

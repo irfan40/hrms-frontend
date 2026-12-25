@@ -29,3 +29,6 @@ node_modules/
 dist/
 dist-ssr/
 coverage/
+e2e/.auth/
+e2e/.results/
+e2e/.report/

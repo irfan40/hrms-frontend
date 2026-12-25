@@ -173,30 +173,9 @@ const VITE_API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api
 const API_BASE_URL = `${VITE_API_URL}/support`;
 
 const getAuthHeaders = (): Record<string, string> => {
-  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-  const userStr = localStorage.getItem('user') || sessionStorage.getItem('user');
-  let user: any = {};
-  try {
-    user = userStr ? JSON.parse(userStr) : {};
-  } catch (_e) {
-    user = {};
-  }
-
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  if (user && user.id) {
-    headers['x-user-id'] = user.id;
-  }
-  if (user && (user.name || user.fullName)) {
-    headers['x-user-name'] = user.name || user.fullName;
-  }
-
-  return headers;
+  // The session token is attached to every API request centrally (services/apiClient.ts).
+  // Identity is never asserted by the client: the server reads it from the token.
+  return { 'Content-Type': 'application/json' };
 };
 
 /**
@@ -214,7 +193,7 @@ async function safeFetchJson<T = any>(
     if (text && text.trim().length > 0) {
       try {
         json = JSON.parse(text);
-      } catch (_parseErr) {
+      } catch {
         return {
           ok: false,
           status: res.status,

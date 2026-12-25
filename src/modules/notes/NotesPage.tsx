@@ -1,27 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  FileText, 
-  Plus, 
-  Search, 
-  Pin, 
-  Sparkles, 
-  Tag as TagIcon, 
-  Clock, 
-  Trash2, 
-  Edit3,
-  Copy, 
-  Check,
-  CheckSquare,
-  Square,
-  AlertCircle,
-  X,
-  User,
-  Briefcase,
-  Shield,
-  Loader2,
-  ChevronRight,
-  Filter
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { FileText, Plus, Search, Pin, Tag as TagIcon, Clock, Trash2, Edit3, Copy, Check, CheckSquare, Square, AlertCircle, X, User, Briefcase, Shield, Loader2, Bot } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import { notesService, NoteItem, ChecklistItem, CategoryCounts } from '../../services/notesService';
 
@@ -179,7 +157,7 @@ export const NotesPage: React.FC = () => {
       if (selectedNote && selectedNote.id === noteId) {
         setSelectedNote({ ...selectedNote, checklistItems: updated.checklistItems });
       }
-    } catch (err: any) {
+    } catch {
       toast.error('Failed to update checklist item');
     }
   };
@@ -265,7 +243,7 @@ export const NotesPage: React.FC = () => {
     try {
       const created = await notesService.createNote(payload);
       setNotes([created, ...notes]);
-      toast.success(`Note "${created.title}" created successfully!`);
+      toast.success(`Note "${created.title}" created successfully`);
       setShowCreateModal(false);
       resetCreateForm();
       // Refresh counts and tags
@@ -332,7 +310,7 @@ export const NotesPage: React.FC = () => {
       const updated = await notesService.updateNote(selectedNote.id, payload);
       setNotes((prev) => prev.map((n) => (n.id === selectedNote.id ? updated : n)));
       setSelectedNote(updated);
-      toast.success('Note updated successfully!');
+      toast.success('Note updated successfully');
       setShowEditModal(false);
     } catch (err: any) {
       toast.error(err.message || 'Failed to update note');
@@ -367,7 +345,7 @@ export const NotesPage: React.FC = () => {
   const copySummaryToClipboard = (summaryText: string) => {
     navigator.clipboard.writeText(summaryText);
     setCopiedSummary(true);
-    toast.success('AI Summary copied to clipboard!');
+    toast.success('AI Summary copied to clipboard');
     setTimeout(() => setCopiedSummary(false), 2000);
   };
 
@@ -383,13 +361,13 @@ export const NotesPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="page-banner flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-bold uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-medium mb-2">
             <FileText className="h-3.5 w-3.5 text-teal-300" />
             <span>Enterprise Knowledge Repository</span>
           </div>
-          <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">HR & Personal Notes Studio</h1>
+          <h1 className="text-xl md:text-2xl font-semibold text-white m-0">HR & Personal Notes Studio</h1>
           <p className="text-xs text-teal-100/80 mt-1 max-w-2xl">
             Author and inspect company policies, interview evaluation debriefs, operational onboarding checklists, and organizational memos with real-time AI summarization.
           </p>
@@ -400,7 +378,7 @@ export const NotesPage: React.FC = () => {
             resetCreateForm();
             setShowCreateModal(true);
           }}
-          className="px-5 py-2.5 bg-white text-[#004848] font-extrabold text-xs rounded-xl shadow-sm hover:bg-teal-50 transition-all flex items-center gap-2 cursor-pointer shrink-0"
+          className="px-5 py-2.5 bg-white text-[#004848] font-semibold text-xs rounded-xl shadow-sm hover:bg-teal-50 transition-colors flex items-center gap-2 cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>+ Create New Note</span>
@@ -418,7 +396,7 @@ export const NotesPage: React.FC = () => {
               placeholder="Search title, content, candidate, or tags..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-[#004848]"
+              className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#004848]"
             />
             {searchTerm && (
               <button 
@@ -439,14 +417,14 @@ export const NotesPage: React.FC = () => {
                   setActiveCategory(tab.label);
                   setSelectedTag(null);
                 }}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all border cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border cursor-pointer flex items-center gap-1.5 ${
                   activeCategory === tab.label
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-xs'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-xs'
                     : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 <span>{tab.label}</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                <span className={`px-1.5 py-0.2 rounded-sm text-[11px] ${
                   activeCategory === tab.label ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-600'
                 }`}>
                   {tab.count}
@@ -459,14 +437,14 @@ export const NotesPage: React.FC = () => {
         {/* Tag Discovery Bar */}
         {availableTags.length > 0 && (
           <div className="pt-2 border-t border-slate-100 flex items-center gap-2 overflow-x-auto text-xs pb-1">
-            <div className="flex items-center gap-1 text-slate-400 font-bold shrink-0">
+            <div className="flex items-center gap-1 text-slate-400 font-medium shrink-0">
               <TagIcon className="h-3 w-3" />
               <span>Tags:</span>
             </div>
             {selectedTag && (
               <button
                 onClick={() => setSelectedTag(null)}
-                className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-100 text-teal-800 flex items-center gap-1 hover:bg-teal-200"
+                className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-teal-100 text-teal-800 flex items-center gap-1 hover:bg-teal-200"
               >
                 <span>#{selectedTag}</span>
                 <X className="h-2.5 w-2.5" />
@@ -476,9 +454,9 @@ export const NotesPage: React.FC = () => {
               <button
                 key={tag}
                 onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all shrink-0 cursor-pointer ${
+                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors shrink-0 cursor-pointer ${
                   selectedTag === tag
-                    ? 'bg-[#004848] text-white font-bold'
+                    ? 'bg-[#004848] text-white font-medium'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
@@ -493,7 +471,7 @@ export const NotesPage: React.FC = () => {
       {loading ? (
         <div className="flex flex-col items-center justify-center p-16 space-y-3 bg-white rounded-2xl border border-slate-200">
           <Loader2 className="h-8 w-8 text-[#004848] animate-spin" />
-          <p className="text-xs font-bold text-slate-600">Loading notes from database...</p>
+          <p className="text-xs font-medium text-slate-600">Loading notes from database...</p>
         </div>
       ) : notes.length === 0 ? (
         /* Empty State */
@@ -502,7 +480,7 @@ export const NotesPage: React.FC = () => {
             <FileText className="h-8 w-8" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900 m-0">No Notes Found</h3>
+            <h3 className="text-sm font-semibold text-slate-900 m-0">No Notes Found</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-md">
               {searchTerm || selectedTag
                 ? 'No notes match your current search keywords or tag filter. Try clearing filters.'
@@ -516,7 +494,7 @@ export const NotesPage: React.FC = () => {
               resetCreateForm();
               setShowCreateModal(true);
             }}
-            className="px-4 py-2 bg-[#004848] text-white text-xs font-bold rounded-xl shadow-xs hover:bg-[#006666] flex items-center gap-1.5"
+            className="px-4 py-2 bg-[#004848] text-white text-xs font-medium rounded-xl shadow-xs hover:bg-[#006666] flex items-center gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Create Note</span>
@@ -544,14 +522,14 @@ export const NotesPage: React.FC = () => {
                   setSelectedNote(note);
                   setShowDetailsModal(true);
                 }}
-                className={`bg-white border rounded-2xl p-5 shadow-xs space-y-3.5 flex flex-col justify-between transition-all hover:shadow-md cursor-pointer group ${
-                  note.pinned ? 'border-teal-400 ring-1 ring-teal-300/40 bg-gradient-to-b from-teal-50/20 to-white' : 'border-slate-200'
+                className={`bg-white border rounded-2xl p-5 shadow-xs space-y-3.5 flex flex-col justify-between transition-colors cursor-pointer group ${
+                  note.pinned ? 'border-teal-400 ring-1 ring-teal-300/40 bg-white' : 'border-slate-200'
                 }`}
               >
                 {/* Card Header: Category Badge + Action Icons */}
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${badgeStyle}`}>
+                    <span className={`px-2.5 py-0.5 rounded-sm text-[11px] font-semibold border ${badgeStyle}`}>
                       {note.category}
                     </span>
 
@@ -595,7 +573,7 @@ export const NotesPage: React.FC = () => {
 
                   {/* Title & Description */}
                   <div>
-                    <h3 className="text-xs font-extrabold text-slate-900 group-hover:text-[#004848] transition-colors leading-snug m-0">
+                    <h3 className="text-xs font-semibold text-slate-900 group-hover:text-[#004848] transition-colors leading-snug m-0">
                       {note.title}
                     </h3>
                     {note.description && (
@@ -610,16 +588,16 @@ export const NotesPage: React.FC = () => {
                   {/* 1. Checklists: Interactive Progress & Top Items */}
                   {note.category === 'Checklists' && checklist.length > 0 && (
                     <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-2">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                      <div className="flex items-center justify-between text-[11px] font-medium text-slate-700">
                         <span className="flex items-center gap-1">
                           <CheckSquare className="h-3.5 w-3.5 text-emerald-600" />
                           <span>Progress: {completedCount}/{checklist.length}</span>
                         </span>
-                        <span className="text-emerald-700 font-extrabold">{checklistPercentage}%</span>
+                        <span className="text-emerald-700 font-semibold">{checklistPercentage}%</span>
                       </div>
                       <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
                         <div 
-                          className="bg-emerald-500 h-1.5 rounded-full transition-all duration-300"
+                          className="bg-emerald-500 h-1.5 rounded-full transition-colors duration-300"
                           style={{ width: `${checklistPercentage}%` }}
                         />
                       </div>
@@ -650,12 +628,12 @@ export const NotesPage: React.FC = () => {
                     <div className="bg-amber-50/60 border border-amber-200/60 rounded-xl p-2.5 space-y-1.5 text-[11px]">
                       {note.candidateName && (
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-800 flex items-center gap-1">
+                          <span className="font-medium text-slate-800 flex items-center gap-1">
                             <User className="h-3 w-3 text-amber-600" />
                             <span>{note.candidateName}</span>
                           </span>
                           {note.technicalRating && (
-                            <span className="px-1.5 py-0.2 rounded bg-amber-200/60 text-amber-900 font-extrabold text-[10px]">
+                            <span className="px-1.5 py-0.2 rounded bg-amber-200/60 text-amber-900 font-semibold text-[11px]">
                               Rating: {note.technicalRating}/10
                             </span>
                           )}
@@ -672,7 +650,7 @@ export const NotesPage: React.FC = () => {
 
                   {/* 3. HR Policy: Scope Tag */}
                   {note.category === 'HR Policy' && note.applicableScope && (
-                    <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-teal-50 text-teal-800 rounded-md text-[10px] font-semibold border border-teal-200">
+                    <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-teal-50 text-teal-800 rounded-md text-[11px] font-semibold border border-teal-200">
                       <Shield className="h-2.5 w-2.5" />
                       <span>Scope: {note.applicableScope}</span>
                     </div>
@@ -680,7 +658,7 @@ export const NotesPage: React.FC = () => {
 
                   {/* 4. Memos: Subject Line */}
                   {note.category === 'Memos' && note.memoSubject && (
-                    <div className="bg-purple-50/60 border border-purple-200/60 rounded-lg px-2.5 py-1 text-[11px] font-bold text-purple-900 line-clamp-1">
+                    <div className="bg-purple-50/60 border border-purple-200/60 rounded-lg px-2.5 py-1 text-[11px] font-medium text-purple-900 line-clamp-1">
                       Subject: {note.memoSubject}
                     </div>
                   )}
@@ -694,12 +672,12 @@ export const NotesPage: React.FC = () => {
                   {note.tags && note.tags.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1 pt-1">
                       {note.tags.slice(0, 3).map((t) => (
-                        <span key={t} className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-medium">
+                        <span key={t} className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px] font-medium">
                           #{t}
                         </span>
                       ))}
                       {note.tags.length > 3 && (
-                        <span className="text-[10px] text-slate-400 font-bold">
+                        <span className="text-[11px] text-slate-400 font-medium">
                           +{note.tags.length - 3}
                         </span>
                       )}
@@ -717,12 +695,12 @@ export const NotesPage: React.FC = () => {
                   <button
                     onClick={(e) => handleAiSummarize(e, note)}
                     disabled={summarizingId === note.id}
-                    className="px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-[10px] font-bold hover:bg-purple-100 transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                    className="px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-[11px] font-medium hover:bg-purple-100 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
                     {summarizingId === note.id ? (
                       <Loader2 className="h-3 w-3 animate-spin text-purple-600" />
                     ) : (
-                      <Sparkles className="h-3 w-3 text-purple-600" />
+                      <Bot className="h-3 w-3 text-purple-600" />
                     )}
                     <span>{note.aiSummary ? 'View AI Summary' : 'AI Summary'}</span>
                   </button>
@@ -742,11 +720,11 @@ export const NotesPage: React.FC = () => {
                 <div className="p-1.5 bg-teal-50 text-[#004848] rounded-lg">
                   <Plus className="h-4 w-4" />
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-900 m-0">Create New HR Note</h3>
+                <h3 className="text-sm font-semibold text-slate-900 m-0">Create New HR Note</h3>
               </div>
               <button 
                 onClick={() => setShowCreateModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-lg font-bold"
+                className="text-slate-400 hover:text-slate-600 text-lg font-medium"
               >
                 ✕
               </button>
@@ -755,14 +733,14 @@ export const NotesPage: React.FC = () => {
             <form onSubmit={handleCreateNote} className="space-y-3.5 text-xs font-semibold text-slate-700">
               {/* Category Selector Tabs */}
               <div>
-                <label className="block mb-1.5 font-bold text-slate-800">Category</label>
+                <label className="block mb-1.5 font-medium text-slate-800">Category</label>
                 <div className="grid grid-cols-4 gap-2">
                   {['HR Policy', 'Interview Notes', 'Checklists', 'Memos'].map((cat) => (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setNewCategory(cat)}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                      className={`py-2 px-2 rounded-xl text-xs font-medium border transition-colors text-center ${
                         newCategory === cat
                           ? 'bg-[#004848] text-white border-transparent'
                           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -776,20 +754,20 @@ export const NotesPage: React.FC = () => {
 
               {/* Note Title */}
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Note Title *</label>
+                <label className="block mb-1 font-medium text-slate-800">Note Title *</label>
                 <input 
                   type="text"
                   placeholder="e.g. Q4 Executive Onboarding & Security Checklist"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   required
                 />
               </div>
 
               {/* Description (Optional) */}
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Brief Overview / Description</label>
+                <label className="block mb-1 font-medium text-slate-800">Brief Overview / Description</label>
                 <input 
                   type="text"
                   placeholder="Short description or summary of purpose"
@@ -804,7 +782,7 @@ export const NotesPage: React.FC = () => {
               {/* Checklists Category Fields */}
               {newCategory === 'Checklists' && (
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
-                  <label className="block font-bold text-slate-800">Checklist Items</label>
+                  <label className="block font-medium text-slate-800">Checklist Items</label>
                   <div className="flex gap-2">
                     <input 
                       type="text"
@@ -822,7 +800,7 @@ export const NotesPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleAddChecklistItem}
-                      className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700"
+                      className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-medium hover:bg-emerald-700"
                     >
                       + Add Item
                     </button>
@@ -838,7 +816,7 @@ export const NotesPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleRemoveChecklistItem(item.id)}
-                            className="text-red-500 hover:text-red-700 text-xs font-bold"
+                            className="text-red-500 hover:text-red-700 text-xs font-medium"
                           >
                             ✕
                           </button>
@@ -854,7 +832,7 @@ export const NotesPage: React.FC = () => {
                 <div className="bg-amber-50/50 border border-amber-200/60 rounded-xl p-3 space-y-2.5">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Candidate Name</label>
+                      <label className="block mb-1 font-medium text-slate-800">Candidate Name</label>
                       <input 
                         type="text"
                         placeholder="e.g. Carlos Gomez"
@@ -864,7 +842,7 @@ export const NotesPage: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Target Vacancy</label>
+                      <label className="block mb-1 font-medium text-slate-800">Target Vacancy</label>
                       <input 
                         type="text"
                         placeholder="e.g. Staff DevOps Engineer"
@@ -877,7 +855,7 @@ export const NotesPage: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Interviewer</label>
+                      <label className="block mb-1 font-medium text-slate-800">Interviewer</label>
                       <input 
                         type="text"
                         placeholder="e.g. Elena Rostova"
@@ -887,7 +865,7 @@ export const NotesPage: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Interview Round</label>
+                      <label className="block mb-1 font-medium text-slate-800">Interview Round</label>
                       <input 
                         type="text"
                         placeholder="e.g. System Design Panel"
@@ -900,7 +878,7 @@ export const NotesPage: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Technical Rating (1-10)</label>
+                      <label className="block mb-1 font-medium text-slate-800">Technical Rating (1-10)</label>
                       <input 
                         type="number"
                         min="1"
@@ -911,7 +889,7 @@ export const NotesPage: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="block mb-1 font-bold text-slate-800">Communication Rating (1-10)</label>
+                      <label className="block mb-1 font-medium text-slate-800">Communication Rating (1-10)</label>
                       <input 
                         type="number"
                         min="1"
@@ -928,7 +906,7 @@ export const NotesPage: React.FC = () => {
               {/* HR Policy Category Fields */}
               {newCategory === 'HR Policy' && (
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Applicable Regional / Entity Scope</label>
+                  <label className="block mb-1 font-medium text-slate-800">Applicable Regional / Entity Scope</label>
                   <input 
                     type="text"
                     placeholder="e.g. All Global Offices, UAE Operations, Remote Workforce"
@@ -943,7 +921,7 @@ export const NotesPage: React.FC = () => {
               {newCategory === 'Memos' && (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block mb-1 font-bold text-slate-800">Memo Subject Line</label>
+                    <label className="block mb-1 font-medium text-slate-800">Memo Subject Line</label>
                     <input 
                       type="text"
                       placeholder="e.g. FY26 Mandatory Compliance Training"
@@ -953,11 +931,11 @@ export const NotesPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block mb-1 font-bold text-slate-800">Visibility</label>
+                    <label className="block mb-1 font-medium text-slate-800">Visibility</label>
                     <select
                       value={newVisibility}
                       onChange={(e: any) => setNewVisibility(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none font-bold"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none font-medium"
                     >
                       <option value="internal">Internal (All Employees)</option>
                       <option value="public">Public</option>
@@ -969,7 +947,7 @@ export const NotesPage: React.FC = () => {
 
               {/* Main Content Area */}
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Note Content *</label>
+                <label className="block mb-1 font-medium text-slate-800">Note Content *</label>
                 <textarea 
                   rows={4}
                   placeholder="Type complete note details, evaluation debrief, or policy guidelines here..."
@@ -983,7 +961,7 @@ export const NotesPage: React.FC = () => {
               {/* Tags & Pinned Toggle */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Tags (comma-separated)</label>
+                  <label className="block mb-1 font-medium text-slate-800">Tags (comma-separated)</label>
                   <input 
                     type="text"
                     placeholder="e.g. policy, remote-work, compliance"
@@ -1001,7 +979,7 @@ export const NotesPage: React.FC = () => {
                     onChange={(e) => setNewPinned(e.target.checked)}
                     className="h-4 w-4 rounded text-[#004848] focus:ring-teal-500 cursor-pointer"
                   />
-                  <label htmlFor="newPinnedCheck" className="text-xs font-bold text-slate-800 cursor-pointer">
+                  <label htmlFor="newPinnedCheck" className="text-xs font-medium text-slate-800 cursor-pointer">
                     Pin note to top of studio
                   </label>
                 </div>
@@ -1012,13 +990,13 @@ export const NotesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#004848] text-white font-bold rounded-xl text-xs hover:bg-[#006666] shadow-xs"
+                  className="px-5 py-2 bg-[#004848] text-white font-medium rounded-xl text-xs hover:bg-[#006666] shadow-xs"
                 >
                   Save Note
                 </button>
@@ -1037,11 +1015,11 @@ export const NotesPage: React.FC = () => {
                 <div className="p-1.5 bg-blue-50 text-blue-700 rounded-lg">
                   <Edit3 className="h-4 w-4" />
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-900 m-0">Edit Note: {selectedNote.title}</h3>
+                <h3 className="text-sm font-semibold text-slate-900 m-0">Edit Note: {selectedNote.title}</h3>
               </div>
               <button 
                 onClick={() => setShowEditModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-lg font-bold"
+                className="text-slate-400 hover:text-slate-600 text-lg font-medium"
               >
                 ✕
               </button>
@@ -1049,18 +1027,18 @@ export const NotesPage: React.FC = () => {
 
             <form onSubmit={handleEditNote} className="space-y-3.5 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Title *</label>
+                <label className="block mb-1 font-medium text-slate-800">Title *</label>
                 <input 
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#004848]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#004848]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Content *</label>
+                <label className="block mb-1 font-medium text-slate-800">Content *</label>
                 <textarea 
                   rows={4}
                   value={editContent}
@@ -1071,7 +1049,7 @@ export const NotesPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Tags (comma-separated)</label>
+                <label className="block mb-1 font-medium text-slate-800">Tags (comma-separated)</label>
                 <input 
                   type="text"
                   value={editTags}
@@ -1084,13 +1062,13 @@ export const NotesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowEditModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#004848] text-white font-bold rounded-xl text-xs hover:bg-[#006666]"
+                  className="px-5 py-2 bg-[#004848] text-white font-medium rounded-xl text-xs hover:bg-[#006666]"
                 >
                   Update Note
                 </button>
@@ -1107,17 +1085,17 @@ export const NotesPage: React.FC = () => {
             {/* Header */}
             <div className="flex justify-between items-start border-b border-slate-150 pb-3">
               <div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200">
+                <span className="px-2.5 py-0.5 rounded-sm text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200">
                   {selectedNote.category}
                 </span>
-                <h2 className="text-base font-extrabold text-slate-900 mt-1 m-0">{selectedNote.title}</h2>
+                <h2 className="text-base font-semibold text-slate-900 mt-1 m-0">{selectedNote.title}</h2>
                 <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-1 font-medium">
                   <span className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     <span>{selectedNote.date}</span>
                   </span>
                   {selectedNote.pinned && (
-                    <span className="text-[#004848] font-bold flex items-center gap-0.5">
+                    <span className="text-[#004848] font-medium flex items-center gap-0.5">
                       <Pin className="h-3 w-3" /> Pinned
                     </span>
                   )}
@@ -1126,7 +1104,7 @@ export const NotesPage: React.FC = () => {
 
               <button 
                 onClick={() => setShowDetailsModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-lg font-bold"
+                className="text-slate-400 hover:text-slate-600 text-lg font-medium"
               >
                 ✕
               </button>
@@ -1136,16 +1114,16 @@ export const NotesPage: React.FC = () => {
             {selectedNote.aiSummary ? (
               <div className="bg-purple-50/70 border border-purple-200 rounded-xl p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-extrabold text-purple-900 text-xs">
-                    <Sparkles className="h-3.5 w-3.5 text-purple-600" />
+                  <div className="flex items-center gap-1.5 font-semibold text-purple-900 text-xs">
+                    <Bot className="h-3.5 w-3.5 text-purple-600" />
                     <span>AI Executive Summary</span>
                   </div>
                   <button
                     onClick={() => copySummaryToClipboard(selectedNote.aiSummary!)}
-                    className="px-2 py-1 bg-white text-purple-700 border border-purple-200 rounded-md text-[10px] font-bold hover:bg-purple-50 flex items-center gap-1"
+                    className="px-2 py-1 bg-white text-purple-700 border border-purple-200 rounded-md text-[11px] font-medium hover:bg-purple-50 flex items-center gap-1"
                   >
                     {copiedSummary ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
-                    <span>{copiedSummary ? 'Copied!' : 'Copy Summary'}</span>
+                    <span>{copiedSummary ? 'Copied' : 'Copy Summary'}</span>
                   </button>
                 </div>
                 <p className="text-xs text-purple-950 font-normal leading-relaxed whitespace-pre-line m-0">
@@ -1158,9 +1136,9 @@ export const NotesPage: React.FC = () => {
                 <button
                   onClick={(e) => handleAiSummarize(e, selectedNote)}
                   disabled={summarizingId === selectedNote.id}
-                  className="px-3 py-1 bg-purple-600 text-white rounded-lg text-xs font-bold hover:bg-purple-700 flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1 bg-purple-600 text-white rounded-lg text-xs font-medium hover:bg-purple-700 flex items-center gap-1 cursor-pointer disabled:opacity-50"
                 >
-                  {summarizingId === selectedNote.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+                  {summarizingId === selectedNote.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Bot className="h-3 w-3" />}
                   <span>Generate Summary</span>
                 </button>
               </div>
@@ -1170,11 +1148,11 @@ export const NotesPage: React.FC = () => {
             {selectedNote.category === 'Checklists' && selectedNote.checklistItems && selectedNote.checklistItems.length > 0 && (
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-slate-800 m-0 flex items-center gap-1">
+                  <h4 className="text-xs font-medium text-slate-800 m-0 flex items-center gap-1">
                     <CheckSquare className="h-3.5 w-3.5 text-emerald-600" />
                     <span>Checklist Items ({selectedNote.checklistItems.filter(i => i.completed).length}/{selectedNote.checklistItems.length})</span>
                   </h4>
-                  <span className="text-xs font-extrabold text-emerald-700">
+                  <span className="text-xs font-semibold text-emerald-700">
                     {Math.round((selectedNote.checklistItems.filter(i => i.completed).length / selectedNote.checklistItems.length) * 100)}%
                   </span>
                 </div>
@@ -1183,7 +1161,7 @@ export const NotesPage: React.FC = () => {
                     <div 
                       key={item.id}
                       onClick={(e) => handleToggleChecklistItem(e, selectedNote.id, item.id, item.completed)}
-                      className="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 hover:border-teal-300 cursor-pointer transition-all"
+                      className="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 hover:border-teal-300 cursor-pointer transition-colors"
                     >
                       {item.completed ? (
                         <CheckSquare className="h-4 w-4 text-emerald-600 shrink-0" />
@@ -1202,7 +1180,7 @@ export const NotesPage: React.FC = () => {
             {/* Interview Notes Metadata */}
             {selectedNote.category === 'Interview Notes' && (
               <div className="bg-amber-50/60 border border-amber-200/80 rounded-xl p-3.5 space-y-2 text-xs">
-                <h4 className="font-bold text-amber-900 m-0">Candidate & Interview Evaluation</h4>
+                <h4 className="font-medium text-amber-900 m-0">Candidate & Interview Evaluation</h4>
                 <div className="grid grid-cols-2 gap-2 text-slate-700">
                   <div><strong>Candidate:</strong> {selectedNote.candidateName || 'N/A'}</div>
                   <div><strong>Position:</strong> {selectedNote.vacancyName || 'N/A'}</div>
@@ -1222,7 +1200,7 @@ export const NotesPage: React.FC = () => {
 
             {/* Main Content Body */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Content Body</label>
+              <label className="text-[11px] font-medium text-slate-400">Content Body</label>
               <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs text-slate-800 leading-relaxed whitespace-pre-line font-medium">
                 {selectedNote.content}
               </div>
@@ -1246,7 +1224,7 @@ export const NotesPage: React.FC = () => {
                   setShowDetailsModal(false);
                   openEditModal(e, selectedNote);
                 }}
-                className="px-4 py-2 bg-blue-50 text-blue-700 font-bold rounded-xl text-xs hover:bg-blue-100 flex items-center gap-1.5"
+                className="px-4 py-2 bg-blue-50 text-blue-700 font-medium rounded-xl text-xs hover:bg-blue-100 flex items-center gap-1.5"
               >
                 <Edit3 className="h-3.5 w-3.5" />
                 <span>Edit Note</span>
@@ -1254,7 +1232,7 @@ export const NotesPage: React.FC = () => {
 
               <button
                 onClick={() => setShowDetailsModal(false)}
-                className="px-5 py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-200"
+                className="px-5 py-2 bg-slate-100 text-slate-700 font-medium rounded-xl text-xs hover:bg-slate-200"
               >
                 Close
               </button>
@@ -1271,7 +1249,7 @@ export const NotesPage: React.FC = () => {
               <div className="p-2 bg-red-50 rounded-full">
                 <AlertCircle className="h-5 w-5" />
               </div>
-              <h3 className="text-sm font-extrabold text-slate-900 m-0">Confirm Deletion</h3>
+              <h3 className="text-sm font-semibold text-slate-900 m-0">Confirm Deletion</h3>
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed m-0">
@@ -1282,14 +1260,14 @@ export const NotesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
-                className="px-4 py-1.5 border border-slate-200 text-slate-600 font-bold rounded-xl text-xs hover:bg-slate-50"
+                className="px-4 py-1.5 border border-slate-200 text-slate-600 font-medium rounded-xl text-xs hover:bg-slate-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmDelete}
-                className="px-4 py-1.5 bg-red-600 text-white font-bold rounded-xl text-xs hover:bg-red-700"
+                className="px-4 py-1.5 bg-red-600 text-white font-medium rounded-xl text-xs hover:bg-red-700"
               >
                 Delete Note
               </button>
