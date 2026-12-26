@@ -41,23 +41,23 @@ export const EmailSubscriptionsTab: React.FC = () => {
     try {
       await adminService.updateConfiguration({ emailSubscriptions: subMap });
       toast.success("Subscription setting updated");
-    } catch (err: any) {
+    } catch {
       toast.error("Failed to update subscription");
     }
   };
 
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Email Subscriptions</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Email Subscriptions</h2>
 
       {/* Card containing subscriptions table */}
       <div className="bg-slate-100 border border-slate-200 rounded-xl p-5 space-y-3">
-        <div className="text-[10px] font-bold text-slate-400">
+        <div className="text-[11px] font-medium text-slate-400">
           ({subscriptions.length}) Records Found
         </div>
 
         {/* Headers */}
-        <div className="grid grid-cols-3 px-4 py-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+        <div className="grid grid-cols-3 px-4 py-1 text-[11px] font-semibold text-slate-500">
           <span>Notification Type</span>
           <span>Subscribers</span>
           <span className="text-right">Actions</span>
@@ -68,7 +68,7 @@ export const EmailSubscriptionsTab: React.FC = () => {
           {subscriptions.map(sub => (
             <div 
               key={sub.id}
-              className="grid grid-cols-3 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm text-xs font-bold text-slate-800"
+              className="grid grid-cols-3 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm text-xs font-medium text-slate-800"
             >
               <span>{sub.type}</span>
               <span className="text-slate-400 font-normal">-</span>

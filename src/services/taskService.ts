@@ -1,3 +1,4 @@
+import employeeService from './employeeService';
 const VITE_API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(/\/$/, '');
 const BASE_URL = `${VITE_API_URL}/tasks`;
 
@@ -256,26 +257,16 @@ export const taskService = {
 
   // ================= EMPLOYEES HELPER =================
   async getEmployees(): Promise<SimpleEmployee[]> {
-    try {
-      const data = await fetchJson<any[]>(`${VITE_API_URL}/employees?limit=100`);
-      if (Array.isArray(data)) {
-        return data.map((emp) => ({
-          id: (emp._id || emp.id || '').toString(),
-          name: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.name || 'Unnamed Employee',
-          jobTitle: emp.jobTitle || emp.position,
-          department: emp.department,
-          avatar: emp.avatar,
-        }));
-      }
-    } catch (err) {
-      console.warn('Could not fetch employees for task assignment, using fallbacks');
+    const data: any[] = await employeeService.getEvery();
+    if (Array.isArray(data)) {
+      return data.map((emp) => ({
+        id: (emp._id || emp.id || '').toString(),
+        name: emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim(),
+        jobTitle: emp.jobTitle || emp.position,
+        department: emp.department,
+        avatar: emp.avatar,
+      }));
     }
-    return [
-      { id: 'emp-1', name: 'Elena Rostova', jobTitle: 'Principal Architect', department: 'Engineering' },
-      { id: 'emp-2', name: 'Marcus Vance', jobTitle: 'Staff Platform Engineer', department: 'Cloud Infra' },
-      { id: 'emp-3', name: 'Sarah Joseph', jobTitle: 'VP People Operations', department: 'Human Resources' },
-      { id: 'emp-4', name: 'Carlos Gomez', jobTitle: 'Senior DevOps Engineer', department: 'Engineering' },
-      { id: 'emp-5', name: 'Michael Chang', jobTitle: 'Chief Legal Officer', department: 'Legal & Compliance' },
-    ];
+    return [];
   },
 };

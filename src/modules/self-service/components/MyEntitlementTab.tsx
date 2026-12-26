@@ -4,21 +4,11 @@ import { LeaveEntitlementRecord } from '../../../types';
 import leaveService from '../../../services/leaveService';
 import Loader from '../../../components/common/Loader';
 import { useToast } from '../../../hooks/useToast';
-
-const LEAVE_TYPE_OPTIONS = [
-  { value: '', label: 'Select Leave Type' },
-  { value: 'CAN-Vacation', label: 'CAN - Vacation' },
-  { value: 'CAN-Personal', label: 'CAN - Personal' },
-  { value: 'CAN-Sick', label: 'CAN - Sick' },
-];
-
-const LEAVE_PERIOD_OPTIONS = [
-  { value: '', label: 'Select Leave Period' },
-  { value: '2026-01-01 - 2026-12-31', label: '2026-01-01 - 2026-12-31' },
-  { value: '2025-01-01 - 2025-12-31', label: '2025-01-01 - 2025-12-31' },
-];
+import { useLeaveTypeOptions, useLeavePeriodOptions } from '../../../hooks/useLookupOptions';
 
 export const MyEntitlementTab: React.FC = () => {
+  const LEAVE_TYPE_OPTIONS = useLeaveTypeOptions('Select Leave Type');
+  const LEAVE_PERIOD_OPTIONS = useLeavePeriodOptions('Select Leave Period');
   const toast = useToast();
   const [leaveType, setLeaveType] = useState('');
   const [leavePeriod, setLeavePeriod] = useState('');
@@ -55,11 +45,11 @@ export const MyEntitlementTab: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <h2 className="text-sm font-bold text-slate-900 m-0">My Leave Entitlements</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">My Leave Entitlements</h2>
 
       {/* Filter Card */}
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-700">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Leave Type</label>
             <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
@@ -106,7 +96,7 @@ export const MyEntitlementTab: React.FC = () => {
             type="button"
             onClick={handleSave}
             disabled={isLoading}
-            className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? 'Loading...' : 'Save'}
           </button>
@@ -117,10 +107,10 @@ export const MyEntitlementTab: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         {/* Summary Row */}
         <div className="flex items-center justify-between px-6 py-3 bg-slate-50 border-b border-slate-200">
-          <span className="text-xs font-bold text-rose-600">
+          <span className="text-xs font-medium text-rose-600">
             {records.length === 0 && hasSearched ? 'No Records Found' : `${records.length} Record(s) Found`}
           </span>
-          <span className="text-xs font-bold text-slate-500">
+          <span className="text-xs font-medium text-slate-500">
             Total {totalDays.toFixed(2)} Day(s)
           </span>
         </div>
@@ -131,9 +121,9 @@ export const MyEntitlementTab: React.FC = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-bold text-slate-800 border-collapse">
+            <table className="w-full text-left text-xs font-medium text-slate-800 border-collapse">
               <thead>
-                <tr className="bg-slate-100 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
+                <tr className="bg-slate-100 border-b border-slate-200 text-slate-500 text-[11px]">
                   <th className="px-6 py-3">Leave Type</th>
                   <th className="px-6 py-3">Entitlement Type</th>
                   <th className="px-6 py-3">Valid From</th>
@@ -154,7 +144,7 @@ export const MyEntitlementTab: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          className="p-1 text-slate-400 hover:text-[#0473b8] transition-colors cursor-pointer"
+                          className="p-1 text-slate-400 hover:text-[#006666] transition-colors cursor-pointer"
                           title="Edit"
                         >
                           <Pencil className="h-3.5 w-3.5" />

@@ -2,21 +2,11 @@ import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import leaveService from '../../../services/leaveService';
 import { useToast } from '../../../hooks/useToast';
-
-const LEAVE_TYPE_OPTIONS = [
-  { value: '', label: 'Select Leave Type' },
-  { value: 'CAN-Vacation', label: 'CAN - Vacation' },
-  { value: 'CAN-Personal', label: 'CAN - Personal' },
-  { value: 'CAN-Sick', label: 'CAN - Sick' },
-];
-
-const LEAVE_PERIOD_OPTIONS = [
-  { value: '', label: 'Select Leave Period' },
-  { value: '2026-01-01 - 2026-12-31', label: '2026-01-01 - 2026-12-31' },
-  { value: '2025-01-01 - 2025-12-31', label: '2025-01-01 - 2025-12-31' },
-];
+import { useLeaveTypeOptions, useLeavePeriodOptions } from '../../../hooks/useLookupOptions';
 
 export const EmployeeEntitlementTab: React.FC = () => {
+  const LEAVE_TYPE_OPTIONS = useLeaveTypeOptions('Select Leave Type');
+  const LEAVE_PERIOD_OPTIONS = useLeavePeriodOptions('Select Leave Period');
   const toast = useToast();
   const [employeeName, setEmployeeName] = useState('');
   const [leaveType, setLeaveType] = useState('');
@@ -46,11 +36,11 @@ export const EmployeeEntitlementTab: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Leave Entitlements</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Leave Entitlements</h2>
 
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
         {/* Filter Fields */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs font-bold text-slate-700">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Employee Name</label>
             <input
@@ -58,7 +48,7 @@ export const EmployeeEntitlementTab: React.FC = () => {
               value={employeeName}
               onChange={(e) => setEmployeeName(e.target.value)}
               placeholder="Enter employee name"
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-900 font-semibold text-xs outline-none focus:border-[#0473b8]"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-900 font-semibold text-xs outline-none focus:border-[#006666]"
             />
           </div>
 
@@ -109,7 +99,7 @@ export const EmployeeEntitlementTab: React.FC = () => {
             type="button"
             onClick={handleSave}
             disabled={isLoading}
-            className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? 'Searching...' : 'Save'}
           </button>

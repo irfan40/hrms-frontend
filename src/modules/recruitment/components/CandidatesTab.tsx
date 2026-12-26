@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ChevronDown, Calendar, Plus, Eye, Edit2, Trash2, ChevronLeft, ChevronRight, X, Mail, Phone, Briefcase, GraduationCap, CheckCircle2 } from 'lucide-react';
+import { ChevronDown, Calendar, Plus, Eye, Edit2, Trash2, ChevronLeft, ChevronRight, Mail, Phone } from 'lucide-react';
 import { useToast } from '../../../hooks/useToast';
 import recruitmentService from '../../../services/recruitmentService';
-import Loader from '../../../components/common/Loader';
-import EmptyState from '../../../components/common/EmptyState';
 import Badge from '../../../components/common/Badge';
 import Button from '../../../components/common/Button';
 import Input from '../../../components/common/Input';
@@ -56,7 +54,7 @@ export const CandidatesTab: React.FC = () => {
     email: '',
     phone: '',
     vacancy: 'Senior Full Stack Engineer',
-    hiringManager: 'Amal Benny',
+    hiringManager: '',
     experienceYears: 3,
     status: 'Shortlisted',
     skills: 'React, Node.js, TypeScript',
@@ -83,9 +81,9 @@ export const CandidatesTab: React.FC = () => {
         setCandidatesList(
           cands.map((c: any) => ({
             id: c.id || c._id,
-            vacancy: c.vacancy || c.jobTitle || 'Engineering',
+            vacancy: c.vacancy || c.jobTitle || '',
             candidate: c.name || `${c.firstName || ''} ${c.lastName || ''}`.trim() || 'Candidate',
-            manager: c.hiringManager || 'Amal Benny',
+            manager: c.hiringManager || '',
             date: c.dateApplied || (c.createdAt ? new Date(c.createdAt).toISOString().split('T')[0] : '2026-03-29'),
             status: c.status || 'Applied',
             email: c.email || '',
@@ -97,14 +95,7 @@ export const CandidatesTab: React.FC = () => {
           }))
         );
       } else {
-        // High quality seed fallback
-        setCandidatesList([
-          { id: 'c1', vacancy: 'Senior Full Stack Engineer', candidate: 'Aarav Nair', manager: 'Amal Benny', date: '2026-03-29', status: 'Shortlisted', email: 'aarav.nair@example.com', phone: '+91 98471 23091', skills: ['React', 'TypeScript', 'Node.js', 'AWS'], experienceYears: 5.5, education: 'B.Tech CSE - NIT Calicut' },
-          { id: 'c2', vacancy: 'DevOps & Cloud Architect', candidate: 'Diya Menon', manager: 'Amal Benny', date: '2026-03-29', status: 'Interview', email: 'diya.menon@example.com', phone: '+91 97455 88210', skills: ['Kubernetes', 'AWS', 'Terraform'], experienceYears: 6.0, education: 'M.Tech Cloud - BITS Pilani' },
-          { id: 'c3', vacancy: 'Lead UI/UX Designer', candidate: 'Karthik Varma', manager: 'Amal Benny', date: '2026-03-28', status: 'Offered', email: 'karthik.v@example.com', phone: '+91 94460 77123', skills: ['Figma', 'Design Systems', 'TailwindCSS'], experienceYears: 4.5, education: 'B.Des - NID' },
-          { id: 'c4', vacancy: 'Backend Engineer', candidate: 'Sneha Rachel Thomas', manager: 'Amal Benny', date: '2026-03-27', status: 'Shortlisted', email: 'sneha.r@example.com', phone: '+91 98950 11942', skills: ['Node.js', 'Python', 'FastAPI'], experienceYears: 3.5, education: 'B.Tech IT - CUSAT' },
-          { id: 'c5', vacancy: 'AI / Machine Learning Engineer', candidate: 'Rohan Deshmukh', manager: 'Amal Benny', date: '2026-03-26', status: 'Shortlisted', email: 'rohan.d@example.com', phone: '+91 99201 34988', skills: ['Python', 'PyTorch', 'LLMs'], experienceYears: 4.0, education: 'M.S. AI - IIT Madras' },
-        ]);
+        setCandidatesList([]);
       }
     } catch (err) {
       console.warn('Error fetching candidates:', err);
@@ -162,7 +153,11 @@ export const CandidatesTab: React.FC = () => {
   const handleAddCandidateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) {
-      toast.error('Candidate name is required!');
+      toast.error('Candidate name is required');
+      return;
+    }
+    if (!formData.email.trim()) {
+      toast.error('Candidate email is required');
       return;
     }
     try {
@@ -170,8 +165,8 @@ export const CandidatesTab: React.FC = () => {
       const skillsArr = formData.skills.split(',').map((s) => s.trim()).filter(Boolean);
       const payload: any = {
         name: formData.name.trim(),
-        email: formData.email.trim() || `${formData.name.toLowerCase().replace(/\s+/g, '.')}@example.com`,
-        phone: formData.phone.trim() || '+91 98000 00000',
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
         vacancy: formData.vacancy,
         hiringManager: formData.hiringManager,
         experienceYears: Number(formData.experienceYears),
@@ -183,7 +178,7 @@ export const CandidatesTab: React.FC = () => {
       };
 
       const created = await recruitmentService.createCandidate(payload);
-      toast.success(`Candidate "${formData.name}" added successfully to MongoDB ATS!`);
+      toast.success(`Candidate "${formData.name}" added successfully to MongoDB ATS`);
       setIsAddModalOpen(false);
       setFormData(initialFormState);
       fetchCandidates();
@@ -233,7 +228,7 @@ export const CandidatesTab: React.FC = () => {
             : c
         )
       );
-      toast.success(`Candidate "${formData.name}" updated successfully!`);
+      toast.success(`Candidate "${formData.name}" updated successfully`);
       setIsEditModalOpen(false);
       setSelectedCandidate(null);
     } catch (err: any) {
@@ -272,13 +267,13 @@ export const CandidatesTab: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="mb-2 select-none flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-900 m-0">Candidates</h1>
+        <h1 className="text-xl font-medium text-slate-900 m-0">Candidates</h1>
         <button
           onClick={() => {
             setFormData(initialFormState);
             setIsAddModalOpen(true);
           }}
-          className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Add New Candidate</span>
@@ -286,22 +281,22 @@ export const CandidatesTab: React.FC = () => {
       </div>
 
       {/* Card Filter Form */}
-      <div className="bg-white border border-slate-205 rounded-xl p-5 shadow-sm space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-bold text-slate-705">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Job Title</label>
             <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
               <select
                 value={candFilterJobTitle}
                 onChange={(e) => setCandFilterJobTitle(e.target.value)}
-                className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+                className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
               >
                 <option value="">Select Job Title (All)</option>
                 {availableJobTitles.map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
@@ -313,7 +308,7 @@ export const CandidatesTab: React.FC = () => {
               <select
                 value={candFilterVacancy}
                 onChange={(e) => setCandFilterVacancy(e.target.value)}
-                className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+                className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
               >
                 <option value="">Select Vacancy (All)</option>
                 {vacancies.map((v) => (
@@ -322,7 +317,7 @@ export const CandidatesTab: React.FC = () => {
                   </option>
                 ))}
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
@@ -334,14 +329,14 @@ export const CandidatesTab: React.FC = () => {
               <select
                 value={candFilterManager}
                 onChange={(e) => setCandFilterManager(e.target.value)}
-                className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+                className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
               >
                 <option value="">Select Manager (All)</option>
                 {availableManagers.map((m) => (
                   <option key={m} value={m}>{m}</option>
                 ))}
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
@@ -353,7 +348,7 @@ export const CandidatesTab: React.FC = () => {
               <select
                 value={candFilterStatus}
                 onChange={(e) => setCandFilterStatus(e.target.value)}
-                className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+                className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
               >
                 <option value="">Select Status (All)</option>
                 <option value="Applied">Applied</option>
@@ -363,14 +358,14 @@ export const CandidatesTab: React.FC = () => {
                 <option value="Hired">Hired</option>
                 <option value="Rejected">Rejected</option>
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-bold text-slate-705">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-medium text-slate-700">
           <Input
             label="Candidate Name"
             type="text"
@@ -394,7 +389,7 @@ export const CandidatesTab: React.FC = () => {
                 type="date"
                 value={candFilterAppFrom}
                 onChange={(e) => setCandFilterAppFrom(e.target.value)}
-                className="w-full px-3 py-2.5 text-slate-905 outline-none text-xs font-semibold"
+                className="w-full px-3 py-2.5 text-slate-900 outline-none text-xs font-semibold"
               />
               <div className="absolute right-3 pointer-events-none">
                 <Calendar className="h-4 w-4 text-slate-400" />
@@ -409,7 +404,7 @@ export const CandidatesTab: React.FC = () => {
                 type="date"
                 value={candFilterAppTo}
                 onChange={(e) => setCandFilterAppTo(e.target.value)}
-                className="w-full px-3 py-2.5 text-slate-905 outline-none text-xs font-semibold"
+                className="w-full px-3 py-2.5 text-slate-900 outline-none text-xs font-semibold"
               />
               <div className="absolute right-3 pointer-events-none">
                 <Calendar className="h-4 w-4 text-slate-400" />
@@ -418,20 +413,20 @@ export const CandidatesTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="max-w-xs text-xs font-bold text-slate-705">
+        <div className="max-w-xs text-xs font-medium text-slate-700">
           <label className="block mb-1.5">Method of Application</label>
           <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
             <select
               value={candFilterMethod}
               onChange={(e) => setCandFilterMethod(e.target.value)}
-              className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+              className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
             >
               <option value="">Select Method (All)</option>
               <option value="Online">Online</option>
               <option value="LetsGetIn">LetsGetIn Verified</option>
               <option value="Referral">Referral</option>
             </select>
-            <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+            <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
               <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
             </div>
           </div>
@@ -440,7 +435,7 @@ export const CandidatesTab: React.FC = () => {
         <div className="flex justify-end gap-3 pt-2">
           <button
             onClick={handleReset}
-            className="px-6 py-2 border border-[#0473b8] text-[#0473b8] text-xs font-bold rounded-lg hover:bg-blue-50/50 transition-all bg-white cursor-pointer"
+            className="px-6 py-2 border border-[#006666] text-[#006666] text-xs font-medium rounded-lg hover:bg-blue-50/50 transition-colors bg-white cursor-pointer"
           >
             Reset
           </button>
@@ -448,7 +443,7 @@ export const CandidatesTab: React.FC = () => {
             variant="primary"
             size="md"
             className="px-6 cursor-pointer"
-            onClick={() => toast.success(`Filtered ${filteredCandidates.length} candidate record(s)!`)}
+            onClick={() => toast.success(`Filtered ${filteredCandidates.length} candidate record(s)`)}
           >
             Search
           </Button>
@@ -456,9 +451,9 @@ export const CandidatesTab: React.FC = () => {
       </div>
 
       {/* Table Card */}
-      <div className="bg-slate-100 border border-slate-205 rounded-xl p-5 space-y-3">
+      <div className="bg-slate-100 border border-slate-200 rounded-xl p-5 space-y-3">
         <div className="flex justify-between items-center pb-1">
-          <span className="text-[10px] font-bold text-slate-500">
+          <span className="text-[11px] font-medium text-slate-500">
             ({filteredCandidates.length}) Records Found
           </span>
           <button
@@ -466,7 +461,7 @@ export const CandidatesTab: React.FC = () => {
               setFormData(initialFormState);
               setIsAddModalOpen(true);
             }}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-[10px] font-bold rounded-md shadow-xs transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-[11px] font-medium rounded-md shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="h-3 w-3" />
             <span>Add</span>
@@ -474,7 +469,7 @@ export const CandidatesTab: React.FC = () => {
         </div>
 
         {/* Column Headers */}
-        <div className="grid grid-cols-6 px-4 py-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+        <div className="grid grid-cols-6 px-4 py-1 text-[11px] font-semibold text-slate-500">
           <span>Vacancy</span>
           <span>Candidate</span>
           <span>Hiring Manager</span>
@@ -488,10 +483,10 @@ export const CandidatesTab: React.FC = () => {
           {filteredCandidates.map((cand) => (
             <div
               key={cand.id}
-              className="grid grid-cols-6 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-bold text-slate-800 hover:border-blue-200 transition-colors"
+              className="grid grid-cols-6 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-medium text-slate-800 hover:border-blue-200 transition-colors"
             >
               <span className="truncate">{cand.vacancy}</span>
-              <span className="text-slate-900 font-bold truncate cursor-pointer hover:text-blue-600" onClick={() => openViewModal(cand)}>
+              <span className="text-slate-900 font-medium truncate cursor-pointer hover:text-blue-600" onClick={() => openViewModal(cand)}>
                 {cand.candidate}
               </span>
               <span className="text-slate-500 font-semibold truncate">{cand.manager}</span>
@@ -542,7 +537,7 @@ export const CandidatesTab: React.FC = () => {
           <button className="p-1 border border-slate-200 rounded bg-white hover:bg-slate-50 text-slate-500 cursor-pointer">
             <ChevronLeft className="h-3 w-3" />
           </button>
-          <button className="px-2.5 py-0.5 text-xs font-bold border rounded bg-blue-50 text-[#0473b8] border-blue-200 font-extrabold cursor-pointer">1</button>
+          <button className="px-2.5 py-0.5 text-xs font-medium border rounded bg-blue-50 text-[#006666] border-blue-200 font-semibold cursor-pointer">1</button>
           <button className="p-1 border border-slate-200 rounded bg-white hover:bg-slate-50 text-slate-500 cursor-pointer">
             <ChevronRight className="h-3 w-3" />
           </button>
@@ -556,7 +551,7 @@ export const CandidatesTab: React.FC = () => {
           onClose={() => setIsAddModalOpen(false)}
           title="Add New Candidate to Master ATS"
         >
-          <form onSubmit={handleAddCandidateSubmit} className="space-y-4 text-xs font-bold text-slate-700">
+          <form onSubmit={handleAddCandidateSubmit} className="space-y-4 text-xs font-medium text-slate-700">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block mb-1">Candidate Full Name *</label>
@@ -684,14 +679,14 @@ export const CandidatesTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="px-4 py-2 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white rounded-lg text-xs font-bold cursor-pointer"
+                className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white rounded-lg text-xs font-medium cursor-pointer"
               >
                 {isSubmitting ? 'Saving...' : 'Add Candidate'}
               </button>
@@ -707,7 +702,7 @@ export const CandidatesTab: React.FC = () => {
           onClose={() => setIsEditModalOpen(false)}
           title={`Edit Candidate: ${selectedCandidate?.candidate}`}
         >
-          <form onSubmit={handleEditCandidateSubmit} className="space-y-4 text-xs font-bold text-slate-700">
+          <form onSubmit={handleEditCandidateSubmit} className="space-y-4 text-xs font-medium text-slate-700">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block mb-1">Candidate Name *</label>
@@ -771,14 +766,14 @@ export const CandidatesTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="px-4 py-2 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white rounded-lg text-xs font-bold cursor-pointer"
+                className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white rounded-lg text-xs font-medium cursor-pointer"
               >
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
               </button>
@@ -798,8 +793,8 @@ export const CandidatesTab: React.FC = () => {
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-base font-extrabold text-slate-900">{selectedCandidate.candidate}</h4>
-                  <p className="text-xs text-slate-600 font-bold">{selectedCandidate.vacancy} • {selectedCandidate.manager}</p>
+                  <h4 className="text-base font-semibold text-slate-900">{selectedCandidate.candidate}</h4>
+                  <p className="text-xs text-slate-600 font-medium">{selectedCandidate.vacancy} • {selectedCandidate.manager}</p>
                 </div>
                 <Badge variant={selectedCandidate.status === 'Hired' || selectedCandidate.status === 'Shortlisted' ? 'success' : 'info'} size="md">
                   {selectedCandidate.status}
@@ -825,10 +820,10 @@ export const CandidatesTab: React.FC = () => {
 
             {selectedCandidate.skills && selectedCandidate.skills.length > 0 && (
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Verified Skills</span>
+                <span className="text-[11px] font-medium text-slate-400">Verified Skills</span>
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {selectedCandidate.skills.map((s) => (
-                    <span key={s} className="px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">
+                    <span key={s} className="px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-medium">
                       {s}
                     </span>
                   ))}
@@ -838,18 +833,18 @@ export const CandidatesTab: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Experience</span>
-                <p className="font-bold text-slate-800 mt-0.5">{selectedCandidate.experienceYears || 0} Years</p>
+                <span className="text-[11px] font-medium text-slate-400">Experience</span>
+                <p className="font-medium text-slate-800 mt-0.5">{selectedCandidate.experienceYears || 0} Years</p>
               </div>
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Education</span>
-                <p className="font-bold text-slate-800 mt-0.5">{selectedCandidate.education || 'N/A'}</p>
+                <span className="text-[11px] font-medium text-slate-400">Education</span>
+                <p className="font-medium text-slate-800 mt-0.5">{selectedCandidate.education || 'N/A'}</p>
               </div>
             </div>
 
             {selectedCandidate.notes && (
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Recruiter Notes</span>
+                <span className="text-[11px] font-medium text-slate-400">Recruiter Notes</span>
                 <p className="p-3 bg-slate-50 rounded-lg border border-slate-100 mt-1">{selectedCandidate.notes}</p>
               </div>
             )}
@@ -857,7 +852,7 @@ export const CandidatesTab: React.FC = () => {
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setIsViewModalOpen(false)}
-                className="px-4 py-2 bg-[#0473b8] text-white rounded-lg text-xs font-bold hover:bg-[#03629e] cursor-pointer"
+                className="px-4 py-2 bg-[#006666] text-white rounded-lg text-xs font-medium hover:bg-[#004848] cursor-pointer"
               >
                 Close Profile
               </button>

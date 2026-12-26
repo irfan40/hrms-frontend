@@ -113,10 +113,10 @@ export const JobTitlesTab: React.FC = () => {
     <div className="bg-white rounded-2xl p-6 shadow-xs space-y-4">
       {/* Top Header Row */}
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-bold text-slate-800 m-0">Job Titles</h2>
+        <h2 className="text-xl font-medium text-slate-800 m-0">Job Titles</h2>
         <button
           onClick={handleOpenAdd}
-          className="flex items-center gap-1.5 px-6 py-2 bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] hover:opacity-95 text-white text-xs font-bold rounded-full shadow-xs transition-all cursor-pointer"
+          className="flex items-center gap-1.5 px-6 py-2 bg-[#004848] hover:opacity-95 text-white text-xs font-medium rounded-lg shadow-xs transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4 stroke-[3]" />
           <span>Add</span>
@@ -131,7 +131,7 @@ export const JobTitlesTab: React.FC = () => {
       {/* Table Container */}
       <div className="bg-[#f2f5f8] border border-slate-200/60 rounded-2xl p-4 md:p-6 space-y-3">
         {/* Table Header Bar */}
-        <div className="grid grid-cols-12 items-center px-6 py-3 bg-[#e4e8ec]/80 rounded-t-xl text-xs font-bold text-slate-600">
+        <div className="grid grid-cols-12 items-center px-6 py-3 bg-[#e4e8ec]/80 rounded-t-xl text-xs font-medium text-slate-600">
           <div className="col-span-1 flex items-center">
             <input
               type="checkbox"
@@ -161,7 +161,7 @@ export const JobTitlesTab: React.FC = () => {
               return (
                 <div
                   key={recordId || item.title}
-                  className={`grid grid-cols-12 items-center px-6 py-3.5 bg-white border rounded-full shadow-2xs transition-all ${
+                  className={`grid grid-cols-12 items-center px-6 py-3.5 bg-white border rounded-lg shadow-2xs transition-colors ${
                     isSelected ? 'border-[#004848] bg-teal-50/20' : 'border-slate-200/80 hover:border-slate-300'
                   }`}
                 >
@@ -199,7 +199,7 @@ export const JobTitlesTab: React.FC = () => {
               );
             })
           ) : (
-            <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center text-xs font-bold text-slate-400">
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center text-xs font-medium text-slate-400">
               No Job Titles defined. Click "+ Add" to create one.
             </div>
           )}
@@ -210,12 +210,12 @@ export const JobTitlesTab: React.FC = () => {
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-medium text-slate-900">
               {editingItem ? 'Edit Job Title' : 'Add Job Title'}
             </h3>
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block mb-1 font-bold text-slate-700">Job Title *</label>
+                <label className="block mb-1 font-medium text-slate-700">Job Title *</label>
                 <input
                   type="text"
                   value={formData.title}
@@ -225,7 +225,7 @@ export const JobTitlesTab: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block mb-1 font-bold text-slate-700">Job Description</label>
+                <label className="block mb-1 font-medium text-slate-700">Job Description</label>
                 <textarea
                   rows={3}
                   value={formData.description}
@@ -238,13 +238,13 @@ export const JobTitlesTab: React.FC = () => {
             <div className="flex justify-end gap-3 pt-3">
               <button
                 onClick={() => setShowAddModal(false)}
-                className="px-4 py-2 border border-slate-300 rounded-full text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
-                className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white rounded-full text-xs font-bold cursor-pointer"
+                className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white rounded-lg text-xs font-medium cursor-pointer"
               >
                 Save
               </button>

@@ -90,6 +90,8 @@ export interface LeaveListRecord {
 }
 
 export interface AssignLeavePayload {
+  /** The employee's database id (or employee code). */
+  employeeId: string;
   employeeName: string;
   leaveType: string;
   fromDate: string;

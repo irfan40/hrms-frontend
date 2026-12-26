@@ -1,28 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
-import {
-  Search,
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
-  Eye,
-  RotateCcw,
-  Trash2,
-  X,
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  Send,
-  Users,
-} from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Loader2, Eye, RotateCcw, Trash2, X, AlertCircle, Send } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import Badge from '../../components/common/Badge';
-import notificationService, {
-  BackendNotification,
-  RecipientDepartment,
-  RecipientEmployee,
-  RecipientDeliveryItem,
-} from '../../services/notificationService';
+import notificationService, { BackendNotification, RecipientDepartment, RecipientEmployee } from '../../services/notificationService';
 
 const ANNOUNCEMENT_CATEGORIES = [
   'General Announcement',
@@ -266,7 +247,7 @@ export const NotificationsPage: React.FC = () => {
       setMessage('');
       setSelectedEmps({});
       setSelectedDepts({});
-      toast.success('Message dispatched successfully with live delivery tracking!');
+      toast.success('Message dispatched successfully with live delivery tracking');
       await loadHistory();
     } catch (err: any) {
       toast.error(err?.message || 'Server connection error. Failed to send message.');
@@ -299,7 +280,7 @@ export const NotificationsPage: React.FC = () => {
       setMessage('');
       setSelectedEmps({});
       setSelectedDepts({});
-      toast.info('Draft saved successfully to database!');
+      toast.info('Draft saved successfully to database');
       await loadHistory();
     } catch (err: any) {
       toast.error(err?.message || 'Server connection error. Failed to save draft.');
@@ -326,7 +307,7 @@ export const NotificationsPage: React.FC = () => {
     setIsRetrying(true);
     try {
       const updated = await notificationService.retryNotification(notification.id);
-      toast.success('Failed deliveries retried successfully!');
+      toast.success('Failed deliveries retried successfully');
       setSelectedNotification(updated);
       await loadHistory();
     } catch (err: any) {
@@ -353,7 +334,7 @@ export const NotificationsPage: React.FC = () => {
     <div className="space-y-6">
       {/* Title */}
       <div>
-        <h1 className="text-xl font-bold text-slate-900 m-0">{pageTitle}</h1>
+        <h1 className="text-xl font-medium text-slate-900 m-0">{pageTitle}</h1>
       </div>
 
       {/* Main Composer Box */}
@@ -361,9 +342,9 @@ export const NotificationsPage: React.FC = () => {
         {/* Left side: Recipients Checklist */}
         <div className="md:col-span-5 bg-white border-2 border-[#006666] rounded-xl p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold text-slate-700">Recipients</h3>
+            <h3 className="text-xs font-medium text-slate-700">Recipients</h3>
             {isLoadingRecipients && (
-              <span className="flex items-center gap-1 text-[10px] text-slate-400 font-semibold">
+              <span className="flex items-center gap-1 text-[11px] text-slate-400 font-semibold">
                 <Loader2 className="h-3 w-3 animate-spin text-[#006666]" /> Loading...
               </span>
             )}
@@ -383,7 +364,7 @@ export const NotificationsPage: React.FC = () => {
 
           {/* Departments */}
           <div className="space-y-2">
-            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+            <span className="text-[11px] font-medium text-slate-400">
               Departments ({departments.length})
             </span>
             <div className="space-y-1.5 pl-1 max-h-36 overflow-y-auto">
@@ -405,7 +386,7 @@ export const NotificationsPage: React.FC = () => {
                       <span>{dept.name}</span>
                     </div>
                     {dept.employeeCount > 0 && (
-                      <span className="text-[10px] text-slate-400 px-1.5 py-0.5 bg-slate-100 rounded">
+                      <span className="text-[11px] text-slate-400 px-1.5 py-0.5 bg-slate-100 rounded">
                         {dept.employeeCount}
                       </span>
                     )}
@@ -417,7 +398,7 @@ export const NotificationsPage: React.FC = () => {
 
           {/* Employees with live Channel Validation Indicator */}
           <div className="space-y-2 pt-2 border-t border-slate-100">
-            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+            <span className="text-[11px] font-medium text-slate-400">
               Employees ({filteredEmployees.length})
             </span>
             <div className="space-y-1.5 pl-1 max-h-48 overflow-y-auto">
@@ -447,13 +428,13 @@ export const NotificationsPage: React.FC = () => {
                       {/* Channel validity indicator */}
                       <div>
                         {emp.isValidForChannel ? (
-                          <span className="text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
+                          <span className="text-[11px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
                             Valid
                           </span>
                         ) : (
                           <span
                             title={emp.validationError || 'Invalid contact info for channel'}
-                            className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-medium cursor-help"
+                            className="text-[11px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-medium cursor-help"
                           >
                             No Contact
                           </span>
@@ -468,22 +449,22 @@ export const NotificationsPage: React.FC = () => {
 
           {/* Footer selected label with valid vs invalid stats */}
           <div className="pt-2 border-t border-slate-100 space-y-1">
-            <div className="text-[11px] font-bold text-slate-700 flex items-center justify-between">
+            <div className="text-[11px] font-medium text-slate-700 flex items-center justify-between">
               <span>Selected: {selectedCount} employees</span>
               {selectedCount > 0 && (
-                <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-semibold">
+                <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-semibold">
                   {validSelectedCount} valid
                 </span>
               )}
             </div>
             {invalidSelectedCount > 0 && (
-              <div className="text-[10px] text-amber-600 flex items-center gap-1 font-semibold">
+              <div className="text-[11px] text-amber-600 flex items-center gap-1 font-semibold">
                 <AlertCircle className="h-3 w-3" />
                 <span>{invalidSelectedCount} selected recipient(s) lack required channel contact info</span>
               </div>
             )}
             {selectedCount === 0 && (
-              <div className="text-[10px] text-slate-400">
+              <div className="text-[11px] text-slate-400">
                 (Leaving empty sends to All Active Employees)
               </div>
             )}
@@ -495,7 +476,7 @@ export const NotificationsPage: React.FC = () => {
           {/* Announcement Category (For Huremaso Broadcast) */}
           {activeChannel === 'HUREMASO' && (
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">Announcement Category</label>
+              <label className="block text-xs font-medium text-slate-700">Announcement Category</label>
               <select
                 value={announcementCategory}
                 onChange={(e) => setAnnouncementCategory(e.target.value)}
@@ -512,7 +493,7 @@ export const NotificationsPage: React.FC = () => {
 
           {/* Subject field */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">Subject</label>
+            <label className="block text-xs font-medium text-slate-700">Subject</label>
             <input
               type="text"
               placeholder="Enter the message subject"
@@ -524,7 +505,7 @@ export const NotificationsPage: React.FC = () => {
 
           {/* Message field */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">Massage</label>
+            <label className="block text-xs font-medium text-slate-700">Massage</label>
             <textarea
               rows={6}
               placeholder="Type your message here..."
@@ -532,7 +513,7 @@ export const NotificationsPage: React.FC = () => {
               onChange={(e) => setMessage(e.target.value)}
               className="w-full border border-slate-200 rounded-lg p-4 text-xs font-semibold text-slate-800 outline-none focus:border-[#006666] resize-none"
             />
-            <div className="flex justify-between items-center text-[10px] font-bold text-slate-400">
+            <div className="flex justify-between items-center text-[11px] font-medium text-slate-400">
               <span>{message.length}/1000 characters</span>
               {activeChannel === 'SMS' && (
                 <span>
@@ -547,7 +528,7 @@ export const NotificationsPage: React.FC = () => {
             <button
               onClick={handleSaveDraft}
               disabled={isSubmitting}
-              className="px-6 py-2 border-2 border-[#006666] hover:border-[#004848] text-[#006666] hover:text-[#004848] text-xs font-bold rounded-lg cursor-pointer transition-colors bg-white disabled:opacity-50 flex items-center gap-1.5"
+              className="px-6 py-2 border-2 border-[#006666] hover:border-[#004848] text-[#006666] hover:text-[#004848] text-xs font-medium rounded-lg cursor-pointer transition-colors bg-white disabled:opacity-50 flex items-center gap-1.5"
             >
               {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>Save Draft</span>
@@ -555,7 +536,7 @@ export const NotificationsPage: React.FC = () => {
             <button
               onClick={handleSend}
               disabled={isSubmitting}
-              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-lg shadow-sm cursor-pointer transition-colors disabled:opacity-50 flex items-center gap-1.5"
+              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-lg shadow-sm cursor-pointer transition-colors disabled:opacity-50 flex items-center gap-1.5"
             >
               {isSubmitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -570,7 +551,7 @@ export const NotificationsPage: React.FC = () => {
 
       {/* History log panel */}
       <div className="space-y-4 pt-6 border-t border-slate-100">
-        <h2 className="text-sm font-bold text-slate-900">{historyTitle}</h2>
+        <h2 className="text-sm font-medium text-slate-900">{historyTitle}</h2>
 
         {/* Filters */}
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -582,9 +563,9 @@ export const NotificationsPage: React.FC = () => {
                   setHistoryTab(tab);
                   setCurrentPage(1);
                 }}
-                className={`px-4 py-1.5 rounded text-xs font-bold border transition-colors ${
+                className={`px-4 py-1.5 rounded text-xs font-medium border transition-colors ${
                   historyTab === tab
-                    ? 'bg-blue-50 text-[#0473b8] border-blue-200 font-extrabold shadow-sm'
+                    ? 'bg-blue-50 text-[#006666] border-blue-200 font-semibold shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -611,7 +592,7 @@ export const NotificationsPage: React.FC = () => {
         {/* Cards Table */}
         <div className="space-y-3">
           {/* Header row */}
-          <div className="grid grid-cols-12 px-4 py-2 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+          <div className="grid grid-cols-12 px-4 py-2 text-[11px] font-semibold text-slate-400">
             <span className="col-span-2">Date/Time</span>
             <span className="col-span-4">Message</span>
             <span className="col-span-2">Recipients</span>
@@ -652,7 +633,7 @@ export const NotificationsPage: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    className="grid grid-cols-12 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm hover:border-[#006666] transition-all text-xs font-bold text-slate-800"
+                    className="grid grid-cols-12 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm hover:border-[#006666] transition-colors text-xs font-medium text-slate-800"
                   >
                     <span className="col-span-2 text-slate-500 font-semibold">{formattedDate}</span>
                     <div className="col-span-4 pr-2 truncate">
@@ -664,13 +645,13 @@ export const NotificationsPage: React.FC = () => {
                         <span>{item.message}</span>
                       )}
                       {item.announcementCategory && (
-                        <span className="ml-2 inline-block px-1.5 py-0.2 bg-teal-50 text-teal-700 text-[10px] rounded font-medium">
+                        <span className="ml-2 inline-block px-1.5 py-0.2 bg-teal-50 text-teal-700 text-[11px] rounded font-medium">
                           {item.announcementCategory}
                         </span>
                       )}
                     </div>
                     <span className="col-span-2 text-slate-500 font-semibold truncate">
-                      {item.recipients || 'All Employees'}
+                      {item.recipients || '—'}
                     </span>
 
                     <div className="col-span-2 flex items-center gap-1.5">
@@ -687,7 +668,7 @@ export const NotificationsPage: React.FC = () => {
                         {item.status === 'SENT' ? 'Send' : 'Draft'}
                       </Badge>
                       {item.status === 'SENT' && (item.failedCount || 0) > 0 && (
-                        <span className="text-[10px] text-amber-600 font-bold">
+                        <span className="text-[11px] text-amber-600 font-medium">
                           ({item.failedCount} failed)
                         </span>
                       )}
@@ -753,9 +734,9 @@ export const NotificationsPage: React.FC = () => {
               <button
                 key={page}
                 onClick={() => setCurrentPage(page)}
-                className={`px-3 py-1 text-xs font-bold border rounded-md transition-colors ${
+                className={`px-3 py-1 text-xs font-medium border rounded-md transition-colors ${
                   currentPage === page
-                    ? 'bg-blue-50 text-[#0473b8] border-blue-200 font-extrabold shadow-sm'
+                    ? 'bg-blue-50 text-[#006666] border-blue-200 font-semibold shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -783,8 +764,8 @@ export const NotificationsPage: React.FC = () => {
                 <Badge variant={selectedNotification.status === 'SENT' ? 'success' : 'neutral'} size="sm">
                   {selectedNotification.status}
                 </Badge>
-                <h3 className="text-sm font-bold text-slate-900">
-                  {selectedNotification.subject || 'Message Details'}
+                <h3 className="text-sm font-medium text-slate-900">
+                  {selectedNotification.subject || '—'}
                 </h3>
               </div>
               <button
@@ -800,16 +781,16 @@ export const NotificationsPage: React.FC = () => {
               {/* Message Summary Card */}
               <div className="bg-slate-50 rounded-lg p-4 space-y-2 border border-slate-200 text-xs">
                 <div className="text-slate-500">
-                  <span className="font-bold text-slate-700">Channel:</span> {selectedNotification.channel}
+                  <span className="font-medium text-slate-700">Channel:</span> {selectedNotification.channel}
                 </div>
                 {selectedNotification.announcementCategory && (
                   <div className="text-slate-500">
-                    <span className="font-bold text-slate-700">Category:</span>{' '}
+                    <span className="font-medium text-slate-700">Category:</span>{' '}
                     {selectedNotification.announcementCategory}
                   </div>
                 )}
                 <div className="text-slate-500">
-                  <span className="font-bold text-slate-700">Message Body:</span>
+                  <span className="font-medium text-slate-700">Message Body:</span>
                   <p className="mt-1 text-slate-900 font-semibold bg-white p-3 rounded border border-slate-200 whitespace-pre-wrap">
                     {selectedNotification.message}
                   </p>
@@ -819,38 +800,38 @@ export const NotificationsPage: React.FC = () => {
               {/* Delivery Statistics Cards */}
               <div className="grid grid-cols-4 gap-3 text-center">
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                  <div className="text-lg font-extrabold text-slate-800">
+                  <div className="text-lg font-semibold text-slate-800">
                     {selectedNotification.totalRecipientsCount || selectedNotification.recipientDeliveries?.length || 0}
                   </div>
-                  <div className="text-[10px] font-bold text-slate-500 uppercase">Total Recipients</div>
+                  <div className="text-[11px] font-medium text-slate-500">Total Recipients</div>
                 </div>
                 <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-                  <div className="text-lg font-extrabold text-emerald-700">
+                  <div className="text-lg font-semibold text-emerald-700">
                     {selectedNotification.sentCount || 0}
                   </div>
-                  <div className="text-[10px] font-bold text-emerald-600 uppercase">Sent / Delivered</div>
+                  <div className="text-[11px] font-medium text-emerald-600">Sent / Delivered</div>
                 </div>
                 <div className="p-3 bg-rose-50 rounded-lg border border-rose-200">
-                  <div className="text-lg font-extrabold text-rose-700">
+                  <div className="text-lg font-semibold text-rose-700">
                     {selectedNotification.failedCount || 0}
                   </div>
-                  <div className="text-[10px] font-bold text-rose-600 uppercase">Failed</div>
+                  <div className="text-[11px] font-medium text-rose-600">Failed</div>
                 </div>
                 <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
-                  <div className="text-lg font-extrabold text-blue-700">
+                  <div className="text-lg font-semibold text-blue-700">
                     {selectedNotification.readCount || 0}
                   </div>
-                  <div className="text-[10px] font-bold text-blue-600 uppercase">Read</div>
+                  <div className="text-[11px] font-medium text-blue-600">Read</div>
                 </div>
               </div>
 
               {/* Individual Recipient Deliveries Roster */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-slate-800">Individual Recipient Statuses</h4>
+                <h4 className="text-xs font-medium text-slate-800">Individual Recipient Statuses</h4>
                 <div className="border border-slate-200 rounded-lg overflow-hidden">
                   <div className="max-h-60 overflow-y-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50 text-[10px] font-bold uppercase text-slate-500 border-b border-slate-200 sticky top-0">
+                      <thead className="bg-slate-50 text-[11px] font-medium text-slate-500 border-b border-slate-200 sticky top-0">
                         <tr>
                           <th className="px-3 py-2">Recipient</th>
                           <th className="px-3 py-2">Department</th>
@@ -870,14 +851,14 @@ export const NotificationsPage: React.FC = () => {
                         ) : (
                           selectedNotification.recipientDeliveries.map((delivery, idx) => (
                             <tr key={idx} className="hover:bg-slate-50">
-                              <td className="px-3 py-2 font-bold text-slate-900">{delivery.name}</td>
+                              <td className="px-3 py-2 font-medium text-slate-900">{delivery.name}</td>
                               <td className="px-3 py-2 text-slate-600">{delivery.department}</td>
                               <td className="px-3 py-2 text-slate-500 font-mono text-[11px]">
                                 {delivery.contactAddress || '-'}
                               </td>
                               <td className="px-3 py-2">
                                 <span
-                                  className={`inline-block px-2 py-0.5 text-[10px] font-bold rounded ${
+                                  className={`inline-block px-2 py-0.5 text-[11px] font-medium rounded ${
                                     delivery.status === 'SENT' || delivery.status === 'DELIVERED'
                                       ? 'bg-emerald-100 text-emerald-800'
                                       : delivery.status === 'READ'
@@ -916,7 +897,7 @@ export const NotificationsPage: React.FC = () => {
                   <button
                     onClick={() => handleRetry(selectedNotification)}
                     disabled={isRetrying}
-                    className="px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                    className="px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors disabled:opacity-50"
                   >
                     {isRetrying ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -929,7 +910,7 @@ export const NotificationsPage: React.FC = () => {
               </div>
               <button
                 onClick={() => setSelectedNotification(null)}
-                className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-lg transition-colors"
+                className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium rounded-lg transition-colors"
               >
                 Close
               </button>

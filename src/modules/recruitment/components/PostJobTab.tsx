@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ChevronDown, ExternalLink, Send, FileText, Loader2, RefreshCw } from 'lucide-react';
+import { ChevronDown, ExternalLink, Send, FileText, Loader2 } from 'lucide-react';
 import { useToast } from '../../../hooks/useToast';
 import { recruitmentService } from '../../../services/recruitmentService';
+import { openSafeUrl } from '../../../utils/safeUrl';
 
 export const PostJobTab: React.FC = () => {
   const toast = useToast();
@@ -40,11 +41,11 @@ export const PostJobTab: React.FC = () => {
   const handlePostJob = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!postJobTitle.trim()) {
-      toast.error('Job Title is required!');
+      toast.error('Job Title is required');
       return;
     }
     if (!postDept.trim()) {
-      toast.error('Department is required!');
+      toast.error('Department is required');
       return;
     }
 
@@ -96,7 +97,7 @@ export const PostJobTab: React.FC = () => {
 
   const handleSaveDraft = async () => {
     if (!postJobTitle.trim()) {
-      toast.error('Job Title is required to save a draft!');
+      toast.error('Job Title is required to save a draft');
       return;
     }
 
@@ -148,7 +149,7 @@ export const PostJobTab: React.FC = () => {
 
   const handleViewInLetsGetIn = () => {
     if (lastCreatedJob && lastCreatedJob.status === 'Published' && lastCreatedJob.liveUrl) {
-      window.open(lastCreatedJob.liveUrl, '_blank');
+      openSafeUrl(lastCreatedJob.liveUrl);
       toast.success('Opening job posting preview on LetsGetIn Portal...');
       return;
     }
@@ -166,7 +167,7 @@ export const PostJobTab: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="mb-2 select-none flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 m-0">Post a New Job</h1>
+          <h1 className="text-xl font-medium text-slate-900 m-0">Post a New Job</h1>
           <p className="text-xs text-slate-500 mt-1 font-normal">Create and publish your job posting to LetsGetIn with automated Vacancy synchronization</p>
         </div>
         {lastCreatedJob && (
@@ -179,9 +180,9 @@ export const PostJobTab: React.FC = () => {
       <form onSubmit={handlePostJob} className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
         {/* Basic Info */}
         <div className="space-y-4 pt-1">
-          <span className="block text-xs font-bold text-slate-400 uppercase tracking-wider">Basic Information</span>
+          <span className="block text-xs font-medium text-slate-400">Basic Information</span>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-700">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
             <div className="md:col-span-2">
               <label className="block mb-1.5">Job Title *</label>
               <input
@@ -195,14 +196,14 @@ export const PostJobTab: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-700">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
             <div>
               <label className="block mb-1.5">Minimum Salary</label>
               <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="bg-transparent border-none outline-none text-slate-800 text-xs font-bold px-2 py-2"
+                  className="bg-transparent border-none outline-none text-slate-800 text-xs font-medium px-2 py-2"
                 >
                   <option value="USD">USD</option>
                   <option value="INR">INR</option>
@@ -226,7 +227,7 @@ export const PostJobTab: React.FC = () => {
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="bg-transparent border-none outline-none text-slate-800 text-xs font-bold px-2 py-2"
+                  className="bg-transparent border-none outline-none text-slate-800 text-xs font-medium px-2 py-2"
                 >
                   <option value="USD">USD</option>
                   <option value="INR">INR</option>
@@ -245,7 +246,7 @@ export const PostJobTab: React.FC = () => {
             </div>
           </div>
 
-          <div className="max-w-md text-xs font-bold text-slate-700">
+          <div className="max-w-md text-xs font-medium text-slate-700">
             <label className="block mb-1.5">Employment Type</label>
             <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
               <select
@@ -267,9 +268,9 @@ export const PostJobTab: React.FC = () => {
 
         {/* Job Description */}
         <div className="space-y-4 pt-4 border-t border-slate-100">
-          <span className="block text-xs font-bold text-slate-400 uppercase tracking-wider">Job Description &amp; Details</span>
+          <span className="block text-xs font-medium text-slate-400">Job Description &amp; Details</span>
 
-          <div className="text-xs font-bold text-slate-700">
+          <div className="text-xs font-medium text-slate-700">
             <label className="block mb-1.5">Description</label>
             <textarea
               rows={5}
@@ -279,7 +280,7 @@ export const PostJobTab: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-700">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
             <div className="md:col-span-2">
               <label className="block mb-1.5">Location</label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -309,7 +310,7 @@ export const PostJobTab: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-700">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
             <div>
               <label className="block mb-1.5">Experience Level</label>
               <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
@@ -353,7 +354,7 @@ export const PostJobTab: React.FC = () => {
             </div>
           </div>
 
-          <div className="text-xs font-bold text-slate-700">
+          <div className="text-xs font-medium text-slate-700">
             <label className="block mb-1.5">Required Skills</label>
             <textarea
               rows={3}
@@ -364,7 +365,7 @@ export const PostJobTab: React.FC = () => {
             />
           </div>
 
-          <div className="text-xs font-bold text-slate-700">
+          <div className="text-xs font-medium text-slate-700">
             <label className="block mb-1.5">Required Qualifications</label>
             <input
               type="text"
@@ -385,7 +386,7 @@ export const PostJobTab: React.FC = () => {
               toast.info('Job form cleared');
             }}
             disabled={isSubmitting || isDrafting}
-            className="px-5 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition-all cursor-pointer shadow-xs disabled:opacity-50"
+            className="px-5 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-xl transition-colors cursor-pointer shadow-xs disabled:opacity-50"
           >
             Cancel
           </button>
@@ -394,7 +395,7 @@ export const PostJobTab: React.FC = () => {
             type="button"
             onClick={handleSaveDraft}
             disabled={isSubmitting || isDrafting}
-            className="flex items-center gap-2 px-5 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition-all cursor-pointer shadow-xs disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-xl transition-colors cursor-pointer shadow-xs disabled:opacity-50"
           >
             {isDrafting ? <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-600" /> : <FileText className="h-3.5 w-3.5 text-slate-600" />}
             <span>Save as Draft</span>
@@ -403,7 +404,7 @@ export const PostJobTab: React.FC = () => {
           <button
             type="button"
             onClick={handleViewInLetsGetIn}
-            className="flex items-center gap-2 px-5 py-2.5 border border-emerald-500/40 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-xl transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-2 px-5 py-2.5 border border-emerald-500/40 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium rounded-xl transition-colors cursor-pointer shadow-xs"
           >
             <ExternalLink className="h-3.5 w-3.5 text-emerald-600" />
             <span>View in LetsGetIn</span>
@@ -412,7 +413,7 @@ export const PostJobTab: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting || isDrafting}
-            className="flex items-center gap-2 px-6 py-2.5 bg-[#004848] hover:bg-[#003838] text-white text-xs font-bold rounded-xl shadow-sm transition-all cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-2 px-6 py-2.5 bg-[#004848] hover:bg-[#003838] text-white text-xs font-medium rounded-xl shadow-sm transition-colors cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
             <span>Post a Job</span>

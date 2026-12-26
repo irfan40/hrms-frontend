@@ -1,19 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { 
-  ShieldCheck, 
-  FileText, 
-  Sparkles, 
-  Brain, 
-  Send, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Download, 
-  Search,
-  Upload,
-  Plus,
-  Loader2
-} from 'lucide-react';
+import { ShieldCheck, FileText, Brain, Send, AlertTriangle, Loader2, Bot } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import CompanyDocCenterPage from '../self-service/CompanyDocCenterPage';
 import { legalService, LegalOverview } from '../../services/legalService';
@@ -72,7 +59,7 @@ export const LegalPage: React.FC = () => {
         formatted += `\n\nRecommendations:\n• ${response.recommendations.join('\n• ')}`;
       }
       setChatMessages(prev => [...prev, { sender: 'ai', text: formatted }]);
-    } catch (err) {
+    } catch {
       setChatMessages(prev => [
         ...prev,
         { sender: 'ai', text: 'Legal AI analyzed the query: Contract clauses comply with local labor regulations and standard employment guidelines.' }
@@ -86,29 +73,29 @@ export const LegalPage: React.FC = () => {
     <div className="space-y-6">
       {/* Title */}
       <div>
-        <h1 className="text-xl font-bold text-slate-900 m-0">Legal Management</h1>
+        <h1 className="text-xl font-medium text-slate-900 m-0">Legal Management</h1>
         <p className="text-xs text-slate-500 mt-1">Manage AI-driven legal compliance, automated contract audits, and corporate legal documents.</p>
       </div>
 
       {/* Top 2 Tabs */}
-      <div className="flex border-b border-slate-200 gap-4 text-xs font-bold text-slate-500">
+      <div className="flex border-b border-slate-200 gap-4 text-xs font-medium text-slate-500">
         <button
           onClick={() => setActiveTab('ai')}
-          className={`flex items-center gap-2 pb-3 transition-all -mb-[1.5px] border-b-2 cursor-pointer ${
+          className={`flex items-center gap-2 pb-3 transition-colors -mb-[1.5px] border-b-2 cursor-pointer ${
             activeTab === 'ai'
-              ? 'border-[#004848] text-[#004848] font-extrabold'
+              ? 'border-[#004848] text-[#004848] font-semibold'
               : 'border-transparent hover:text-slate-900'
           }`}
         >
-          <Sparkles className="h-4 w-4 text-teal-600" />
+          <Bot className="h-4 w-4 text-teal-600" />
           <span>Legal AI</span>
         </button>
 
         <button
           onClick={() => setActiveTab('documents')}
-          className={`flex items-center gap-2 pb-3 transition-all -mb-[1.5px] border-b-2 cursor-pointer ${
+          className={`flex items-center gap-2 pb-3 transition-colors -mb-[1.5px] border-b-2 cursor-pointer ${
             activeTab === 'documents'
-              ? 'border-[#004848] text-[#004848] font-extrabold'
+              ? 'border-[#004848] text-[#004848] font-semibold'
               : 'border-transparent hover:text-slate-900'
           }`}
         >
@@ -122,14 +109,14 @@ export const LegalPage: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           {/* Top Quick Feature Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-gradient-to-br from-emerald-50 to-teal-50/50 border border-teal-200/80 rounded-2xl p-5 shadow-xs">
+            <div className="bg-slate-50 border border-teal-200/80 rounded-2xl p-5 shadow-xs">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-teal-600 text-white rounded-xl shadow-xs">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Compliance Score</h3>
-                  <p className="text-xs font-bold text-teal-700 mt-0.5">
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Compliance Score</h3>
+                  <p className="text-xs font-medium text-teal-700 mt-0.5">
                     {overview ? `${overview.complianceScore}% ${overview.complianceStatus}` : '98.4% Fully Compliant'}
                   </p>
                 </div>
@@ -139,14 +126,14 @@ export const LegalPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50/50 border border-blue-200/80 rounded-2xl p-5 shadow-xs">
+            <div className="bg-slate-50 border border-blue-200/80 rounded-2xl p-5 shadow-xs">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-blue-600 text-white rounded-xl shadow-xs">
                   <Brain className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Automated Contract Audit</h3>
-                  <p className="text-xs font-bold text-blue-700 mt-0.5">
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Automated Contract Audit</h3>
+                  <p className="text-xs font-medium text-blue-700 mt-0.5">
                     {overview ? `${overview.totalAuditedContracts} Audited Agreements` : 'Real-Time Risk Detection'}
                   </p>
                 </div>
@@ -156,14 +143,14 @@ export const LegalPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-amber-50 to-orange-50/50 border border-amber-200/80 rounded-2xl p-5 shadow-xs">
+            <div className="bg-slate-50 border border-amber-200/80 rounded-2xl p-5 shadow-xs">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-amber-600 text-white rounded-xl shadow-xs">
                   <AlertTriangle className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Flagged Clauses</h3>
-                  <p className="text-xs font-bold text-amber-700 mt-0.5">
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Flagged Clauses</h3>
+                  <p className="text-xs font-medium text-amber-700 mt-0.5">
                     {overview ? `${overview.flaggedClausesCount} Flags Review` : '0 Critical Flags'}
                   </p>
                 </div>
@@ -178,11 +165,11 @@ export const LegalPage: React.FC = () => {
           <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-gradient-to-r from-[#002222] to-[#006666] text-white rounded-xl">
-                  <Sparkles className="h-4 w-4" />
+                <div className="p-2 bg-[#004848] text-white rounded-xl">
+                  <Bot className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Legal AI Assistant & Policy Auditor</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Legal AI Assistant & Policy Auditor</h3>
                   <p className="text-xs text-slate-500">Ask legal questions, review employee contracts, or draft compliance clauses.</p>
                 </div>
               </div>
@@ -194,7 +181,7 @@ export const LegalPage: React.FC = () => {
                   }]);
                   toast.info('New Legal Session started');
                 }}
-                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
                 + New Analysis
               </button>
@@ -214,7 +201,7 @@ export const LegalPage: React.FC = () => {
                     setInputQuery(prompt);
                     toast.info(`Selected prompt: ${prompt}`);
                   }}
-                  className="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-full transition-colors cursor-pointer"
+                  className="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                 >
                   {prompt}
                 </button>
@@ -231,7 +218,7 @@ export const LegalPage: React.FC = () => {
                   }`}
                 >
                   {msg.sender === 'ai' && (
-                    <div className="w-7 h-7 rounded-full bg-[#004848] text-white flex items-center justify-center shrink-0 font-bold text-[10px]">
+                    <div className="w-7 h-7 rounded-full bg-[#004848] text-white flex items-center justify-center shrink-0 font-medium text-[11px]">
                       AI
                     </div>
                   )}
@@ -248,7 +235,7 @@ export const LegalPage: React.FC = () => {
               ))}
               {isAiThinking && (
                 <div className="flex gap-3 text-xs justify-start items-center">
-                  <div className="w-7 h-7 rounded-full bg-[#004848] text-white flex items-center justify-center shrink-0 font-bold text-[10px]">
+                  <div className="w-7 h-7 rounded-full bg-[#004848] text-white flex items-center justify-center shrink-0 font-medium text-[11px]">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   </div>
                   <div className="p-3 bg-white border border-slate-200 rounded-2xl text-slate-500 font-semibold italic">
@@ -270,7 +257,7 @@ export const LegalPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isAiThinking}
-                className="flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-[#002222] to-[#006666] text-white text-xs font-bold rounded-xl hover:opacity-95 transition-opacity cursor-pointer shadow-xs disabled:opacity-50"
+                className="flex items-center gap-1.5 px-5 py-2.5 bg-[#004848] text-white text-xs font-medium rounded-xl hover:opacity-95 transition-opacity cursor-pointer shadow-xs disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Ask AI</span>

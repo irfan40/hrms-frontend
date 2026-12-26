@@ -14,15 +14,15 @@ const PROFILE_URL = `${API_BASE}/profile`
 // Helper – normalise a raw backend record to a UserProfile shape
 function normaliseProfile(raw: any): UserProfile {
   return {
-    id: raw.id || raw._id || 'usr_1',
-    name: raw.name || 'Alex Morgan',
-    nickname: raw.nickname || 'Alex',
-    email: raw.email || 'alex.morgan@example.com',
-    phone: raw.phone || '+1 (555) 019-2834',
-    avatarText: raw.avatarText || (raw.name ? raw.name.charAt(0).toUpperCase() : 'A'),
-    birthday: raw.birthday || 'October 14, 1994',
-    gender: raw.gender || 'Rather not say',
-    passwordLastChanged: raw.passwordLastChanged || 'Aug 8, 2023',
+    id: raw.id || raw._id || '',
+    name: raw.name || '',
+    nickname: raw.nickname || '',
+    email: raw.email || '',
+    phone: raw.phone || '',
+    avatarText: raw.avatarText || (raw.name ? raw.name.charAt(0).toUpperCase() : '?'),
+    birthday: raw.birthday || '',
+    gender: raw.gender || '',
+    passwordLastChanged: raw.passwordLastChanged || '',
   }
 }
 
@@ -30,15 +30,10 @@ class UserService {
   // ─── Profile ─────────────────────────────────────────────────────────────
 
   async getUserProfile(): Promise<UserProfile> {
-    try {
-      const res = await fetch(`${PROFILE_URL}`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const json = await res.json()
-      return normaliseProfile(json.data)
-    } catch (err) {
-      console.warn('[userService] getUserProfile fallback (backend unreachable):', err)
-      return normaliseProfile({})
-    }
+    const res = await fetch(`${PROFILE_URL}`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const json = await res.json()
+    return normaliseProfile(json.data)
   }
 
   async updateUserProfile(updates: Partial<UserProfile>): Promise<UserProfile> {
@@ -70,27 +65,19 @@ class UserService {
   // ─── Storage ─────────────────────────────────────────────────────────────
 
   async getStorageUsage(): Promise<StorageUsage> {
-    try {
-      const res = await fetch(`${PROFILE_URL}/storage`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const json = await res.json()
-      return json.data as StorageUsage
-    } catch {
-      return { usedGb: 0.68, totalGb: 15, usedPercentage: 4 }
-    }
+    const res = await fetch(`${PROFILE_URL}/storage`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const json = await res.json()
+    return json.data as StorageUsage
   }
 
   // ─── Security ─────────────────────────────────────────────────────────────
 
   async getSecurityIssues(): Promise<SecurityIssue[]> {
-    try {
-      const res = await fetch(`${PROFILE_URL}/security`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const json = await res.json()
-      return (json.data?.issues || []) as SecurityIssue[]
-    } catch {
-      return [{ id: 'sec_1', title: '2-Step Verification disabled', description: 'Add an extra layer of security.', severity: 'medium' }]
-    }
+    const res = await fetch(`${PROFILE_URL}/security`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const json = await res.json()
+    return (json.data?.issues || []) as SecurityIssue[]
   }
 
   async getSecuritySettings(): Promise<{ twoStepVerification: boolean; lessSecureApps: boolean; phoneSignIn: boolean }> {
@@ -123,18 +110,10 @@ class UserService {
   // ─── Activity Controls / Preferences ─────────────────────────────────────
 
   async getActivityControls(): Promise<ActivityControl[]> {
-    try {
-      const res = await fetch(`${PROFILE_URL}/preferences`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const json = await res.json()
-      return (json.data?.activityControls || []) as ActivityControl[]
-    } catch {
-      return [
-        { id: 'act_1', title: 'Web & App Activity', status: 'On' },
-        { id: 'act_2', title: 'Location History', status: 'On' },
-        { id: 'act_3', title: 'Usage History', status: 'On' },
-      ]
-    }
+    const res = await fetch(`${PROFILE_URL}/preferences`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const json = await res.json()
+    return (json.data?.activityControls || []) as ActivityControl[]
   }
 
   async updateActivityControls(activityControls: ActivityControl[]): Promise<void> {
@@ -152,51 +131,28 @@ class UserService {
   // ─── Contacts ─────────────────────────────────────────────────────────────
 
   async getContacts(): Promise<ContactItem[]> {
-    try {
-      const res = await fetch(`${PROFILE_URL}/contacts`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const json = await res.json()
-      return (json.data || []) as ContactItem[]
-    } catch {
-      return [
-        { id: 'c_1', name: 'Sarah Connor', email: 'sarah@example.com', avatarText: 'S' },
-        { id: 'c_2', name: 'John Doe', email: 'john@example.com', avatarText: 'J' },
-        { id: 'c_3', name: 'Emma Watson', email: 'emma@example.com', avatarText: 'E' },
-      ]
-    }
+    const res = await fetch(`${PROFILE_URL}/contacts`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const json = await res.json()
+    return (json.data || []) as ContactItem[]
   }
 
   // ─── Subscriptions ────────────────────────────────────────────────────────
 
   async getSubscriptions(): Promise<SubscriptionItem[]> {
-    try {
-      const res = await fetch(`${PROFILE_URL}/subscriptions`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const json = await res.json()
-      return (json.data || []) as SubscriptionItem[]
-    } catch {
-      return [
-        { id: 'sub_1', title: 'HRMS Storage Plus', description: '100 GB Cloud Storage', cost: '$1.99/mo', status: 'Active' },
-        { id: 'sub_2', title: 'HRMS Security Pass', description: 'Advanced protection suite', cost: '$4.99/mo', status: 'Active' },
-      ]
-    }
+    const res = await fetch(`${PROFILE_URL}/subscriptions`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const json = await res.json()
+    return (json.data || []) as SubscriptionItem[]
   }
 
   // ─── Help Articles ────────────────────────────────────────────────────────
 
   async getHelpArticles(): Promise<HelpArticle[]> {
-    try {
-      const res = await fetch(`${PROFILE_URL}/help`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const json = await res.json()
-      return (json.data || []) as HelpArticle[]
-    } catch {
-      return [
-        { id: 'h_1', title: 'See and control the data in your account', category: 'Privacy' },
-        { id: 'h_2', title: 'Manage your HRMS settings', category: 'Account' },
-        { id: 'h_3', title: 'Secure an account that has suspicious activity', category: 'Security' },
-      ]
-    }
+    const res = await fetch(`${PROFILE_URL}/help`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const json = await res.json()
+    return (json.data || []) as HelpArticle[]
   }
 }
 

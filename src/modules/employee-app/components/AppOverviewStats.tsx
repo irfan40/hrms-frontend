@@ -1,15 +1,5 @@
 import React from 'react';
-import { 
-  Users, 
-  Smartphone, 
-  CheckCircle2, 
-  AlertCircle, 
-  Fingerprint, 
-  Bell, 
-  Inbox, 
-  ShieldAlert,
-  ArrowUpRight
-} from 'lucide-react';
+import { Users, Smartphone, AlertCircle, Fingerprint, Bell, Inbox, ShieldAlert, ArrowUpRight } from 'lucide-react';
 import { EmployeeAppStats } from '../../../types/employeeApp.types';
 
 interface AppOverviewStatsProps {
@@ -21,7 +11,7 @@ interface AppOverviewStatsProps {
 export const AppOverviewStats: React.FC<AppOverviewStatsProps> = ({ stats, loading, onNavigateTab }) => {
   if (loading && !stats) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((n) => (
           <div key={`stat-skeleton-${n}`} className="h-28 bg-slate-100 rounded-2xl border border-slate-200" />
         ))}
@@ -99,23 +89,23 @@ export const AppOverviewStats: React.FC<AppOverviewStatsProps> = ({ stats, loadi
             <div
               key={card.id}
               onClick={() => onNavigateTab(card.tab)}
-              className={`p-4 rounded-2xl bg-gradient-to-br ${card.color} border shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer group relative overflow-hidden`}
+              className={`p-4 rounded-2xl bg-[#004848] ${card.color} border shadow-xs transition-colors duration-200 cursor-pointer group relative overflow-hidden`}
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{card.title}</p>
-                  <h3 className="text-2xl font-bold text-slate-900 mt-1">{card.value}</h3>
+                  <p className="text-xs font-semibold text-slate-500">{card.title}</p>
+                  <h3 className="text-2xl font-medium text-slate-900 mt-1">{card.value}</h3>
                   <p className="text-xs text-slate-600 mt-0.5 flex items-center gap-1 font-medium">
                     {card.subtext}
                   </p>
                 </div>
-                <div className={`p-2.5 rounded-xl ${card.iconBg} transition-transform group-hover:scale-105`}>
+                <div className={`p-2.5 rounded-xl ${card.iconBg} transition-transform`}>
                   <Icon className="w-5 h-5" />
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-end">
                 <span className="text-[11px] font-semibold text-slate-500 group-hover:text-slate-900 flex items-center gap-0.5">
-                  Manage <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  Manage <ArrowUpRight className="w-3 h-3 transition-transform" />
                 </span>
               </div>
             </div>
@@ -132,14 +122,14 @@ export const AppOverviewStats: React.FC<AppOverviewStatsProps> = ({ stats, loadi
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-500">Device Platform Spread</p>
-              <p className="text-sm font-bold text-slate-800 mt-0.5">
+              <p className="text-sm font-medium text-slate-800 mt-0.5">
                 iOS: <span className="text-teal-700">{s.iosCount}</span> &bull; Android: <span className="text-teal-700">{s.androidCount}</span> &bull; Web: <span className="text-teal-700">{s.webCount}</span>
               </p>
             </div>
           </div>
           <button
             onClick={() => onNavigateTab('users')}
-            className="text-xs font-bold text-[#006666] hover:text-[#004848] transition-colors"
+            className="text-xs font-medium text-[#006666] hover:text-[#004848] transition-colors"
           >
             View
           </button>
@@ -152,14 +142,14 @@ export const AppOverviewStats: React.FC<AppOverviewStatsProps> = ({ stats, loadi
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-500">Pending Activations</p>
-              <p className="text-sm font-bold text-slate-800 mt-0.5">
+              <p className="text-sm font-medium text-slate-800 mt-0.5">
                 {s.pendingActivations} users awaiting first mobile login
               </p>
             </div>
           </div>
           <button
             onClick={() => onNavigateTab('access')}
-            className="text-xs font-bold text-[#006666] hover:text-[#004848] transition-colors"
+            className="text-xs font-medium text-[#006666] hover:text-[#004848] transition-colors"
           >
             Review
           </button>
@@ -172,14 +162,14 @@ export const AppOverviewStats: React.FC<AppOverviewStatsProps> = ({ stats, loadi
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-500">Suspended / Locked</p>
-              <p className="text-sm font-bold text-slate-800 mt-0.5">
+              <p className="text-sm font-medium text-slate-800 mt-0.5">
                 {s.suspendedUsers} accounts restricted
               </p>
             </div>
           </div>
           <button
             onClick={() => onNavigateTab('access')}
-            className="text-xs font-bold text-[#006666] hover:text-[#004848] transition-colors"
+            className="text-xs font-medium text-[#006666] hover:text-[#004848] transition-colors"
           >
             Unlock
           </button>

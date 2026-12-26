@@ -1,22 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Home, Calendar, Baby, Users, DollarSign, Receipt,
-  Plus, RefreshCw, Loader2, X, Check, Clock, AlertCircle,
-  Building, HeartHandshake, CheckCircle2, ShieldAlert
-} from 'lucide-react';
+import { Home, Baby, Receipt, Plus, RefreshCw, Loader2, X, Check, Building, HeartHandshake } from 'lucide-react';
 import { useWellness } from '../../hooks/useWellness';
-import {
-  FringeClaim,
-  FringeCategory,
-  FringeClaimStatus,
-  ScheduleType,
-  ScheduleChangeRequest,
-  PaidLeaveRequest,
-  AccommodationRequest,
-  ChildCareRequest,
-  FamilyEvent,
-  FamilySupportRequest
-} from '../../types/wellness.types';
+import { FringeClaim, FringeCategory, FringeClaimStatus, ScheduleType, ScheduleChangeRequest, PaidLeaveRequest, AccommodationRequest, FamilyEvent, FamilySupportRequest } from '../../types/wellness.types';
 
 type WorkplaceTab = 'flexi' | 'leave' | 'care' | 'family' | 'fringe';
 
@@ -179,21 +164,21 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] rounded-2xl p-6 text-white shadow-md">
+      <div className="page-banner">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-medium mb-2">
               <Home className="h-3.5 w-3.5 text-teal-300" />
               <span>Workplace & Life Balance</span>
             </div>
-            <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">Workplace Life Balance</h1>
+            <h1 className="text-xl md:text-2xl font-semibold text-white m-0">Workplace Life Balance</h1>
             <p className="text-xs text-teal-100/80 mt-1">Flexible work scheduling, sabbatical packages, dormitory & daycare assistance, family support, and fringe reimbursements.</p>
           </div>
           <div className="flex items-center gap-2.5">
             <button
               onClick={fetchWorkplace}
               disabled={workplaceLoading}
-              className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-bold text-white transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-medium text-white transition-colors cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${workplaceLoading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -201,7 +186,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
             {activeTab === 'flexi' && (
               <button
                 onClick={() => setShowScheduleModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Change Schedule</span>
@@ -210,7 +195,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
             {activeTab === 'leave' && (
               <button
                 onClick={() => setShowLeaveModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Request Leave</span>
@@ -220,14 +205,14 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowAccommodationModal(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-bold text-white transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-medium text-white transition-colors cursor-pointer"
                 >
                   <Building className="h-3.5 w-3.5" />
                   <span>Request Dormitory</span>
                 </button>
                 <button
                   onClick={() => setShowChildcareModal(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
                 >
                   <Baby className="h-3.5 w-3.5" />
                   <span>Childcare Stipend</span>
@@ -238,14 +223,14 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowEventModal(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-bold text-white transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-medium text-white transition-colors cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Create Event</span>
                 </button>
                 <button
                   onClick={() => setShowSupportModal(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
                 >
                   <HeartHandshake className="h-3.5 w-3.5" />
                   <span>Family Support</span>
@@ -255,7 +240,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
             {activeTab === 'fringe' && (
               <button
                 onClick={() => setShowFringeModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Submit Claim</span>
@@ -287,15 +272,15 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as WorkplaceTab)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer flex items-center gap-1.5 ${
+                className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer flex items-center gap-1.5 ${
                   activeTab === tab.id
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
                 {tab.label}
                 {tab.count !== undefined && tab.count > 0 && (
-                  <span className={`px-1.5 rounded-full text-[10px] font-extrabold ${activeTab === tab.id ? 'bg-white/20' : 'bg-slate-100 text-slate-600'}`}>
+                  <span className={`px-1.5 rounded-lg text-[11px] font-semibold ${activeTab === tab.id ? 'bg-white/20' : 'bg-slate-100 text-slate-600'}`}>
                     {tab.count}
                   </span>
                 )}
@@ -309,17 +294,17 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 m-0">Hybrid Work Schedule Agreement</h3>
+                    <h3 className="text-sm font-medium text-slate-900 m-0">Hybrid Work Schedule Agreement</h3>
                     <p className="text-xs text-slate-500 mt-0.5">Formal workplace scheduling parameters and flexible work hours.</p>
                   </div>
-                  <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-extrabold">
+                  <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold">
                     {workplace.workScheduleType} ({workplace.officeDaysPerWeek} Days Office)
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                    <span className="text-xs font-bold text-slate-500">Core Hours</span>
-                    <div className="text-base font-bold text-slate-900">
+                    <span className="text-xs font-medium text-slate-500">Core Hours</span>
+                    <div className="text-base font-medium text-slate-900">
                       {workplace.coreHoursStart} AM - {workplace.coreHoursEnd} PM
                     </div>
                     <span className="text-[11px] text-teal-600 font-semibold">
@@ -327,8 +312,8 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                     </span>
                   </div>
                   <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1">
-                    <span className="text-xs font-bold text-slate-500">Remote Work Location</span>
-                    <div className="text-base font-bold text-slate-900">{workplace.remoteWorkLocation || 'Verified Home Office'}</div>
+                    <span className="text-xs font-medium text-slate-500">Remote Work Location</span>
+                    <div className="text-base font-medium text-slate-900">{workplace.remoteWorkLocation || '—'}</div>
                     <span className="text-[11px] text-teal-600 font-semibold">Broadband compliance verified</span>
                   </div>
                 </div>
@@ -337,7 +322,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               {/* Schedule Change Requests List */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Schedule Modification Requests</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Schedule Modification Requests</h3>
                   <span className="text-xs text-slate-500 font-semibold">{workplace.scheduleChangeRequests?.length || 0} Requests</span>
                 </div>
                 {(!workplace.scheduleChangeRequests || workplace.scheduleChangeRequests.length === 0) ? (
@@ -350,8 +335,8 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                         <div key={reqId || idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3">
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <h4 className="text-xs font-bold text-slate-900 m-0">Requested: {req.requestedSchedule}</h4>
-                              <span className="text-[10px] text-slate-500 font-semibold">{req.requestDate}</span>
+                              <h4 className="text-xs font-medium text-slate-900 m-0">Requested: {req.requestedSchedule}</h4>
+                              <span className="text-[11px] text-slate-500 font-semibold">{req.requestDate}</span>
                             </div>
                             <p className="text-[11px] text-slate-600">
                               Office Days: {req.officeDays} • Remote Days: {req.remoteDays} • Core Hours: {req.coreHours}
@@ -359,7 +344,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                             <p className="text-[11px] text-slate-500 italic">Reason: {req.reason}</p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                            <span className={`px-2.5 py-0.5 rounded-sm text-xs font-semibold border ${
                               req.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                               req.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' :
                               'bg-amber-50 text-amber-700 border-amber-200'
@@ -368,13 +353,13 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => reviewScheduleChange(reqId, 'Approved')}
-                                  className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold cursor-pointer transition-all"
+                                  className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-medium cursor-pointer transition-colors"
                                 >
                                   Approve
                                 </button>
                                 <button
                                   onClick={() => reviewScheduleChange(reqId, 'Rejected')}
-                                  className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 rounded text-xs font-bold cursor-pointer transition-all"
+                                  className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 rounded text-xs font-medium cursor-pointer transition-colors"
                                 >
                                   Reject
                                 </button>
@@ -394,16 +379,16 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
           {activeTab === 'leave' && (
             <div className="space-y-6">
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-                <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-100 pb-3">Special Wellness & Paid Leave Allowances</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-100 pb-3">Special Wellness & Paid Leave Allowances</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1 hover:shadow-sm transition-shadow">
-                    <span className="text-xs font-bold text-slate-500">Sabbatical Leave Balance</span>
-                    <div className="text-xl font-extrabold text-slate-900">{workplace.sabbaticalLeaveWeeks} Weeks Paid</div>
+                    <span className="text-xs font-medium text-slate-500">Sabbatical Leave Balance</span>
+                    <div className="text-xl font-semibold text-slate-900">{workplace.sabbaticalLeaveWeeks} Weeks Paid</div>
                     <span className="text-[11px] text-teal-600 font-semibold">Eligible after 3 years continuous tenure</span>
                   </div>
                   <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-2 hover:shadow-sm transition-shadow">
-                    <span className="text-xs font-bold text-slate-500">Wellness & Mental Recharge Days</span>
-                    <div className="text-xl font-extrabold text-slate-900">{wellnessDaysRemaining} of {workplace.wellnessDaysTotal} Days Remaining</div>
+                    <span className="text-xs font-medium text-slate-500">Wellness & Mental Recharge Days</span>
+                    <div className="text-xl font-semibold text-slate-900">{wellnessDaysRemaining} of {workplace.wellnessDaysTotal} Days Remaining</div>
                     <div className="w-full bg-slate-200 rounded-full h-1.5">
                       <div
                         className="bg-teal-500 h-1.5 rounded-full"
@@ -413,8 +398,8 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                     <span className="text-[11px] text-emerald-600 font-semibold">Fully paid mental wellness days</span>
                   </div>
                   <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-1 hover:shadow-sm transition-shadow">
-                    <span className="text-xs font-bold text-slate-500">Parental Bonding Package</span>
-                    <div className="text-xl font-extrabold text-slate-900">{workplace.parentalLeaveWeeks} Weeks Paid</div>
+                    <span className="text-xs font-medium text-slate-500">Parental Bonding Package</span>
+                    <div className="text-xl font-semibold text-slate-900">{workplace.parentalLeaveWeeks} Weeks Paid</div>
                     <span className="text-[11px] text-teal-600 font-semibold">Primary & secondary caregiver leave</span>
                   </div>
                 </div>
@@ -423,7 +408,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               {/* Leave Requests Log */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Leave Applications & Approval Roster</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Leave Applications & Approval Roster</h3>
                   <span className="text-xs text-slate-500 font-semibold">{workplace.paidLeaveRequests?.length || 0} Records</span>
                 </div>
                 {(!workplace.paidLeaveRequests || workplace.paidLeaveRequests.length === 0) ? (
@@ -436,8 +421,8 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                         <div key={leaveId || idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3">
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <h4 className="text-xs font-bold text-slate-900 m-0">{leave.leaveType}</h4>
-                              <span className="text-[10px] font-bold px-2 py-0.5 bg-slate-200 text-slate-700 rounded">
+                              <h4 className="text-xs font-medium text-slate-900 m-0">{leave.leaveType}</h4>
+                              <span className="text-[11px] font-medium px-2 py-0.5 bg-slate-200 text-slate-700 rounded">
                                 {leave.daysCount} Day(s)
                               </span>
                             </div>
@@ -450,7 +435,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                             )}
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                            <span className={`px-2.5 py-0.5 rounded-sm text-xs font-semibold border ${
                               leave.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                               leave.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' :
                               'bg-amber-50 text-amber-700 border-amber-200'
@@ -459,7 +444,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => reviewPaidLeave(leaveId, 'Approved')}
-                                  className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold cursor-pointer transition-all"
+                                  className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-medium cursor-pointer transition-colors"
                                 >
                                   Approve
                                 </button>
@@ -468,7 +453,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                                     const reason = window.prompt('Enter rejection reason:');
                                     if (reason) reviewPaidLeave(leaveId, 'Rejected', reason);
                                   }}
-                                  className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 rounded text-xs font-bold cursor-pointer transition-all"
+                                  className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 rounded text-xs font-medium cursor-pointer transition-colors"
                                 >
                                   Reject
                                 </button>
@@ -488,10 +473,10 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
           {activeTab === 'care' && (
             <div className="space-y-6">
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-                <h3 className="text-sm font-bold text-slate-900 m-0 border-b border-slate-100 pb-3">Company Dormitory & Child Care Assistance</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0 border-b border-slate-100 pb-3">Company Dormitory & Child Care Assistance</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3 hover:border-[#004848]/20 transition-all">
-                    <div className="flex items-center gap-2 text-[#004848] font-bold text-xs">
+                  <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3 hover:border-[#004848]/20 transition-colors">
+                    <div className="flex items-center gap-2 text-[#004848] font-medium text-xs">
                       <Baby className="h-4 w-4" />
                       <span>On-Site Daycare & Childcare Subsidies</span>
                     </div>
@@ -499,28 +484,28 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                       Monthly ${workplace.childCareStipendMonthly} {workplace.childCareStipendCurrency} child care stipend for registered partner nurseries.
                     </p>
                     {workplace.childCareStipendActive ? (
-                      <div className="w-full py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold text-center flex items-center justify-center gap-1">
+                      <div className="w-full py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-medium text-center flex items-center justify-center gap-1">
                         <Check className="h-3.5 w-3.5" />
                         Monthly Stipend Active
                       </div>
                     ) : (
                       <button
                         onClick={() => setShowChildcareModal(true)}
-                        className="w-full py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg cursor-pointer hover:bg-[#006666] transition-all"
+                        className="w-full py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg cursor-pointer hover:bg-[#006666] transition-colors"
                       >
                         Apply for Childcare Stipend
                       </button>
                     )}
                   </div>
-                  <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3 hover:border-[#004848]/20 transition-all">
-                    <div className="flex items-center gap-2 text-[#004848] font-bold text-xs">
+                  <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3 hover:border-[#004848]/20 transition-colors">
+                    <div className="flex items-center gap-2 text-[#004848] font-medium text-xs">
                       <Home className="h-4 w-4" />
                       <span>Executive Company Dormitory Facilities</span>
                     </div>
                     <p className="text-xs text-slate-600 font-semibold">Short-stay executive apartments available for business travel, relos & on-call rotations.</p>
                     <button
                       onClick={() => setShowAccommodationModal(true)}
-                      className="w-full py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg cursor-pointer hover:bg-[#006666] transition-all"
+                      className="w-full py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg cursor-pointer hover:bg-[#006666] transition-colors"
                     >
                       Book Dormitory Stay
                     </button>
@@ -531,7 +516,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               {/* Dormitory Requests */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Dormitory Accommodation Allocations</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Dormitory Accommodation Allocations</h3>
                   <span className="text-xs text-slate-500 font-semibold">{workplace.accommodationRequests?.length || 0} Bookings</span>
                 </div>
                 {(!workplace.accommodationRequests || workplace.accommodationRequests.length === 0) ? (
@@ -543,16 +528,16 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                       return (
                         <div key={accId || idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3">
                           <div className="space-y-1">
-                            <h4 className="text-xs font-bold text-slate-900 m-0">{acc.facilityName} ({acc.roomType})</h4>
+                            <h4 className="text-xs font-medium text-slate-900 m-0">{acc.facilityName} ({acc.roomType})</h4>
                             <p className="text-[11px] text-slate-600">
                               Check-In: {acc.checkInDate} {acc.checkOutDate ? `to ${acc.checkOutDate}` : ''}
                             </p>
                             {acc.allocatedRoomNumber && (
-                              <p className="text-[11px] text-emerald-600 font-bold">Allocated Room: {acc.allocatedRoomNumber}</p>
+                              <p className="text-[11px] text-emerald-600 font-medium">Allocated Room: {acc.allocatedRoomNumber}</p>
                             )}
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                            <span className={`px-2.5 py-0.5 rounded-sm text-xs font-semibold border ${
                               acc.status === 'Allocated' || acc.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                               acc.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' :
                               'bg-amber-50 text-amber-700 border-amber-200'
@@ -563,7 +548,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                                   const room = window.prompt('Enter room number (e.g. Studio 402):');
                                   if (room) reviewAccommodation(accId, 'Allocated', room);
                                 }}
-                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold cursor-pointer transition-all"
+                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-medium cursor-pointer transition-colors"
                               >
                                 Allocate Room
                               </button>
@@ -584,12 +569,12 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 m-0">Family Wellbeing Events</h3>
+                    <h3 className="text-sm font-medium text-slate-900 m-0">Family Wellbeing Events</h3>
                     <p className="text-xs text-slate-500 mt-0.5">Family picnics, movie nights, and community celebrations.</p>
                   </div>
                   <button
                     onClick={() => setShowEventModal(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg hover:bg-[#006666] transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg hover:bg-[#006666] transition-colors cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Create Event</span>
@@ -602,14 +587,14 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                     return (
                       <div key={event.id || event._id || idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3 flex flex-col justify-between">
                         <div className="space-y-1.5">
-                          <h4 className="text-xs font-bold text-slate-900 m-0">{event.title}</h4>
+                          <h4 className="text-xs font-medium text-slate-900 m-0">{event.title}</h4>
                           <p className="text-[11px] text-slate-500 font-semibold">{event.date} • {event.location}</p>
                           <p className="text-[11px] text-slate-600">{event.description}</p>
                         </div>
                         <div className="pt-2">
                           <button
                             onClick={() => registerFamilyEvent(event.title)}
-                            className={`w-full py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                            className={`w-full py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                               isRegistered
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : 'bg-[#004848] text-white hover:bg-[#006666]'
@@ -628,10 +613,10 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               {/* Family Support Requests */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Family Assistance & Caregiver Requests</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Family Assistance & Caregiver Requests</h3>
                   <button
                     onClick={() => setShowSupportModal(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg hover:bg-[#006666] transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg hover:bg-[#006666] transition-colors cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Request Assistance</span>
@@ -644,10 +629,10 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                     {workplace.familySupportRequests.map((sup: FamilySupportRequest, idx: number) => (
                       <div key={sup.id || sup._id || idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
                         <div>
-                          <div className="font-bold text-slate-900">{sup.requestType}</div>
+                          <div className="font-medium text-slate-900">{sup.requestType}</div>
                           <div className="text-[11px] text-slate-600 mt-0.5">{sup.details}</div>
                         </div>
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                        <span className="px-2.5 py-0.5 rounded-sm text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
                           {sup.status}
                         </span>
                       </div>
@@ -664,22 +649,22 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               {/* Metrics */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Monthly Internet Allowance Limit</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
+                  <span className="text-xs font-medium text-slate-500">Monthly Internet Allowance Limit</span>
+                  <div className="text-2xl font-semibold text-slate-900">
                     ${workplace.fringeMonthlyInternetAllowance} / mo
                   </div>
                   <span className="text-[11px] text-emerald-600 font-semibold">Auto-reimbursed with monthly payroll</span>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Commute & Transit Stipend Limit</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
+                  <span className="text-xs font-medium text-slate-500">Commute & Transit Stipend Limit</span>
+                  <div className="text-2xl font-semibold text-slate-900">
                     ${workplace.fringeMonthlyCommuteAllowance} / mo
                   </div>
                   <span className="text-[11px] text-teal-600 font-semibold">Public transit & EV charging eligible</span>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1">
-                  <span className="text-xs font-bold text-slate-500">Total YTD Fringe Reimbursed</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
+                  <span className="text-xs font-medium text-slate-500">Total YTD Fringe Reimbursed</span>
+                  <div className="text-2xl font-semibold text-slate-900">
                     ${workplace.fringeTotalYTDReimbursed.toLocaleString()} {workplace.fringeCurrency}
                   </div>
                   <span className="text-[11px] text-teal-600 font-semibold">Tax-exempt corporate fringe benefits</span>
@@ -689,10 +674,10 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               {/* Claims List */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Fringe Benefit Reimbursement Claims</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Fringe Benefit Reimbursement Claims</h3>
                   <button
                     onClick={() => setShowFringeModal(true)}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-xl cursor-pointer hover:bg-[#006666] transition-all"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-xl cursor-pointer hover:bg-[#006666] transition-colors"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Submit Fringe Claim</span>
@@ -709,7 +694,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                     {workplace.fringeClaims.map((item: FringeClaim) => (
                       <div key={item._id || item.claimId} className="p-4 border border-slate-200 rounded-xl bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1">
-                          <h4 className="text-xs font-bold text-slate-900 m-0">{item.claimId}: {item.title}</h4>
+                          <h4 className="text-xs font-medium text-slate-900 m-0">{item.claimId}: {item.title}</h4>
                           <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
                             {new Date(item.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} •
                             Category: {item.category} •
@@ -720,7 +705,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                           )}
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className={`px-3 py-1 border rounded-full text-xs font-extrabold ${fringeStatusColor[item.status]}`}>
+                          <span className={`px-3 py-1 border rounded-lg text-xs font-semibold ${fringeStatusColor[item.status]}`}>
                             {item.status}
                           </span>
                           {item.status === 'Pending' && (
@@ -728,7 +713,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                               <button
                                 onClick={() => handleUpdateFringeClaim(item.claimId, 'Approved')}
                                 disabled={updatingClaimId === item.claimId}
-                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold cursor-pointer transition-all"
+                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-medium cursor-pointer transition-colors"
                               >
                                 Approve
                               </button>
@@ -738,7 +723,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                                   if (reason) handleUpdateFringeClaim(item.claimId, 'Rejected', reason);
                                 }}
                                 disabled={updatingClaimId === item.claimId}
-                                className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 rounded text-xs font-bold cursor-pointer transition-all"
+                                className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 rounded text-xs font-medium cursor-pointer transition-colors"
                               >
                                 Reject
                               </button>
@@ -760,14 +745,14 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Request Schedule Change</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Request Schedule Change</h3>
               <button onClick={() => setShowScheduleModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleScheduleSubmit} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Work Schedule Arrangement</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Work Schedule Arrangement</label>
                 <select
                   value={scheduleForm.requestedSchedule}
                   onChange={e => setScheduleForm({ ...scheduleForm, requestedSchedule: e.target.value as ScheduleType })}
@@ -781,7 +766,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Office Days / Wk</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Office Days / Wk</label>
                   <input
                     type="number"
                     min="0"
@@ -792,7 +777,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Remote Days / Wk</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Remote Days / Wk</label>
                   <input
                     type="number"
                     min="0"
@@ -804,7 +789,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Core Working Hours</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Core Working Hours</label>
                 <input
                   type="text"
                   value={scheduleForm.coreHours}
@@ -814,7 +799,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Reason for Request</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Reason for Request</label>
                 <textarea
                   rows={2}
                   required
@@ -827,13 +812,13 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowScheduleModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Submit Request
                 </button>
@@ -848,14 +833,14 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Apply for Paid / Wellness Leave</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Apply for Paid / Wellness Leave</h3>
               <button onClick={() => setShowLeaveModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleLeaveSubmit} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Leave Type</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Leave Type</label>
                 <select
                   value={leaveForm.leaveType}
                   onChange={e => setLeaveForm({ ...leaveForm, leaveType: e.target.value as any })}
@@ -869,7 +854,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Start Date</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Start Date</label>
                   <input
                     type="date"
                     required
@@ -879,7 +864,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">End Date</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">End Date</label>
                   <input
                     type="date"
                     required
@@ -890,7 +875,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Number of Days</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Number of Days</label>
                 <input
                   type="number"
                   min="1"
@@ -901,7 +886,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Reason for Leave</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Reason for Leave</label>
                 <textarea
                   rows={2}
                   required
@@ -914,13 +899,13 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowLeaveModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Apply Leave
                 </button>
@@ -935,14 +920,14 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Book Company Dormitory Stay</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Book Company Dormitory Stay</h3>
               <button onClick={() => setShowAccommodationModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleAccommodationSubmit} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Facility Name</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Facility Name</label>
                 <input
                   type="text"
                   required
@@ -952,7 +937,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Room Type</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Room Type</label>
                 <select
                   value={accommodationForm.roomType}
                   onChange={e => setAccommodationForm({ ...accommodationForm, roomType: e.target.value as any })}
@@ -965,7 +950,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Check-In Date</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Check-In Date</label>
                   <input
                     type="date"
                     required
@@ -975,7 +960,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Check-Out Date</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Check-Out Date</label>
                   <input
                     type="date"
                     value={accommodationForm.checkOutDate}
@@ -985,7 +970,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Purpose / Reason</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Purpose / Reason</label>
                 <textarea
                   rows={2}
                   required
@@ -998,13 +983,13 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAccommodationModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Submit Booking
                 </button>
@@ -1019,14 +1004,14 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Apply for Childcare Assistance</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Apply for Childcare Assistance</h3>
               <button onClick={() => setShowChildcareModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleChildcareSubmit} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Child Name</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Child Name</label>
                 <input
                   type="text"
                   required
@@ -1037,7 +1022,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Child Age (Years)</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Child Age (Years)</label>
                   <input
                     type="number"
                     min="0"
@@ -1049,7 +1034,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Monthly Stipend ($)</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Monthly Stipend ($)</label>
                   <input
                     type="number"
                     min="0"
@@ -1061,7 +1046,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Nursery / Daycare Facility Name</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Nursery / Daycare Facility Name</label>
                 <input
                   type="text"
                   required
@@ -1074,13 +1059,13 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowChildcareModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Submit Application
                 </button>
@@ -1095,14 +1080,14 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Create Family Wellbeing Event</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Create Family Wellbeing Event</h3>
               <button onClick={() => setShowEventModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleEventSubmit} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Event Title</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Event Title</label>
                 <input
                   type="text"
                   required
@@ -1113,7 +1098,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Event Date</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Event Date</label>
                   <input
                     type="date"
                     required
@@ -1123,7 +1108,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Location</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Location</label>
                   <input
                     type="text"
                     required
@@ -1134,7 +1119,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Description</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Description</label>
                 <textarea
                   rows={2}
                   required
@@ -1147,13 +1132,13 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowEventModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Publish Event
                 </button>
@@ -1168,14 +1153,14 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Family Support & Assistance Request</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Family Support & Assistance Request</h3>
               <button onClick={() => setShowSupportModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleSupportSubmit} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Support Category</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Support Category</label>
                 <select
                   value={supportForm.requestType}
                   onChange={e => setSupportForm({ ...supportForm, requestType: e.target.value as any })}
@@ -1188,7 +1173,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Details & Special Requirements</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Details & Special Requirements</label>
                 <textarea
                   rows={3}
                   required
@@ -1201,13 +1186,13 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowSupportModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Submit Request
                 </button>
@@ -1222,14 +1207,14 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Submit Fringe Benefit Claim</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Submit Fringe Benefit Claim</h3>
               <button onClick={() => setShowFringeModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Claim Title *</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Claim Title *</label>
                 <input
                   value={newFringeClaim.title}
                   onChange={e => setNewFringeClaim(c => ({ ...c, title: e.target.value }))}
@@ -1239,7 +1224,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Category *</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Category *</label>
                   <select
                     value={newFringeClaim.category}
                     onChange={e => setNewFringeClaim(c => ({ ...c, category: e.target.value as FringeCategory }))}
@@ -1249,7 +1234,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Amount *</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Amount *</label>
                   <input
                     type="number"
                     min={0}
@@ -1262,7 +1247,7 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Description (optional)</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Description (optional)</label>
                 <textarea
                   value={newFringeClaim.description}
                   onChange={e => setNewFringeClaim(c => ({ ...c, description: e.target.value }))}
@@ -1273,13 +1258,13 @@ export const WellnessWorkplaceBalancePage: React.FC = () => {
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button onClick={() => setShowFringeModal(false)} className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer">
+              <button onClick={() => setShowFringeModal(false)} className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer">
                 Cancel
               </button>
               <button
                 onClick={handleSubmitFringeClaim}
                 disabled={!newFringeClaim.title || !newFringeClaim.amount || workplaceLoading}
-                className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1.5"
               >
                 {workplaceLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                 Submit Claim

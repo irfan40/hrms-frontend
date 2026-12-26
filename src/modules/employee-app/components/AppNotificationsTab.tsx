@@ -1,21 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Bell, 
-  Send, 
-  Plus, 
-  Search, 
-  Filter, 
-  Trash2, 
-  CheckCircle, 
-  Clock, 
-  Users, 
-  AlertTriangle, 
-  Megaphone,
-  Calendar,
-  X,
-  Smartphone,
-  Eye
-} from 'lucide-react';
+import { Bell, Send, Search, Filter, Trash2, Users, Megaphone, X, Eye } from 'lucide-react';
 import { 
   AppAnnouncement, 
   AnnouncementType, 
@@ -110,28 +94,28 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
   const getPriorityBadge = (priority: AnnouncementPriority) => {
     switch (priority) {
       case 'Urgent':
-        return <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">Urgent</span>;
+        return <span className="px-2 py-0.5 rounded-sm text-[11px] font-semibold bg-rose-100 text-rose-700 border border-rose-200">Urgent</span>;
       case 'High':
-        return <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">High</span>;
+        return <span className="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-amber-100 text-amber-800 border border-amber-200">High</span>;
       case 'Medium':
-        return <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">Medium</span>;
+        return <span className="px-2 py-0.5 rounded-sm text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">Medium</span>;
       default:
-        return <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">Low</span>;
+        return <span className="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-slate-100 text-slate-600">Low</span>;
     }
   };
 
   const getTypeBadge = (type: AnnouncementType) => {
     switch (type) {
       case 'Alert':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Alert</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">Alert</span>;
       case 'Update':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">Update</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-cyan-50 text-cyan-800 border border-cyan-200">Update</span>;
       case 'Maintenance':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Maintenance</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">Maintenance</span>;
       case 'Policy':
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Policy</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-200">Policy</span>;
       default:
-        return <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200">Announcement</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-teal-50 text-teal-800 border border-teal-200">Announcement</span>;
     }
   };
 
@@ -147,14 +131,14 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
               placeholder="Search announcements, broadcasts..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-[#004848] transition-all"
+              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-[#004848] transition-colors"
             />
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={handleCompose}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#002222] via-[#004848] to-[#007878] text-white text-xs font-bold shadow-xs hover:shadow-md hover:opacity-95 transition-all flex items-center gap-1.5 cursor-pointer select-none"
+              className="px-4 py-2 rounded-xl bg-[#004848] text-white text-xs font-medium shadow-xs hover:opacity-95 transition-colors flex items-center gap-1.5 cursor-pointer select-none"
             >
               <Megaphone className="w-4 h-4" />
               <span>Compose Mobile Broadcast</span>
@@ -201,7 +185,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-medium text-slate-500">
                 <th className="py-3.5 px-4">Broadcast Title & Details</th>
                 <th className="py-3.5 px-4">Category & Priority</th>
                 <th className="py-3.5 px-4">Target Audience</th>
@@ -233,7 +217,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
                       <div className="max-w-md">
                         <button
                           onClick={() => setViewingItem(item)}
-                          className="font-bold text-slate-900 hover:text-[#004848] text-left block transition-colors truncate max-w-sm"
+                          className="font-medium text-slate-900 hover:text-[#004848] text-left block transition-colors truncate max-w-sm"
                         >
                           {item.title}
                         </button>
@@ -257,7 +241,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
 
                     <td className="py-3.5 px-4">
                       <div>
-                        <div className="flex items-center gap-1.5 text-slate-800 font-bold">
+                        <div className="flex items-center gap-1.5 text-slate-800 font-medium">
                           <Eye className="w-3.5 h-3.5 text-teal-600" />
                           <span>{item.readCount}</span>
                           <span className="text-slate-400 font-normal">/ {item.totalRecipients || 100}</span>
@@ -277,7 +261,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
                       {item.sentAt ? (
                         <div>
                           <p className="font-medium text-slate-700">{new Date(item.sentAt).toLocaleDateString()}</p>
-                          <p className="text-[10px] text-slate-400">{new Date(item.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                          <p className="text-[11px] text-slate-400">{new Date(item.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                         </div>
                       ) : (
                         <span className="text-amber-600 font-medium">Scheduled</span>
@@ -320,7 +304,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
                   <Megaphone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Compose Mobile App Broadcast</h3>
+                  <h3 className="text-base font-medium text-slate-900">Compose Mobile App Broadcast</h3>
                   <p className="text-xs text-slate-500">Dispatch push notification & in-app banner to mobile users.</p>
                 </div>
               </div>
@@ -334,7 +318,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Broadcast Title *</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Broadcast Title *</label>
                 <input
                   type="text"
                   required
@@ -346,7 +330,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Message Content *</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Message Content *</label>
                 <textarea
                   rows={4}
                   required
@@ -359,7 +343,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Category</label>
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as AnnouncementType })}
@@ -374,7 +358,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Priority</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Priority</label>
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value as AnnouncementPriority })}
@@ -388,7 +372,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Target Audience</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Target Audience</label>
                   <select
                     value={formData.targetAudience}
                     onChange={(e) => setFormData({ ...formData, targetAudience: e.target.value as AnnouncementAudience })}
@@ -402,7 +386,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Action Deep-link / Web URL (Optional)</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Action Deep-link / Web URL (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. /self-service/leave or https://..."
@@ -414,7 +398,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
 
               {/* Delivery Channels */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                <p className="text-xs font-bold text-slate-800">Dispatch Channels</p>
+                <p className="text-xs font-medium text-slate-800">Dispatch Channels</p>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600 font-medium">Send Mobile Push Notification (APNS / FCM)</span>
                   <input
@@ -439,14 +423,14 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsComposeModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+                  className="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#002222] via-[#004848] to-[#007878] text-white text-xs font-bold shadow-xs hover:opacity-95 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#004848] text-white text-xs font-medium shadow-xs hover:opacity-95 transition-colors flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{submitting ? 'Dispatching...' : 'Dispatch Broadcast'}</span>
@@ -475,7 +459,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
             </div>
 
             <div>
-              <h3 className="text-base font-bold text-slate-900">{viewingItem.title}</h3>
+              <h3 className="text-base font-medium text-slate-900">{viewingItem.title}</h3>
               <p className="text-xs text-slate-500 mt-1">Dispatched by: {viewingItem.createdBy}</p>
             </div>
 
@@ -491,7 +475,7 @@ export const AppNotificationsTab: React.FC<AppNotificationsTabProps> = ({
             <div className="pt-2">
               <button
                 onClick={() => setViewingItem(null)}
-                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition-colors"
+                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 transition-colors"
               >
                 Close
               </button>

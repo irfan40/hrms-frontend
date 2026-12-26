@@ -1,75 +1,52 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
 import Sidebar from './Sidebar';
+import ErrorBoundary from '../common/ErrorBoundary';
 import Header from './Header';
 import adminService from '../../services/adminService';
 import { ToastProvider } from '../../context/ToastContext';
-import PayrollAIFloat from '../../modules/payroll/PayrollAIFloat';
+import type { Session } from '../../services/apiClient';
+
+// Shown only on payroll pages, so it loads with them rather than with every page.
+const PayrollAIFloat = lazy(() => import('../../modules/payroll/PayrollAIFloat'));
+
+const LETGETIN_APP_URL = (import.meta.env.VITE_LETGETIN_APP_URL || '').replace(/\/$/, '');
 
 interface AppLayoutProps {
   isAuthenticated: boolean;
+  session: Session | null;
   onLogout: () => void;
 }
 
-export const AppLayout: React.FC<AppLayoutProps> = ({ isAuthenticated, onLogout }) => {
+export const AppLayout: React.FC<AppLayoutProps> = ({ isAuthenticated, session, onLogout }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
 
-  // Read LetGetIn session data
-  const [trialSession, setTrialSession] = useState<{
-    orgName?: string;
-    status?: string;
-    trialExpiresAt?: string | null;
-    isExpired?: boolean;
-    daysLeft?: number;
-    hoursLeft?: number;
-  } | null>(null);
-
   useEffect(() => {
-    // Initialise branding theme variables
+    // Branding is an authenticated endpoint: load it only once signed in.
+    if (!isAuthenticated) return;
     adminService.getBranding().then((b) => adminService.applyBrandingToDOM(b));
-  }, []);
+  }, [isAuthenticated]);
 
-  // Close mobile drawer on route change & check trial expiry
+  // Close the mobile drawer on navigation
   useEffect(() => {
     setIsMobileOpen(false);
+  }, [location.pathname]);
 
-    const raw = localStorage.getItem('letgetin_huremaso_session');
-    if (raw) {
-      try {
-        const session = JSON.parse(raw);
-        if (session.status === 'trial_active' && session.trialExpiresAt) {
-          const expiryTime = new Date(session.trialExpiresAt).getTime();
-          const now = Date.now();
-          if (expiryTime <= now) {
-            onLogout();
-            window.location.href = '/login?expired=true';
-            return;
-          }
-          const diffMs = expiryTime - now;
-          const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-          const hoursLeft = Math.ceil(diffMs / (1000 * 60 * 60));
-          setTrialSession({
-            orgName: session.orgName,
-            status: session.status,
-            trialExpiresAt: session.trialExpiresAt,
-            isExpired: false,
-            daysLeft,
-            hoursLeft,
-          });
-        } else if (session.status === 'subscription_active') {
-          setTrialSession({
-            orgName: session.orgName,
-            status: 'subscription_active',
-          });
-        }
-      } catch (e) {
-        console.error('Failed to parse letgetin session:', e);
-      }
-    }
-  }, [location.pathname, location.search, onLogout]);
+  // LetGetIn trial details come from the server-verified sign-in, not from anything the browser stored.
+  const trial = useMemo(() => {
+    const lg = session?.letgetin;
+    if (!lg || lg.status !== 'trial_active' || !lg.trialExpiresAt) return null;
+    const diffMs = new Date(lg.trialExpiresAt).getTime() - Date.now();
+    if (!(diffMs > 0)) return null;
+    return {
+      orgName: lg.orgName,
+      daysLeft: Math.ceil(diffMs / 86_400_000),
+      hoursLeft: Math.ceil(diffMs / 3_600_000),
+    };
+  }, [session]);
 
   const closeMobileSidebar = useCallback(() => {
     setIsMobileOpen(false);
@@ -81,7 +58,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ isAuthenticated, onLogout 
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-slate-50 text-slate-900">
         <Header 
           sidebarOpen={sidebarOpen} 
           setSidebarOpen={setSidebarOpen}
@@ -89,41 +66,42 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ isAuthenticated, onLogout 
           onLogout={onLogout} 
         />
         <Sidebar isOpen={sidebarOpen} isMobileOpen={isMobileOpen} onClose={closeMobileSidebar} onLogout={onLogout} />
-        <main className={`transition-all duration-300 pt-16 ${sidebarOpen ? 'pl-0 md:pl-72' : 'pl-0 md:pl-20'}`}>
-          {/* LetGetIn Trial Status Notice Bar */}
-          {trialSession?.status === 'trial_active' && (
-            <div className="bg-gradient-to-r from-[#061f3d] via-[#092d59] to-[#0473b8] text-white px-4 py-2.5 text-xs shadow-sm flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="font-bold">LetGetIn 7-Day Free Trial:</span>
-                <span>
-                  {trialSession.daysLeft && trialSession.daysLeft > 1
-                    ? `${trialSession.daysLeft} days remaining`
-                    : `${trialSession.hoursLeft || 1} hours remaining`}
+        <main className={`pt-16 ${sidebarOpen ? 'md:pl-64' : 'md:pl-16'}`}>
+          {trial && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2 text-[13px] text-slate-600 md:px-6">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#006666]" aria-hidden="true" />
+                <span className="font-medium text-slate-900">LetGetIn trial</span>
+                <span className="font-mono text-xs">
+                  {trial.daysLeft && trial.daysLeft > 1 ? `${trial.daysLeft} days left` : `${trial.hoursLeft || 1} hours left`}
                 </span>
-                {trialSession.orgName && (
-                  <span className="hidden sm:inline text-slate-300">
-                    • Organization: <strong>{trialSession.orgName}</strong>
-                  </span>
-                )}
-              </div>
-              <a
-                href="http://localhost:3000/recruiter/huremaso"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-bold bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full border border-white/20 transition-all text-cyan-200"
-              >
-                Manage Subscription on LetGetIn <ExternalLink className="w-3 h-3" />
-              </a>
+                {trial.orgName && <span className="hidden text-slate-500 sm:inline">· {trial.orgName}</span>}
+              </p>
+              {LETGETIN_APP_URL && (
+                <a
+                  href={`${LETGETIN_APP_URL}/recruiter/huremaso`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-[#006666] hover:text-[#004848] hover:underline"
+                >
+                  Manage subscription <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
             </div>
           )}
 
-          <div className="p-4 md:p-6 max-w-7xl mx-auto">
-            <Outlet />
+          <div className="mx-auto max-w-[1440px] p-4 md:p-8">
+            <ErrorBoundary resetKey={location.pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </div>
         </main>
         {/* Payroll AI Floating Assistant — visible on all payroll pages */}
-        {location.pathname.startsWith('/payroll') && <PayrollAIFloat />}
+        {location.pathname.startsWith('/payroll') && (
+          <Suspense fallback={null}>
+            <PayrollAIFloat />
+          </Suspense>
+        )}
       </div>
     </ToastProvider>
   );

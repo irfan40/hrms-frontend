@@ -1,38 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Users,
-  Clock,
-  Calendar,
-  DollarSign,
-  UserPlus,
-  UserCheck,
-  UserMinus,
-  Award,
-  CheckSquare,
-  Smartphone,
-  HeartPulse,
-  CalendarDays,
-  Download,
-  Filter,
-  Search,
-  RefreshCw,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Trophy,
-  Medal,
-  Star,
-  CheckCircle2,
-  FileSpreadsheet,
-  FileText,
-  Eye,
-  Crown,
-  Sparkles,
-  Info,
-  Check,
-  Building2,
-  TrendingUp,
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Users, Clock, Calendar, DollarSign, UserPlus, UserCheck, UserMinus, Award, CheckSquare, Smartphone, HeartPulse, CalendarDays, Download, Filter, Search, RefreshCw, X, ChevronLeft, ChevronRight, Trophy, Medal, Star, CheckCircle2, FileSpreadsheet, FileText, Eye, Crown, Info, Check, Building2, TrendingUp, Bot } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import {
   reportingService,
@@ -41,6 +8,7 @@ import {
   RecognitionCandidate,
   ReportFilterParams,
 } from '../../services/reportingService';
+import { UserAvatar } from '../../components/common/UserAvatar';
 
 // Report Metadata Configuration
 interface ReportMeta {
@@ -363,7 +331,7 @@ export const DocumentsPage: React.FC = () => {
         periodType: activeRecognitionPeriod,
         periodLabel: periodLabelMap[activeRecognitionPeriod],
         employeeId: selectedCandidateToApprove.employeeId,
-        remarks: approvalRemarks || 'Approved based on verified multi-dimensional performance excellence.',
+        remarks: approvalRemarks || '',
         approvedBy: 'HR Operations Directorate',
       });
 
@@ -446,7 +414,7 @@ export const DocumentsPage: React.FC = () => {
     try {
       setExportLoading(true);
       await reportingService.downloadReport(selectedReport.key, format, filters);
-      toast.success(`${selectedReport.title} exported as ${format.toUpperCase()} successfully!`);
+      toast.success(`${selectedReport.title} exported as ${format.toUpperCase()} successfully`);
     } catch (err: any) {
       console.error('Export failed:', err);
       toast.error(err.message || `Failed to export ${format.toUpperCase()}`);
@@ -468,7 +436,7 @@ export const DocumentsPage: React.FC = () => {
     }
 
     return (
-      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}`}>
+      <span className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-semibold border ${badgeClass}`}>
         {status}
       </span>
     );
@@ -477,15 +445,15 @@ export const DocumentsPage: React.FC = () => {
   return (
     <div className="space-y-8 pb-12">
       {/* 1. Module Header */}
-      <div className="bg-gradient-to-r from-[#003838] via-[#004848] to-[#005a5a] text-white rounded-2xl p-6 sm:p-8 shadow-lg relative overflow-hidden">
+      <div className="page-banner relative overflow-hidden">
         <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-white/5 transform skew-x-12 pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/90 text-xs font-semibold tracking-wide uppercase backdrop-blur-sm mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-teal-300" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white/10 text-white/90 text-xs font-semibold backdrop-blur-sm mb-3">
+              <Bot className="w-3.5 h-3.5 text-teal-300" />
               <span>Production Telemetry & Recognition Engine</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               Reporting & Analytics Studio
             </h1>
             <p className="mt-2 text-sm text-white/80 max-w-2xl leading-relaxed">
@@ -498,16 +466,16 @@ export const DocumentsPage: React.FC = () => {
             <button
               onClick={() => {
                 loadRecognitionData();
-                toast.success('Analytics & reporting cache synced with live database!');
+                toast.success('Analytics & reporting cache synced with live database');
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all shadow-sm backdrop-blur-sm border border-white/20"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors shadow-sm backdrop-blur-sm border border-white/20"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Sync Telemetry</span>
             </button>
             <button
               onClick={() => handleOpenRecognitionStudio('month')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-900 text-xs font-bold transition-all shadow-md"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-900 text-xs font-medium transition-colors shadow-md"
             >
               <Trophy className="w-4 h-4 text-slate-900" />
               <span>Recognition Studio</span>
@@ -520,10 +488,10 @@ export const DocumentsPage: React.FC = () => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
           <div>
-            <h2 className="text-base font-bold text-slate-800 tracking-wide flex items-center gap-2">
+            <h2 className="text-base font-medium text-slate-800 flex items-center gap-2">
               <FileSpreadsheet className="w-5 h-5 text-[#004848]" />
               <span>Enterprise Operational Reports</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-teal-50 text-[#004848] font-bold border border-teal-200">
+              <span className="text-xs px-2.5 py-0.5 rounded-sm bg-teal-50 text-[#004848] font-medium border border-teal-200">
                 12 Reports
               </span>
             </h2>
@@ -541,22 +509,22 @@ export const DocumentsPage: React.FC = () => {
               <div
                 key={card.key}
                 onClick={() => handleOpenReport(card)}
-                className="group relative bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs hover:shadow-xl hover:border-teal-500/50 transition-all duration-300 flex flex-col justify-between cursor-pointer overflow-hidden transform hover:-translate-y-1"
+                className="group relative bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs hover:border-teal-500/50 transition-colors duration-300 flex flex-col justify-between cursor-pointer overflow-hidden transform"
               >
                 {/* Decorative top accent line */}
-                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${card.accentColor} opacity-70 group-hover:opacity-100 transition-opacity`} />
+                <div className={`absolute top-0 left-0 right-0 h-1 bg-[#004848] ${card.accentColor} opacity-70 group-hover:opacity-100 transition-opacity`} />
 
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-center text-[#004848] group-hover:scale-110 group-hover:bg-teal-50 group-hover:text-teal-700 transition-transform">
+                    <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-center text-[#004848] group-hover:bg-teal-50 group-hover:text-teal-700 transition-transform">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/60">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-slate-100 text-slate-600 border border-slate-200/60">
                       {card.badge}
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#004848] transition-colors leading-snug">
+                  <h3 className="text-sm font-medium text-slate-900 group-hover:text-[#004848] transition-colors leading-snug">
                     {card.title}
                   </h3>
                   <p className="text-[12px] text-slate-500 line-clamp-2 mt-1 leading-relaxed">
@@ -569,7 +537,7 @@ export const DocumentsPage: React.FC = () => {
                     <Eye className="w-3.5 h-3.5" />
                     <span>View & Export</span>
                   </span>
-                  <ChevronRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+                  <ChevronRight className="w-4 h-4 transform transition-transform" />
                 </div>
               </div>
             );
@@ -581,10 +549,10 @@ export const DocumentsPage: React.FC = () => {
       <div className="space-y-4 pt-4 border-t border-slate-200/80">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
           <div>
-            <h2 className="text-base font-bold text-slate-800 tracking-wide flex items-center gap-2">
+            <h2 className="text-base font-medium text-slate-800 flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-500" />
               <span>Employee Recognition & Excellence Honorees</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold border border-amber-200">
+              <span className="text-xs px-2.5 py-0.5 rounded-sm bg-amber-50 text-amber-800 font-medium border border-amber-200">
                 Live Scoring
               </span>
             </h2>
@@ -594,7 +562,7 @@ export const DocumentsPage: React.FC = () => {
           </div>
           <button
             onClick={() => handleOpenRecognitionStudio('month')}
-            className="text-xs font-bold text-[#004848] hover:text-teal-600 flex items-center gap-1.5"
+            className="text-xs font-medium text-[#004848] hover:text-teal-600 flex items-center gap-1.5"
           >
             <span>Review Full Leaderboard</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -604,16 +572,16 @@ export const DocumentsPage: React.FC = () => {
         {/* 3-column responsive grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* 1. Employee of the Month */}
-          <div className="relative bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:border-amber-400/50 transition-all duration-300 flex flex-col justify-between overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-600" />
+          <div className="relative bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs hover:border-amber-400/50 transition-colors duration-300 flex flex-col justify-between overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#004848]" />
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200">
                   <Crown className="w-3.5 h-3.5 text-amber-500" />
                   <span>Employee of the Month</span>
                 </span>
                 <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-sm border ${
                     employeeOfMonth?.status === 'Approved'
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -625,47 +593,48 @@ export const DocumentsPage: React.FC = () => {
 
               {eopLoading ? (
                 <div className="py-8 text-center text-xs text-slate-400">Loading honoree data...</div>
+              ) : !employeeOfMonth ? (
+                <div className="py-8 text-center text-xs text-slate-500">No month honoree has been selected yet</div>
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <img
-                      src={
-                        employeeOfMonth?.avatar ||
-                        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=256&q=80'
-                      }
-                      alt={employeeOfMonth?.employeeName}
-                      className="w-14 h-14 rounded-2xl object-cover ring-2 ring-amber-400/40 shadow-sm"
-                    />
+                    <UserAvatar name={employeeOfMonth?.employeeName} src={employeeOfMonth?.avatar} className="w-14 h-14" />
                     <div>
-                      <h4 className="text-base font-bold text-slate-900 leading-tight">
-                        {employeeOfMonth?.employeeName || 'Michael Torres'}
+                      <h4 className="text-base font-medium text-slate-900 leading-tight">
+                        {employeeOfMonth.employeeName}
                       </h4>
-                      <p className="text-xs text-slate-600 font-medium">{employeeOfMonth?.role || 'Principal Systems Engineer'}</p>
+                      <p className="text-xs text-slate-600 font-medium">{employeeOfMonth.role || '—'}</p>
                       <p className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
                         <Building2 className="w-3 h-3" />
-                        <span>{employeeOfMonth?.department || 'Operations'}</span>
+                        <span>{employeeOfMonth.department || '—'}</span>
                       </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 py-3 px-3.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block">Composite Score</span>
-                      <span className="text-base font-extrabold text-amber-600">
-                        {employeeOfMonth?.ratingScore?.toFixed(2) || '4.92'} <span className="text-xs text-slate-400">/ 5.0</span>
+                      <span className="text-[11px] text-slate-400 font-semibold block">Composite Score</span>
+                      <span className="text-base font-semibold text-amber-600">
+                        {employeeOfMonth.ratingScore != null ? employeeOfMonth.ratingScore.toFixed(2) : '—'} <span className="text-xs text-slate-400">/ 5.0</span>
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block">Punctuality</span>
-                      <span className="text-base font-extrabold text-emerald-600">
-                        {employeeOfMonth?.punctualityScore?.toFixed(1) || '99.5'}%
+                      <span className="text-[11px] text-slate-400 font-semibold block">Punctuality</span>
+                      <span className="text-base font-semibold text-emerald-600">
+                        {employeeOfMonth.punctualityScore != null ? `${employeeOfMonth.punctualityScore.toFixed(1)}%` : '—'}
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-600 italic line-clamp-2 bg-amber-50/40 p-2.5 rounded-lg border border-amber-100/60">
-                    "{employeeOfMonth?.keyQuote || 'Outstanding operational leadership and technical rigor.'}"
-                  </p>
+                  {employeeOfMonth.keyQuote && (
+
+                    <p className="text-xs text-slate-600 italic line-clamp-2 bg-amber-50/40 p-2.5 rounded-lg border border-amber-100/60">
+
+                      "{employeeOfMonth.keyQuote}"
+
+                    </p>
+
+                  )}
                 </div>
               )}
             </div>
@@ -673,7 +642,7 @@ export const DocumentsPage: React.FC = () => {
             <div className="mt-5 pt-3 border-t border-slate-100">
               <button
                 onClick={() => handleOpenRecognitionStudio('month')}
-                className="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs"
+                className="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-xs"
               >
                 <Trophy className="w-3.5 h-3.5 text-slate-900" />
                 <span>Review Month Candidates & Approval</span>
@@ -682,16 +651,16 @@ export const DocumentsPage: React.FC = () => {
           </div>
 
           {/* 2. Employee of the Year */}
-          <div className="relative bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:border-purple-400/50 transition-all duration-300 flex flex-col justify-between overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-purple-500 via-indigo-600 to-purple-700" />
+          <div className="relative bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs hover:border-purple-400/50 transition-colors duration-300 flex flex-col justify-between overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#004848]" />
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-900 border border-purple-200">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-purple-50 text-purple-900 border border-purple-200">
                   <Medal className="w-3.5 h-3.5 text-purple-600" />
                   <span>Employee of the Year</span>
                 </span>
                 <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-sm border ${
                     employeeOfYear?.status === 'Approved'
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -703,47 +672,48 @@ export const DocumentsPage: React.FC = () => {
 
               {eopLoading ? (
                 <div className="py-8 text-center text-xs text-slate-400">Loading honoree data...</div>
+              ) : !employeeOfYear ? (
+                <div className="py-8 text-center text-xs text-slate-500">No year honoree has been selected yet</div>
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <img
-                      src={
-                        employeeOfYear?.avatar ||
-                        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&q=80'
-                      }
-                      alt={employeeOfYear?.employeeName}
-                      className="w-14 h-14 rounded-2xl object-cover ring-2 ring-purple-400/40 shadow-sm"
-                    />
+                    <UserAvatar name={employeeOfYear?.employeeName} src={employeeOfYear?.avatar} className="w-14 h-14" />
                     <div>
-                      <h4 className="text-base font-bold text-slate-900 leading-tight">
-                        {employeeOfYear?.employeeName || 'Priya Nair'}
+                      <h4 className="text-base font-medium text-slate-900 leading-tight">
+                        {employeeOfYear.employeeName}
                       </h4>
-                      <p className="text-xs text-slate-600 font-medium">{employeeOfYear?.role || 'VP of Engineering'}</p>
+                      <p className="text-xs text-slate-600 font-medium">{employeeOfYear.role || '—'}</p>
                       <p className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
                         <Building2 className="w-3 h-3" />
-                        <span>{employeeOfYear?.department || 'Leadership'}</span>
+                        <span>{employeeOfYear.department || '—'}</span>
                       </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 py-3 px-3.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block">Annual Score</span>
-                      <span className="text-base font-extrabold text-purple-600">
-                        {employeeOfYear?.ratingScore?.toFixed(2) || '4.98'} <span className="text-xs text-slate-400">/ 5.0</span>
+                      <span className="text-[11px] text-slate-400 font-semibold block">Annual Score</span>
+                      <span className="text-base font-semibold text-purple-600">
+                        {employeeOfYear.ratingScore != null ? employeeOfYear.ratingScore.toFixed(2) : '—'} <span className="text-xs text-slate-400">/ 5.0</span>
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block">Attendance</span>
-                      <span className="text-base font-extrabold text-emerald-600">
-                        {employeeOfYear?.punctualityScore?.toFixed(1) || '100.0'}%
+                      <span className="text-[11px] text-slate-400 font-semibold block">Attendance</span>
+                      <span className="text-base font-semibold text-emerald-600">
+                        {employeeOfYear.punctualityScore != null ? `${employeeOfYear.punctualityScore.toFixed(1)}%` : '—'}
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-600 italic line-clamp-2 bg-purple-50/40 p-2.5 rounded-lg border border-purple-100/60">
-                    "{employeeOfYear?.keyQuote || 'Transformational engineering scale and cultural mentorship.'}"
-                  </p>
+                  {employeeOfYear.keyQuote && (
+
+                    <p className="text-xs text-slate-600 italic line-clamp-2 bg-purple-50/40 p-2.5 rounded-lg border border-purple-100/60">
+
+                      "{employeeOfYear.keyQuote}"
+
+                    </p>
+
+                  )}
                 </div>
               )}
             </div>
@@ -751,7 +721,7 @@ export const DocumentsPage: React.FC = () => {
             <div className="mt-5 pt-3 border-t border-slate-100">
               <button
                 onClick={() => handleOpenRecognitionStudio('year')}
-                className="w-full py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs"
+                className="w-full py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-xs"
               >
                 <Trophy className="w-3.5 h-3.5 text-white" />
                 <span>Review Year Candidates & Approval</span>
@@ -760,16 +730,16 @@ export const DocumentsPage: React.FC = () => {
           </div>
 
           {/* 3. Employee of the Week */}
-          <div className="relative bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:border-teal-400/50 transition-all duration-300 flex flex-col justify-between overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-teal-500 via-emerald-600 to-teal-700" />
+          <div className="relative bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs hover:border-teal-400/50 transition-colors duration-300 flex flex-col justify-between overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#004848]" />
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-900 border border-teal-200">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-teal-50 text-teal-900 border border-teal-200">
                   <Star className="w-3.5 h-3.5 text-teal-600" />
                   <span>Employee of the Week</span>
                 </span>
                 <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-sm border ${
                     employeeOfWeek?.status === 'Approved'
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -781,47 +751,48 @@ export const DocumentsPage: React.FC = () => {
 
               {eopLoading ? (
                 <div className="py-8 text-center text-xs text-slate-400">Loading honoree data...</div>
+              ) : !employeeOfWeek ? (
+                <div className="py-8 text-center text-xs text-slate-500">No week honoree has been selected yet</div>
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <img
-                      src={
-                        employeeOfWeek?.avatar ||
-                        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=256&q=80'
-                      }
-                      alt={employeeOfWeek?.employeeName}
-                      className="w-14 h-14 rounded-2xl object-cover ring-2 ring-teal-400/40 shadow-sm"
-                    />
+                    <UserAvatar name={employeeOfWeek?.employeeName} src={employeeOfWeek?.avatar} className="w-14 h-14" />
                     <div>
-                      <h4 className="text-base font-bold text-slate-900 leading-tight">
-                        {employeeOfWeek?.employeeName || 'Sarah Johnson'}
+                      <h4 className="text-base font-medium text-slate-900 leading-tight">
+                        {employeeOfWeek.employeeName}
                       </h4>
-                      <p className="text-xs text-slate-600 font-medium">{employeeOfWeek?.role || 'Lead Cloud Architect'}</p>
+                      <p className="text-xs text-slate-600 font-medium">{employeeOfWeek.role || '—'}</p>
                       <p className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
                         <Building2 className="w-3 h-3" />
-                        <span>{employeeOfWeek?.department || 'Engineering'}</span>
+                        <span>{employeeOfWeek.department || '—'}</span>
                       </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 py-3 px-3.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block">Weekly Score</span>
-                      <span className="text-base font-extrabold text-teal-600">
-                        {employeeOfWeek?.ratingScore?.toFixed(2) || '4.95'} <span className="text-xs text-slate-400">/ 5.0</span>
+                      <span className="text-[11px] text-slate-400 font-semibold block">Weekly Score</span>
+                      <span className="text-base font-semibold text-teal-600">
+                        {employeeOfWeek.ratingScore != null ? employeeOfWeek.ratingScore.toFixed(2) : '—'} <span className="text-xs text-slate-400">/ 5.0</span>
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block">Attendance</span>
-                      <span className="text-base font-extrabold text-emerald-600">
-                        {employeeOfWeek?.punctualityScore?.toFixed(1) || '99.8'}%
+                      <span className="text-[11px] text-slate-400 font-semibold block">Attendance</span>
+                      <span className="text-base font-semibold text-emerald-600">
+                        {employeeOfWeek.punctualityScore != null ? `${employeeOfWeek.punctualityScore.toFixed(1)}%` : '—'}
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-600 italic line-clamp-2 bg-teal-50/40 p-2.5 rounded-lg border border-teal-100/60">
-                    "{employeeOfWeek?.keyQuote || 'Zero-downtime database deployment and sprint velocity mastery.'}"
-                  </p>
+                  {employeeOfWeek.keyQuote && (
+
+                    <p className="text-xs text-slate-600 italic line-clamp-2 bg-teal-50/40 p-2.5 rounded-lg border border-teal-100/60">
+
+                      "{employeeOfWeek.keyQuote}"
+
+                    </p>
+
+                  )}
                 </div>
               )}
             </div>
@@ -829,7 +800,7 @@ export const DocumentsPage: React.FC = () => {
             <div className="mt-5 pt-3 border-t border-slate-100">
               <button
                 onClick={() => handleOpenRecognitionStudio('week')}
-                className="w-full py-2.5 px-3 rounded-xl bg-[#004848] hover:bg-[#003838] text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs"
+                className="w-full py-2.5 px-3 rounded-xl bg-[#004848] hover:bg-[#003838] text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-xs"
               >
                 <Trophy className="w-3.5 h-3.5 text-teal-300" />
                 <span>Review Week Candidates & Approval</span>
@@ -846,15 +817,15 @@ export const DocumentsPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl my-auto flex flex-col max-h-[92vh] overflow-hidden">
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-[#003838] to-[#004848] text-white p-5 flex items-center justify-between shrink-0">
+            <div className="bg-[#004848] text-white p-5 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-teal-300">
                   <selectedReport.icon className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold text-white">{selectedReport.title}</h3>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-200 border border-teal-400/30">
+                    <h3 className="text-lg font-medium text-white">{selectedReport.title}</h3>
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-teal-500/20 text-teal-200 border border-teal-400/30">
                       {selectedReport.badge}
                     </span>
                   </div>
@@ -868,7 +839,7 @@ export const DocumentsPage: React.FC = () => {
                   <button
                     disabled={exportLoading}
                     onClick={() => handleExport('pdf')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-all disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-colors disabled:opacity-50"
                     title="Export as PDF"
                   >
                     <FileText className="w-3.5 h-3.5 text-red-300" />
@@ -877,7 +848,7 @@ export const DocumentsPage: React.FC = () => {
                   <button
                     disabled={exportLoading}
                     onClick={() => handleExport('excel')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-all disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-colors disabled:opacity-50"
                     title="Export as Excel"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-300" />
@@ -886,7 +857,7 @@ export const DocumentsPage: React.FC = () => {
                   <button
                     disabled={exportLoading}
                     onClick={() => handleExport('csv')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-900 text-xs font-bold transition-all disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-900 text-xs font-medium transition-colors disabled:opacity-50"
                     title="Export as CSV"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -907,7 +878,7 @@ export const DocumentsPage: React.FC = () => {
             <div className="p-5 sm:p-6 overflow-y-auto space-y-6 grow">
               {/* Filter Bar */}
               <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-700 shrink-0">
+                <div className="flex items-center gap-2 text-xs font-medium text-slate-700 shrink-0">
                   <Filter className="w-3.5 h-3.5 text-[#004848]" />
                   <span>Filters:</span>
                 </div>
@@ -975,7 +946,7 @@ export const DocumentsPage: React.FC = () => {
                         <span className="text-[11px] text-slate-500 font-medium capitalize block truncate">
                           {key.replace(/([A-Z])/g, ' $1')}
                         </span>
-                        <span className="text-lg font-extrabold text-[#004848] mt-0.5 block">
+                        <span className="text-lg font-semibold text-[#004848] mt-0.5 block">
                           {typeof val === 'number' ? val.toLocaleString() : String(val)}
                         </span>
                       </div>
@@ -998,7 +969,7 @@ export const DocumentsPage: React.FC = () => {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-medium">
                           {selectedReport.columns.map((col) => (
                             <th key={col.key} className="px-4 py-3 font-semibold">
                               {col.label}
@@ -1068,13 +1039,13 @@ export const DocumentsPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl my-auto flex flex-col max-h-[92vh] overflow-hidden">
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-[#003838] via-[#004848] to-slate-900 text-white p-5 flex items-center justify-between shrink-0">
+            <div className="bg-[#004848] text-white p-5 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center">
                   <Trophy className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Employee Recognition Studio</h3>
+                  <h3 className="text-lg font-medium text-white">Employee Recognition Studio</h3>
                   <p className="text-xs text-white/70">
                     Transparent weighted scoring engine & authorized executive approval persistence
                   </p>
@@ -1098,7 +1069,7 @@ export const DocumentsPage: React.FC = () => {
                     setActiveRecognitionPeriod(period);
                     loadCandidates(period);
                   }}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold capitalize transition-all ${
+                  className={`px-4 py-2 rounded-xl text-xs font-medium capitalize transition-colors ${
                     activeRecognitionPeriod === period
                       ? 'bg-[#004848] text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
@@ -1119,7 +1090,7 @@ export const DocumentsPage: React.FC = () => {
               {/* Leaderboard Table */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <h4 className="text-sm font-medium text-slate-900 flex items-center gap-2">
                     <TrendingUp className="w-4 h-4 text-teal-600" />
                     <span>Eligible Candidate Rankings & Composite Scores</span>
                   </h4>
@@ -1142,7 +1113,7 @@ export const DocumentsPage: React.FC = () => {
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
-                          <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                          <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-medium">
                             <th className="px-4 py-3">Rank</th>
                             <th className="px-4 py-3">Employee Name</th>
                             <th className="px-4 py-3">Department</th>
@@ -1163,16 +1134,16 @@ export const DocumentsPage: React.FC = () => {
                                 cand.isApprovedWinner ? 'bg-emerald-50/30' : ''
                               }`}
                             >
-                              <td className="px-4 py-3 font-bold text-slate-700">
+                              <td className="px-4 py-3 font-medium text-slate-700">
                                 {cand.rank === 1 ? (
-                                  <span className="inline-flex items-center gap-1 text-amber-600 font-extrabold">
+                                  <span className="inline-flex items-center gap-1 text-amber-600 font-semibold">
                                     <Crown className="w-3.5 h-3.5" /> #1
                                   </span>
                                 ) : (
                                   `#${cand.rank}`
                                 )}
                               </td>
-                              <td className="px-4 py-3 font-bold text-slate-900">{cand.employeeName}</td>
+                              <td className="px-4 py-3 font-medium text-slate-900">{cand.employeeName}</td>
                               <td className="px-4 py-3 text-slate-600">{cand.department}</td>
                               <td className="px-4 py-3 text-slate-600">{cand.role}</td>
                               <td className="px-4 py-3 text-center font-semibold text-slate-700">
@@ -1185,13 +1156,13 @@ export const DocumentsPage: React.FC = () => {
                                 {cand.scoringBreakdown.attendanceScore.toFixed(2)}
                               </td>
                               <td className="px-4 py-3 text-center">
-                                <span className="text-sm font-extrabold text-[#004848]">
+                                <span className="text-sm font-semibold text-[#004848]">
                                   {cand.totalScore.toFixed(2)}
                                 </span>
                               </td>
                               <td className="px-4 py-3 text-center">
                                 <span
-                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-medium border ${
                                     cand.isApprovedWinner
                                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                       : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -1202,7 +1173,7 @@ export const DocumentsPage: React.FC = () => {
                               </td>
                               <td className="px-4 py-3 text-right">
                                 {cand.isApprovedWinner ? (
-                                  <span className="text-xs font-bold text-emerald-700 flex items-center justify-end gap-1">
+                                  <span className="text-xs font-medium text-emerald-700 flex items-center justify-end gap-1">
                                     <CheckCircle2 className="w-3.5 h-3.5" /> Approved
                                   </span>
                                 ) : (
@@ -1211,7 +1182,7 @@ export const DocumentsPage: React.FC = () => {
                                       setSelectedCandidateToApprove(cand);
                                       setShowApprovalPrompt(true);
                                     }}
-                                    className="px-3 py-1 rounded-lg bg-[#004848] hover:bg-[#003838] text-white text-xs font-bold transition-all shadow-2xs"
+                                    className="px-3 py-1 rounded-lg bg-[#004848] hover:bg-[#003838] text-white text-xs font-medium transition-colors shadow-2xs"
                                   >
                                     Approve Winner
                                   </button>
@@ -1228,7 +1199,7 @@ export const DocumentsPage: React.FC = () => {
 
               {/* Historical Hall of Fame Archive */}
               <div className="space-y-3 pt-4 border-t border-slate-200">
-                <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <h4 className="text-sm font-medium text-slate-900 flex items-center gap-2">
                   <Award className="w-4 h-4 text-amber-500" />
                   <span>Historical Hall of Fame Archive</span>
                 </h4>
@@ -1239,22 +1210,15 @@ export const DocumentsPage: React.FC = () => {
                       key={winner.employeeId + idx}
                       className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center gap-3.5"
                     >
-                      <img
-                        src={
-                          winner.avatar ||
-                          'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=256&q=80'
-                        }
-                        alt={winner.employeeName}
-                        className="w-12 h-12 rounded-xl object-cover ring-2 ring-teal-500/30 shrink-0"
-                      />
+                      <UserAvatar name={winner.employeeName} src={winner.avatar} className="w-12 h-12 rounded-xl shrink-0" />
                       <div className="grow min-w-0">
-                        <span className="text-[10px] font-bold text-[#004848] uppercase tracking-wider block truncate">
+                        <span className="text-[11px] font-medium text-[#004848] block truncate">
                           {winner.badge || `${winner.periodType} Winner`}
                         </span>
-                        <h5 className="text-xs font-bold text-slate-900 truncate">{winner.employeeName}</h5>
+                        <h5 className="text-xs font-medium text-slate-900 truncate">{winner.employeeName}</h5>
                         <p className="text-[11px] text-slate-500 truncate">{winner.role}</p>
-                        <span className="text-[10px] text-slate-400 mt-1 block">
-                          Awarded: {winner.awardedDate || '2026-06-30'}
+                        <span className="text-[11px] text-slate-400 mt-1 block">
+                          Awarded: {winner.awardedDate || '—'}
                         </span>
                       </div>
                     </div>
@@ -1275,7 +1239,7 @@ export const DocumentsPage: React.FC = () => {
                 <Crown className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-base font-bold text-slate-900">Authorize Winner Selection</h4>
+                <h4 className="text-base font-medium text-slate-900">Authorize Winner Selection</h4>
                 <p className="text-xs text-slate-500">
                   Confirm official recognition for {activeRecognitionPeriod.toUpperCase()}
                 </p>
@@ -1285,7 +1249,7 @@ export const DocumentsPage: React.FC = () => {
             <div className="bg-slate-50 border border-slate-100 rounded-xl p-3.5 text-xs space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-slate-500 font-medium">Candidate:</span>
-                <span className="font-bold text-slate-900">{selectedCandidateToApprove.employeeName}</span>
+                <span className="font-medium text-slate-900">{selectedCandidateToApprove.employeeName}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500 font-medium">Department:</span>
@@ -1293,7 +1257,7 @@ export const DocumentsPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500 font-medium">Composite Score:</span>
-                <span className="font-extrabold text-teal-700">{selectedCandidateToApprove.totalScore.toFixed(2)} / 5.0</span>
+                <span className="font-semibold text-teal-700">{selectedCandidateToApprove.totalScore.toFixed(2)} / 5.0</span>
               </div>
             </div>
 
@@ -1322,7 +1286,7 @@ export const DocumentsPage: React.FC = () => {
               <button
                 disabled={approvingEmployeeId !== null}
                 onClick={handleApproveWinner}
-                className="px-4 py-2 rounded-xl bg-[#004848] hover:bg-[#003838] text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-[#004848] hover:bg-[#003838] text-white text-xs font-medium transition-colors shadow-xs disabled:opacity-50 flex items-center gap-1.5"
               >
                 {approvingEmployeeId !== null ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ChevronDown, Plus, Eye, Edit2, ChevronLeft, ChevronRight, X, Briefcase, Users, Calendar, AlertCircle } from 'lucide-react';
+import { ChevronDown, Plus, Eye, Edit2, ChevronLeft, ChevronRight, X, Briefcase } from 'lucide-react';
 import { useToast } from '../../../hooks/useToast';
 import recruitmentService from '../../../services/recruitmentService';
 import adminService, { JobTitleRecord, DepartmentRecord } from '../../../services/adminService';
@@ -8,8 +8,6 @@ import { Employee, Vacancy } from '../../../types';
 import Loader from '../../../components/common/Loader';
 import EmptyState from '../../../components/common/EmptyState';
 import Badge from '../../../components/common/Badge';
-import Modal from '../../../components/common/Modal';
-import Button from '../../../components/common/Button';
 
 interface VacancyDisplayItem {
   id: string;
@@ -109,7 +107,7 @@ export const VacanciesTab: React.FC = () => {
       try {
         const [jobsData, empsData, deptsData] = await Promise.allSettled([
           adminService.getJobTitles(),
-          employeeService.getAll(),
+          employeeService.getEvery(),
           adminService.getDepartments(),
         ]);
 
@@ -256,7 +254,7 @@ export const VacanciesTab: React.FC = () => {
 
       const created = await recruitmentService.createVacancy(payload);
 
-      toast.success('Vacancy created successfully!');
+      toast.success('Vacancy created successfully');
       setIsAddModalOpen(false);
       setFormData(initialFormState);
       
@@ -307,7 +305,7 @@ export const VacanciesTab: React.FC = () => {
 
       await recruitmentService.updateVacancy(selectedVacancy.id, updates);
 
-      toast.success('Vacancy updated successfully!');
+      toast.success('Vacancy updated successfully');
       setIsEditModalOpen(false);
       setSelectedVacancy(null);
 
@@ -340,26 +338,26 @@ export const VacanciesTab: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="mb-2 select-none">
-        <h1 className="text-xl font-bold text-slate-900 m-0">Vacancies</h1>
+        <h1 className="text-xl font-medium text-slate-900 m-0">Vacancies</h1>
       </div>
 
       {/* Card Filter Form */}
-      <div className="bg-white border border-slate-205 rounded-xl p-5 shadow-sm space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-bold text-slate-705">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Job Title</label>
             <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
               <select
                 value={vacFilterJobTitle}
                 onChange={(e) => setVacFilterJobTitle(e.target.value)}
-                className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold"
+                className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold"
               >
                 <option value="">Select Job Title</option>
                 {filterJobTitleOptions.map(title => (
                   <option key={title} value={title}>{title}</option>
                 ))}
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
@@ -371,14 +369,14 @@ export const VacanciesTab: React.FC = () => {
               <select
                 value={vacFilterVacancy}
                 onChange={(e) => setVacFilterVacancy(e.target.value)}
-                className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold"
+                className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold"
               >
                 <option value="">Select Vacancy</option>
                 {filterVacancyOptions.map(vac => (
                   <option key={vac} value={vac}>{vac}</option>
                 ))}
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
@@ -390,14 +388,14 @@ export const VacanciesTab: React.FC = () => {
               <select
                 value={vacFilterManager}
                 onChange={(e) => setVacFilterManager(e.target.value)}
-                className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold"
+                className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold"
               >
                 <option value="">Select Manager</option>
                 {filterManagerOptions.map(mgr => (
                   <option key={mgr} value={mgr}>{mgr}</option>
                 ))}
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
@@ -409,7 +407,7 @@ export const VacanciesTab: React.FC = () => {
               <select
                 value={vacFilterStatus}
                 onChange={(e) => setVacFilterStatus(e.target.value)}
-                className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold"
+                className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold"
               >
                 <option value="">Select Status</option>
                 <option value="Available">Available</option>
@@ -417,7 +415,7 @@ export const VacanciesTab: React.FC = () => {
                 <option value="Draft">Draft</option>
                 <option value="Closed">Closed</option>
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
@@ -427,13 +425,13 @@ export const VacanciesTab: React.FC = () => {
         <div className="flex justify-end gap-3 pt-2">
           <button
             onClick={handleReset}
-            className="px-6 py-2 border border-[#0473b8] text-[#0473b8] text-xs font-bold rounded-lg hover:bg-blue-50/50 transition-all bg-white cursor-pointer"
+            className="px-6 py-2 border border-[#006666] text-[#006666] text-xs font-medium rounded-lg hover:bg-blue-50/50 transition-colors bg-white cursor-pointer"
           >
             Reset
           </button>
           <button
             onClick={() => toast.info(`Filtered: ${filteredVacancies.length} vacancies`)}
-            className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+            className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
           >
             Search
           </button>
@@ -441,12 +439,12 @@ export const VacanciesTab: React.FC = () => {
       </div>
 
       {/* Table Card */}
-      <div className="bg-slate-100 border border-slate-205 rounded-xl p-5 space-y-3">
+      <div className="bg-slate-100 border border-slate-200 rounded-xl p-5 space-y-3">
         <div className="flex justify-between items-center pb-1">
-          <span className="text-[10px] font-bold text-slate-500">({filteredVacancies.length}) Records Found</span>
+          <span className="text-[11px] font-medium text-slate-500">({filteredVacancies.length}) Records Found</span>
           <button
             onClick={openAddModal}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-[10px] font-bold rounded-md shadow-xs transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-[11px] font-medium rounded-md shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="h-3 w-3" />
             <span>Add</span>
@@ -454,7 +452,7 @@ export const VacanciesTab: React.FC = () => {
         </div>
 
         {/* Column Headers */}
-        <div className="grid grid-cols-7 px-4 py-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+        <div className="grid grid-cols-7 px-4 py-1 text-[11px] font-semibold text-slate-500">
           <span>Vacancy</span>
           <span>Job Title</span>
           <span>Hiring Manager</span>
@@ -484,7 +482,7 @@ export const VacanciesTab: React.FC = () => {
             {paginatedVacancies.map((vac) => (
               <div
                 key={vac.id}
-                className="grid grid-cols-7 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-bold text-slate-800 hover:border-slate-300 transition-colors"
+                className="grid grid-cols-7 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-medium text-slate-800 hover:border-slate-300 transition-colors"
               >
                 <span className="truncate pr-2">{vac.vacancy}</span>
                 <span className="text-slate-500 font-semibold truncate pr-2">{vac.title}</span>
@@ -509,8 +507,8 @@ export const VacanciesTab: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col">
-                  <span className="text-slate-800 font-bold">{vac.count} Position{vac.count === 1 ? '' : 's'}</span>
-                  <span className="text-[10px] text-slate-400 font-medium">
+                  <span className="text-slate-800 font-medium">{vac.count} Position{vac.count === 1 ? '' : 's'}</span>
+                  <span className="text-[11px] text-slate-400 font-medium">
                     Filled: {vac.filledPositions || 0} • Rem: {vac.remainingPositions ?? vac.count}
                   </span>
                 </div>
@@ -548,9 +546,9 @@ export const VacanciesTab: React.FC = () => {
             <button
               key={i}
               onClick={() => setCurrentPage(i + 1)}
-              className={`px-2.5 py-0.5 text-xs font-bold border rounded cursor-pointer ${
+              className={`px-2.5 py-0.5 text-xs font-medium border rounded cursor-pointer ${
                 currentPage === i + 1
-                  ? 'bg-blue-50 text-[#0473b8] border-blue-200 font-extrabold'
+                  ? 'bg-blue-50 text-[#006666] border-blue-200 font-semibold'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
               }`}
             >
@@ -574,11 +572,11 @@ export const VacanciesTab: React.FC = () => {
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#0473b8] flex items-center justify-center border border-blue-100">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#006666] flex items-center justify-center border border-blue-100">
                   <Briefcase className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm md:text-base font-bold text-slate-900 leading-tight">Add New Vacancy</h3>
+                  <h3 className="text-sm md:text-base font-medium text-slate-900 leading-tight">Add New Vacancy</h3>
                   <p className="text-[11px] text-slate-500">Create and publish a vacancy in the recruitment pipeline</p>
                 </div>
               </div>
@@ -597,7 +595,7 @@ export const VacanciesTab: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Vacancy Name / Department */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Vacancy Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -608,7 +606,7 @@ export const VacanciesTab: React.FC = () => {
                         setFormData({ ...formData, vacancyName: e.target.value });
                         if (formErrors.vacancyName) setFormErrors({ ...formErrors, vacancyName: '' });
                       }}
-                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#0473b8] focus:ring-1 focus:ring-[#0473b8] ${
+                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#006666] focus:ring-1 focus:ring-[#006666] ${
                         formErrors.vacancyName ? 'border-red-500 bg-red-50/20' : 'border-slate-300'
                       }`}
                     />
@@ -619,7 +617,7 @@ export const VacanciesTab: React.FC = () => {
 
                   {/* Job Title */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Job Title <span className="text-red-500">*</span>
                     </label>
                     <div className="relative flex items-center">
@@ -632,7 +630,7 @@ export const VacanciesTab: React.FC = () => {
                           setFormData({ ...formData, jobTitle: e.target.value });
                           if (formErrors.jobTitle) setFormErrors({ ...formErrors, jobTitle: '' });
                         }}
-                        className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#0473b8] focus:ring-1 focus:ring-[#0473b8] ${
+                        className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#006666] focus:ring-1 focus:ring-[#006666] ${
                           formErrors.jobTitle ? 'border-red-500 bg-red-50/20' : 'border-slate-300'
                         }`}
                       />
@@ -649,7 +647,7 @@ export const VacanciesTab: React.FC = () => {
 
                   {/* Hiring Manager */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Hiring Manager <span className="text-red-500">*</span>
                     </label>
                     <div className="relative flex items-center">
@@ -662,7 +660,7 @@ export const VacanciesTab: React.FC = () => {
                           setFormData({ ...formData, hiringManager: e.target.value });
                           if (formErrors.hiringManager) setFormErrors({ ...formErrors, hiringManager: '' });
                         }}
-                        className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#0473b8] focus:ring-1 focus:ring-[#0473b8] ${
+                        className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#006666] focus:ring-1 focus:ring-[#006666] ${
                           formErrors.hiringManager ? 'border-red-500 bg-red-50/20' : 'border-slate-300'
                         }`}
                       />
@@ -679,7 +677,7 @@ export const VacanciesTab: React.FC = () => {
 
                   {/* Number of Vacancies */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Number of Vacancies <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -690,7 +688,7 @@ export const VacanciesTab: React.FC = () => {
                         setFormData({ ...formData, noOfOpenings: Math.max(1, parseInt(e.target.value) || 1) });
                         if (formErrors.noOfOpenings) setFormErrors({ ...formErrors, noOfOpenings: '' });
                       }}
-                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors focus:border-[#0473b8] focus:ring-1 focus:ring-[#0473b8] ${
+                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors focus:border-[#006666] focus:ring-1 focus:ring-[#006666] ${
                         formErrors.noOfOpenings ? 'border-red-500 bg-red-50/20' : 'border-slate-300'
                       }`}
                     />
@@ -701,7 +699,7 @@ export const VacanciesTab: React.FC = () => {
 
                   {/* Date of Application / Opening */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Date of Application / Opening <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -711,7 +709,7 @@ export const VacanciesTab: React.FC = () => {
                         setFormData({ ...formData, datePosted: e.target.value });
                         if (formErrors.datePosted) setFormErrors({ ...formErrors, datePosted: '' });
                       }}
-                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors focus:border-[#0473b8] focus:ring-1 focus:ring-[#0473b8] ${
+                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors focus:border-[#006666] focus:ring-1 focus:ring-[#006666] ${
                         formErrors.datePosted ? 'border-red-500 bg-red-50/20' : 'border-slate-300'
                       }`}
                     />
@@ -722,12 +720,12 @@ export const VacanciesTab: React.FC = () => {
 
                   {/* Status */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Status</label>
                     <div className="relative flex items-center">
                       <select
                         value={formData.status}
                         onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                        className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition-colors appearance-none pr-8 focus:border-[#0473b8] focus:ring-1 focus:ring-[#0473b8]"
+                        className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition-colors appearance-none pr-8 focus:border-[#006666] focus:ring-1 focus:ring-[#006666]"
                       >
                         <option value="Available">Available</option>
                         <option value="Active">Active</option>
@@ -741,25 +739,25 @@ export const VacanciesTab: React.FC = () => {
 
                 {/* Job Description */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Job Description</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Job Description</label>
                   <textarea
                     rows={3}
                     placeholder="Enter overview of key duties and responsibilities..."
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#0473b8] focus:ring-1 focus:ring-[#0473b8] resize-none"
+                    className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#006666] focus:ring-1 focus:ring-[#006666] resize-none"
                   />
                 </div>
 
                 {/* Requirements */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Requirements</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Requirements</label>
                   <textarea
                     rows={3}
                     placeholder="Enter skills, qualifications, certifications, or experience requirements..."
                     value={formData.requirements}
                     onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
-                    className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#0473b8] focus:ring-1 focus:ring-[#0473b8] resize-none"
+                    className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#006666] focus:ring-1 focus:ring-[#006666] resize-none"
                   />
                 </div>
               </div>
@@ -770,14 +768,14 @@ export const VacanciesTab: React.FC = () => {
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
                   disabled={isSubmitting}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -801,11 +799,11 @@ export const VacanciesTab: React.FC = () => {
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#0473b8] flex items-center justify-center border border-blue-100">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#006666] flex items-center justify-center border border-blue-100">
                   <Edit2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm md:text-base font-bold text-slate-900 leading-tight">Edit Vacancy</h3>
+                  <h3 className="text-sm md:text-base font-medium text-slate-900 leading-tight">Edit Vacancy</h3>
                   <p className="text-[11px] text-slate-500">Update vacancy details and requirements</p>
                 </div>
               </div>
@@ -824,7 +822,7 @@ export const VacanciesTab: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Vacancy Name */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Vacancy Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -845,7 +843,7 @@ export const VacanciesTab: React.FC = () => {
 
                   {/* Job Title */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Job Title <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -872,7 +870,7 @@ export const VacanciesTab: React.FC = () => {
 
                   {/* Hiring Manager */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Hiring Manager <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -899,7 +897,7 @@ export const VacanciesTab: React.FC = () => {
 
                   {/* Number of Vacancies */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Number of Vacancies <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -921,7 +919,7 @@ export const VacanciesTab: React.FC = () => {
 
                   {/* Date of Application */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Date of Application / Opening <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -942,12 +940,12 @@ export const VacanciesTab: React.FC = () => {
 
                   {/* Status */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Status</label>
                     <div className="relative flex items-center">
                       <select
                         value={formData.status}
                         onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                        className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition-colors appearance-none pr-8 focus:border-[#0473b8] focus:ring-1 focus:ring-[#0473b8]"
+                        className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition-colors appearance-none pr-8 focus:border-[#006666] focus:ring-1 focus:ring-[#006666]"
                       >
                         <option value="Available">Available</option>
                         <option value="Active">Active</option>
@@ -961,7 +959,7 @@ export const VacanciesTab: React.FC = () => {
 
                 {/* Job Description */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Job Description</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Job Description</label>
                   <textarea
                     rows={3}
                     value={formData.description}
@@ -972,7 +970,7 @@ export const VacanciesTab: React.FC = () => {
 
                 {/* Requirements */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Requirements</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Requirements</label>
                   <textarea
                     rows={3}
                     value={formData.requirements}
@@ -988,14 +986,14 @@ export const VacanciesTab: React.FC = () => {
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
                   disabled={isSubmitting}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -1019,11 +1017,11 @@ export const VacanciesTab: React.FC = () => {
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#0473b8] flex items-center justify-center border border-blue-100">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#006666] flex items-center justify-center border border-blue-100">
                   <Briefcase className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm md:text-base font-bold text-slate-900 leading-tight">Vacancy Details</h3>
+                  <h3 className="text-sm md:text-base font-medium text-slate-900 leading-tight">Vacancy Details</h3>
                   <p className="text-[11px] text-slate-500">{selectedVacancy.vacancy}</p>
                 </div>
               </div>
@@ -1040,27 +1038,27 @@ export const VacanciesTab: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Job Title</span>
-                  <span className="font-bold text-slate-900">{selectedVacancy.title}</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Job Title</span>
+                  <span className="font-medium text-slate-900">{selectedVacancy.title}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Vacancy / Department</span>
-                  <span className="font-bold text-slate-900">{selectedVacancy.vacancy}</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Vacancy / Department</span>
+                  <span className="font-medium text-slate-900">{selectedVacancy.vacancy}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Hiring Manager</span>
-                  <span className="font-bold text-slate-900">{selectedVacancy.manager}</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Hiring Manager</span>
+                  <span className="font-medium text-slate-900">{selectedVacancy.manager}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Openings</span>
-                  <span className="font-bold text-slate-900">{selectedVacancy.count} Position(s)</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Openings</span>
+                  <span className="font-medium text-slate-900">{selectedVacancy.count} Position(s)</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Date Posted</span>
-                  <span className="font-bold text-slate-900">{selectedVacancy.date}</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Date Posted</span>
+                  <span className="font-medium text-slate-900">{selectedVacancy.date}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Status</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Status</span>
                   <div className="mt-1">
                     <Badge variant={selectedVacancy.status.toLowerCase() === 'available' || selectedVacancy.status.toLowerCase() === 'active' || selectedVacancy.status.toLowerCase() === 'open' ? 'success' : 'default'} size="sm">
                       {selectedVacancy.status}
@@ -1071,7 +1069,7 @@ export const VacanciesTab: React.FC = () => {
 
               {/* Recruitment Pipeline Summary */}
               <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100">
-                <span className="text-[11px] font-extrabold text-[#0473b8] uppercase tracking-wider block mb-2.5">
+                <span className="text-[11px] font-semibold text-[#006666] block mb-2.5">
                   Recruitment Pipeline &amp; Openings
                 </span>
                 {isLoadingPipeline ? (
@@ -1079,28 +1077,28 @@ export const VacanciesTab: React.FC = () => {
                 ) : (
                   <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
                     <div className="bg-white p-2 rounded-lg border border-blue-100/80 shadow-2xs">
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">Applicants</span>
-                      <span className="text-sm font-extrabold text-slate-800">{vacancyPipeline?.totalApplicants ?? 0}</span>
+                      <span className="text-[11px] text-slate-400 font-medium block">Applicants</span>
+                      <span className="text-sm font-semibold text-slate-800">{vacancyPipeline?.totalApplicants ?? 0}</span>
                     </div>
                     <div className="bg-white p-2 rounded-lg border border-blue-100/80 shadow-2xs">
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">Shortlisted</span>
-                      <span className="text-sm font-extrabold text-[#0473b8]">{vacancyPipeline?.stages?.shortlisted ?? 0}</span>
+                      <span className="text-[11px] text-slate-400 font-medium block">Shortlisted</span>
+                      <span className="text-sm font-semibold text-[#006666]">{vacancyPipeline?.stages?.shortlisted ?? 0}</span>
                     </div>
                     <div className="bg-white p-2 rounded-lg border border-blue-100/80 shadow-2xs">
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">Interview</span>
-                      <span className="text-sm font-extrabold text-amber-600">{vacancyPipeline?.stages?.interview ?? 0}</span>
+                      <span className="text-[11px] text-slate-400 font-medium block">Interview</span>
+                      <span className="text-sm font-semibold text-amber-600">{vacancyPipeline?.stages?.interview ?? 0}</span>
                     </div>
                     <div className="bg-white p-2 rounded-lg border border-blue-100/80 shadow-2xs">
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">Selected</span>
-                      <span className="text-sm font-extrabold text-emerald-600">{(vacancyPipeline?.stages?.offered || 0) + (vacancyPipeline?.stages?.hired || 0)}</span>
+                      <span className="text-[11px] text-slate-400 font-medium block">Selected</span>
+                      <span className="text-sm font-semibold text-emerald-600">{(vacancyPipeline?.stages?.offered || 0) + (vacancyPipeline?.stages?.hired || 0)}</span>
                     </div>
                     <div className="bg-white p-2 rounded-lg border border-blue-100/80 shadow-2xs">
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">Rejected</span>
-                      <span className="text-sm font-extrabold text-rose-500">{vacancyPipeline?.stages?.rejected ?? 0}</span>
+                      <span className="text-[11px] text-slate-400 font-medium block">Rejected</span>
+                      <span className="text-sm font-semibold text-rose-500">{vacancyPipeline?.stages?.rejected ?? 0}</span>
                     </div>
                     <div className="bg-white p-2 rounded-lg border border-blue-100/80 shadow-2xs">
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">Remaining</span>
-                      <span className="text-sm font-extrabold text-purple-600">
+                      <span className="text-[11px] text-slate-400 font-medium block">Remaining</span>
+                      <span className="text-sm font-semibold text-purple-600">
                         {vacancyPipeline?.remainingPositions ?? selectedVacancy.remainingPositions ?? selectedVacancy.count}
                       </span>
                     </div>
@@ -1110,7 +1108,7 @@ export const VacanciesTab: React.FC = () => {
 
               {selectedVacancy.description && (
                 <div>
-                  <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Description</h4>
+                  <h4 className="text-xs font-medium text-slate-700 mb-1">Description</h4>
                   <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 whitespace-pre-line leading-relaxed">
                     {selectedVacancy.description}
                   </p>
@@ -1119,7 +1117,7 @@ export const VacanciesTab: React.FC = () => {
 
               {selectedVacancy.requirements && (
                 <div>
-                  <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Requirements</h4>
+                  <h4 className="text-xs font-medium text-slate-700 mb-1">Requirements</h4>
                   <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 whitespace-pre-line leading-relaxed">
                     {selectedVacancy.requirements}
                   </p>
@@ -1128,7 +1126,7 @@ export const VacanciesTab: React.FC = () => {
 
               {/* History / Timestamps */}
               {(selectedVacancy.createdAt || selectedVacancy.updatedAt) && (
-                <div className="pt-2 border-t border-slate-100 flex justify-between text-[10px] text-slate-400">
+                <div className="pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-400">
                   {selectedVacancy.createdAt && (
                     <span>Created: {new Date(selectedVacancy.createdAt).toLocaleDateString()}</span>
                   )}
@@ -1147,7 +1145,7 @@ export const VacanciesTab: React.FC = () => {
                   setIsViewModalOpen(false);
                   openEditModal(selectedVacancy);
                 }}
-                className="px-4 py-2 border border-[#0473b8] text-[#0473b8] hover:bg-blue-50 text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 border border-[#006666] text-[#006666] hover:bg-blue-50 text-xs font-medium rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <Edit2 className="h-3.5 w-3.5" />
                 <span>Edit Vacancy</span>
@@ -1155,7 +1153,7 @@ export const VacanciesTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsViewModalOpen(false)}
-                className="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
                 Close
               </button>

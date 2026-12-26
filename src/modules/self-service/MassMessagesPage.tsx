@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, ChevronLeft, ChevronRight, Trash2, Edit2, Loader2, Send } from 'lucide-react';
+import { Search, Trash2 } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import { messagingService, RecipientOption } from '../../services/messagingService';
 
@@ -17,14 +17,8 @@ export const MassMessagesPage: React.FC = () => {
   const [searchRecipient, setSearchRecipient] = useState('');
   const [selectedDepts, setSelectedDepts] = useState<string[]>([]);
   const [selectedEmps, setSelectedEmps] = useState<string[]>([]);
-  const [departments, setDepartments] = useState<string[]>(['All Departments', 'HR', 'IT', 'Finance', 'Marketing', 'Operations']);
-  const [employees, setEmployees] = useState<RecipientOption[]>([
-    { employeeId: '1', name: 'Karthika Balan', department: 'IT' },
-    { employeeId: '2', name: 'Sarah Jo', department: 'Marketing' },
-    { employeeId: '3', name: 'Michael', department: 'Finance' },
-    { employeeId: '4', name: 'David', department: 'Operations' },
-    { employeeId: '5', name: 'Sarah Joseph', department: 'HR' }
-  ]);
+  const [departments, setDepartments] = useState<string[]>(['All Departments']);
+  const [employees, setEmployees] = useState<RecipientOption[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Composer fields
@@ -43,29 +37,20 @@ export const MassMessagesPage: React.FC = () => {
         messagingService.getMessageLogs().catch(() => []),
       ]);
 
-      if (recipientsData && recipientsData.departments && recipientsData.departments.length > 0) {
-        setDepartments(['All Departments', ...recipientsData.departments]);
-      }
-      if (recipientsData && recipientsData.employees && recipientsData.employees.length > 0) {
-        setEmployees(recipientsData.employees);
-      }
+      setDepartments(['All Departments', ...(recipientsData?.departments || []).filter((d: string) => d !== 'All Departments')]);
+      setEmployees(recipientsData?.employees || []);
 
-      if (historyData && historyData.length > 0) {
+      {
         setHistory(
-          historyData.map((h) => ({
+          (historyData || []).map((h) => ({
             id: h.id,
-            dateTime: h.dateSent || 'Recent',
+            dateTime: h.dateSent || '',
             message: h.subject || h.message,
             recipients: h.recipients,
             status: h.status === 'Draft' ? 'Draft' : 'Send',
             read: '-',
           }))
         );
-      } else {
-        setHistory([
-          { id: '1', dateTime: 'July 20, 2025 09:30 AM', message: 'Team meeting scheduled for Q3 review', recipients: 'All Employees', status: 'Send', read: '-' },
-          { id: '2', dateTime: 'July 20, 2025 09:30 AM', message: 'Security Policy Updates Notice', recipients: 'Engineering Team (8)', status: 'Draft', read: '-' },
-        ]);
       }
     } catch (err) {
       console.error('Failed to load mass messages:', err);
@@ -96,7 +81,7 @@ export const MassMessagesPage: React.FC = () => {
 
   const handleSend = async (isDraft = false) => {
     if (!subject.trim() || !message.trim()) {
-      toast.error('Please fill in subject and message!');
+      toast.error('Please fill in subject and message');
       return;
     }
 
@@ -123,8 +108,8 @@ export const MassMessagesPage: React.FC = () => {
       setHistory([newMsg, ...history]);
       setSubject('');
       setMessage('');
-      toast.success(isDraft ? 'Draft saved successfully!' : 'Message broadcasted successfully!');
-    } catch (err) {
+      toast.success(isDraft ? 'Draft saved successfully' : 'Message broadcasted successfully');
+    } catch {
       toast.error('Failed to send broadcast message');
     }
   };
@@ -149,7 +134,7 @@ export const MassMessagesPage: React.FC = () => {
     <div className="space-y-8 max-w-6xl">
       {/* Title */}
       <div>
-        <h1 className="text-xl font-bold text-slate-900 m-0">Mass Messages</h1>
+        <h1 className="text-xl font-medium text-slate-900 m-0">Mass Messages</h1>
       </div>
 
       {/* Two Column Layout (Composer) */}
@@ -157,7 +142,7 @@ export const MassMessagesPage: React.FC = () => {
         
         {/* Left Side: Recipients checklists */}
         <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-5">
-          <span className="block text-xs font-bold text-slate-700">Recipients</span>
+          <span className="block text-xs font-medium text-slate-700">Recipients</span>
           
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
@@ -166,14 +151,14 @@ export const MassMessagesPage: React.FC = () => {
               placeholder="Search recipients..."
               value={searchRecipient}
               onChange={(e) => setSearchRecipient(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-slate-350"
+              className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-slate-300"
             />
           </div>
 
           {/* Departments Checklist */}
           <div className="space-y-2.5">
-            <span className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Departments</span>
-            <div className="space-y-2 text-xs font-bold text-slate-600 pl-1 max-h-36 overflow-y-auto">
+            <span className="block text-[11px] text-slate-400 font-medium">Departments</span>
+            <div className="space-y-2 text-xs font-medium text-slate-600 pl-1 max-h-36 overflow-y-auto">
               {departments.map(dept => (
                 <label key={dept} className="flex items-center gap-2.5 cursor-pointer">
                   <input 
@@ -190,8 +175,8 @@ export const MassMessagesPage: React.FC = () => {
 
           {/* Employees Checklist */}
           <div className="space-y-2.5 pt-2 border-t border-slate-100">
-            <span className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Employees</span>
-            <div className="space-y-2 text-xs font-bold text-slate-600 pl-1 max-h-48 overflow-y-auto">
+            <span className="block text-[11px] text-slate-400 font-medium">Employees</span>
+            <div className="space-y-2 text-xs font-medium text-slate-600 pl-1 max-h-48 overflow-y-auto">
               {filteredEmployees.map(emp => (
                 <label key={emp.employeeId || emp.name} className="flex items-center gap-2.5 cursor-pointer">
                   <input 
@@ -207,7 +192,7 @@ export const MassMessagesPage: React.FC = () => {
           </div>
 
           {/* Selected count footer */}
-          <div className="text-[10px] font-bold text-slate-400 pt-2 border-t border-slate-100">
+          <div className="text-[11px] font-medium text-slate-400 pt-2 border-t border-slate-100">
             Selected: {selectedDepts.length + selectedEmps.length} target(s)
           </div>
         </div>
@@ -215,8 +200,8 @@ export const MassMessagesPage: React.FC = () => {
         {/* Right Side: Message Editor Form */}
         <div className="lg:col-span-8 space-y-6">
           {/* Card 1: Subject */}
-          <div className="bg-white border border-slate-205 rounded-xl p-5 shadow-sm space-y-3">
-            <span className="block text-xs font-bold text-slate-700">Subject</span>
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+            <span className="block text-xs font-medium text-slate-700">Subject</span>
             <input 
               type="text"
               placeholder="Enter the message subject"
@@ -227,8 +212,8 @@ export const MassMessagesPage: React.FC = () => {
           </div>
 
           {/* Card 2: Message textarea */}
-          <div className="bg-white border border-slate-205 rounded-xl p-5 shadow-sm space-y-3">
-            <span className="block text-xs font-bold text-slate-700">Message</span>
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+            <span className="block text-xs font-medium text-slate-700">Message</span>
             <textarea 
               rows={8}
               placeholder="Type your broadcast message here..."
@@ -236,19 +221,19 @@ export const MassMessagesPage: React.FC = () => {
               onChange={(e) => setMessage(e.target.value)}
               className="w-full border border-slate-200 rounded-lg p-3 text-xs font-semibold text-slate-800 outline-none resize-none focus:border-blue-400"
             />
-            <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 pt-1">
+            <div className="flex justify-between items-center text-[11px] font-medium text-slate-400 pt-1">
               <span>{message.length}/1000 characters</span>
               <div className="flex gap-3">
                 <button 
                   type="button"
                   onClick={() => handleSend(true)}
-                  className="px-6 py-2 border border-[#006666] hover:bg-emerald-50/50 text-[#006666] font-bold rounded-lg text-xs transition-all bg-white cursor-pointer"
+                  className="px-6 py-2 border border-[#006666] hover:bg-emerald-50/50 text-[#006666] font-medium rounded-lg text-xs transition-colors bg-white cursor-pointer"
                 >
                   Save Draft
                 </button>
                 <button 
                   onClick={() => handleSend(false)}
-                  className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg text-xs transition-colors cursor-pointer"
+                  className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg text-xs transition-colors cursor-pointer"
                 >
                   Send Message
                 </button>
@@ -261,18 +246,18 @@ export const MassMessagesPage: React.FC = () => {
 
       {/* Message History Section */}
       <div className="space-y-4 pt-6 border-t border-slate-100">
-        <h2 className="text-sm font-bold text-slate-900 m-0">Message History</h2>
+        <h2 className="text-sm font-medium text-slate-900 m-0">Message History</h2>
 
         {/* Filters and search info */}
-        <div className="flex justify-between items-center bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs text-xs font-bold">
+        <div className="flex justify-between items-center bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs text-xs font-medium">
           <div className="flex gap-2">
             {(['All', 'Send', 'Drafts'] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   activeTab === tab 
-                    ? 'bg-blue-50 text-[#0473b8] border border-blue-200 font-extrabold shadow-sm'
+                    ? 'bg-blue-50 text-[#006666] border border-blue-200 font-semibold shadow-sm'
                     : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -285,7 +270,7 @@ export const MassMessagesPage: React.FC = () => {
         {/* Message history log list table */}
         <div className="space-y-3 bg-slate-100 border border-slate-200 rounded-xl p-5">
           {/* Table Headers */}
-          <div className="grid grid-cols-6 px-4 py-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+          <div className="grid grid-cols-6 px-4 py-1 text-[11px] font-semibold text-slate-500">
             <span>Date/Time</span>
             <span className="col-span-2">Message</span>
             <span>Recipients</span>
@@ -298,14 +283,14 @@ export const MassMessagesPage: React.FC = () => {
             {filteredHistory.map(row => (
               <div 
                 key={row.id}
-                className="grid grid-cols-6 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm text-xs font-bold text-slate-800"
+                className="grid grid-cols-6 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm text-xs font-medium text-slate-800"
               >
                 <span>{row.dateTime}</span>
                 <span className="col-span-2 text-slate-500 font-semibold truncate pr-4">{row.message}</span>
                 <span className="text-slate-500 font-semibold truncate">{row.recipients}</span>
                 
                 <div>
-                  <span className={`text-[10px] font-bold px-3 py-0.5 rounded-full border ${
+                  <span className={`text-[11px] font-medium px-3 py-0.5 rounded-sm border ${
                     row.status === 'Send' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-slate-50 text-slate-700 border-slate-150'
                   }`}>
                     {row.status}

@@ -1,3 +1,4 @@
+import employeeService from './employeeService';
 import { FinanceRequest } from '../types';
 import {
   PayrollRecord,
@@ -44,19 +45,16 @@ function mapItem<T extends { _id?: string; id?: string }>(item: T): T & { id: st
 // ─── Real Employee Fetch Helper ──────────────────────────────────────────────
 export async function getEmployees(): Promise<EmployeeReference[]> {
   try {
-    const res = await fetch(`${VITE_API_URL}/employees?limit=100`);
-    if (!res.ok) return [];
-    const json = await res.json();
-    const list = json.data || json.employees || [];
+    const list: any[] = await employeeService.getEvery();
     return list.map((e: any) => ({
-      id: e.id || e.employeeId || e._id,
-      employeeId: e.employeeId || e.id || 'EMP-000',
-      name: e.name || `${e.firstName || ''} ${e.lastName || ''}`.trim() || 'Employee',
-      department: e.department || 'Operations',
-      role: e.jobTitle || e.role || 'Staff',
-      jobTitle: e.jobTitle || e.role || 'Staff',
+      id: e._id || e.id || e.employeeId,
+      employeeId: e.employeeId || e.id || '',
+      name: e.name || `${e.firstName || ''} ${e.lastName || ''}`.trim(),
+      department: e.department || '',
+      role: e.jobTitle || e.role || '',
+      jobTitle: e.jobTitle || e.role || '',
       email: e.email || '',
-      salary: e.salary || 3500,
+      salary: typeof e.salary === 'number' ? e.salary : undefined,
     }));
   } catch {
     return [];

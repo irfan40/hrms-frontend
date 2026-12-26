@@ -1,23 +1,7 @@
 import React, { useState } from 'react';
-import { 
-  Shield, 
-  Check, 
-  X, 
-  Save, 
-  User, 
-  Smartphone, 
-  FileText, 
-  Calendar, 
-  DollarSign, 
-  Clock, 
-  Users, 
-  MessageSquare, 
-  Download, 
-  Camera,
-  Layers,
-  Sparkles
-} from 'lucide-react';
+import { Shield, Check, Save, FileText, Calendar, DollarSign, Clock, Users, MessageSquare, Download, Camera, Layers, Bot } from 'lucide-react';
 import { EmployeeAppUser, IEmployeeAppPermissions, AppUserRole } from '../../../types/employeeApp.types';
+import { UserAvatar } from '../../../components/common/UserAvatar';
 
 interface AppPermissionsTabProps {
   users: EmployeeAppUser[];
@@ -209,7 +193,7 @@ export const AppPermissionsTab: React.FC<AppPermissionsTabProps> = ({
         {/* Left Column: User Selector */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-4">
           <div>
-            <h4 className="text-sm font-bold text-slate-900">Select Employee</h4>
+            <h4 className="text-sm font-medium text-slate-900">Select Employee</h4>
             <p className="text-xs text-slate-500">Choose an employee to customize mobile capabilities.</p>
           </div>
 
@@ -224,20 +208,16 @@ export const AppPermissionsTab: React.FC<AppPermissionsTabProps> = ({
                     setLocalPermissions(u.permissions);
                     setSelectedRole(u.role);
                   }}
-                  className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                  className={`p-3 rounded-xl border transition-colors cursor-pointer flex items-center justify-between ${
                     isSelected
                       ? 'bg-teal-50/80 border-[#004848] shadow-xs'
                       : 'bg-white border-slate-200 hover:bg-slate-50'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <img
-                      src={u.avatarUrl || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80'}
-                      alt={u.fullName}
-                      className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
-                    />
+                    <UserAvatar name={u.fullName} src={u.avatarUrl} className="w-8 h-8 shrink-0" />
                     <div className="min-w-0">
-                      <p className={`text-xs font-bold truncate ${isSelected ? 'text-[#004848]' : 'text-slate-900'}`}>
+                      <p className={`text-xs font-medium truncate ${isSelected ? 'text-[#004848]' : 'text-slate-900'}`}>
                         {u.fullName}
                       </p>
                       <p className="text-[11px] text-slate-500 truncate">{u.department} &bull; {u.role}</p>
@@ -257,13 +237,9 @@ export const AppPermissionsTab: React.FC<AppPermissionsTabProps> = ({
               {/* Header with user info & Save button */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">
-                  <img
-                    src={selectedUser.avatarUrl || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80'}
-                    alt={selectedUser.fullName}
-                    className="w-10 h-10 rounded-full object-cover border border-slate-200"
-                  />
+                  <UserAvatar name={selectedUser.fullName} src={selectedUser.avatarUrl} className="w-10 h-10" />
                   <div>
-                    <h3 className="text-base font-bold text-slate-900">{selectedUser.fullName}</h3>
+                    <h3 className="text-base font-medium text-slate-900">{selectedUser.fullName}</h3>
                     <p className="text-xs text-slate-500">{selectedUser.designation} &bull; ID: {selectedUser.employeeId}</p>
                   </div>
                 </div>
@@ -272,7 +248,7 @@ export const AppPermissionsTab: React.FC<AppPermissionsTabProps> = ({
                   <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#002222] via-[#004848] to-[#007878] text-white text-xs font-bold shadow-xs hover:opacity-95 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2 rounded-xl bg-[#004848] text-white text-xs font-medium shadow-xs hover:opacity-95 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <Save className="w-4 h-4" />
                     <span>{saving ? 'Saving...' : 'Save Permissions'}</span>
@@ -283,8 +259,8 @@ export const AppPermissionsTab: React.FC<AppPermissionsTabProps> = ({
               {/* Role Preset Selector */}
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-teal-600" />
-                  <span className="text-xs font-bold text-slate-800">Apply Role Template Preset:</span>
+                  <Bot className="w-4 h-4 text-teal-600" />
+                  <span className="text-xs font-medium text-slate-800">Apply Role Template Preset:</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {(['Standard', 'Manager', 'Field_Staff', 'Executive', 'Admin'] as AppUserRole[]).map((r) => (
@@ -292,7 +268,7 @@ export const AppPermissionsTab: React.FC<AppPermissionsTabProps> = ({
                       key={r}
                       type="button"
                       onClick={() => handleApplyRolePreset(r)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         selectedRole === r
                           ? 'bg-[#004848] text-white shadow-xs'
                           : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -313,7 +289,7 @@ export const AppPermissionsTab: React.FC<AppPermissionsTabProps> = ({
                     <div
                       key={item.key}
                       onClick={() => handleTogglePermission(item.key)}
-                      className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                      className={`p-3.5 rounded-xl border transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                         isEnabled
                           ? 'bg-emerald-50/40 border-emerald-200 shadow-xs'
                           : 'bg-slate-50/60 border-slate-200 opacity-80 hover:opacity-100'
@@ -324,7 +300,7 @@ export const AppPermissionsTab: React.FC<AppPermissionsTabProps> = ({
                           <Icon className="w-4 h-4" />
                         </div>
                         <div>
-                          <h5 className="text-xs font-bold text-slate-900">{item.title}</h5>
+                          <h5 className="text-xs font-medium text-slate-900">{item.title}</h5>
                           <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">{item.description}</p>
                         </div>
                       </div>

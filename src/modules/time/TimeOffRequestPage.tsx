@@ -12,7 +12,7 @@ export const TimeOffRequestPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success('Time off request submitted successfully!');
+    toast.success('Time off request submitted successfully');
     setFromDate('');
     setEndDate('');
     setDuration('');
@@ -22,10 +22,10 @@ export const TimeOffRequestPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-4xl select-none">
       <div>
-        <h1 className="text-xl font-bold text-slate-900 m-0">Time off Request</h1>
+        <h1 className="text-xl font-medium text-slate-900 m-0">Time off Request</h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4 text-xs font-bold text-slate-700">
+      <form onSubmit={handleSubmit} className="space-y-4 text-xs font-medium text-slate-700">
         {/* Leave Type */}
         <div className="space-y-1.5">
           <label className="block text-slate-800">Leave Type</label>
@@ -40,7 +40,7 @@ export const TimeOffRequestPage: React.FC = () => {
               <option>Casual Leave</option>
               <option>Maternity/Paternity Leave</option>
             </select>
-            <div className="absolute right-3 top-2.5 pointer-events-none text-slate-500 text-[10px]">▼</div>
+            <div className="absolute right-3 top-2.5 pointer-events-none text-slate-500 text-[11px]">▼</div>
           </div>
         </div>
 

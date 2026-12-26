@@ -158,7 +158,7 @@ export default function Security() {
         >
           {issues?.length === 0 ? (
             <div style={{ fontSize: 13, color: 'var(--text-secondary)', margin: '8px 0' }}>
-              ✅ No security issues found
+              No security issues found
             </div>
           ) : (
             issues?.map((issue: SecurityIssue) => (
@@ -497,7 +497,7 @@ export default function Security() {
             </div>
           ))}
           <div style={{ marginTop: 8, padding: 12, background: '#f8fafc', borderRadius: 8, fontSize: 12, color: '#475569' }}>
-            🔐 <strong>Password Manager:</strong> 30 credentials safely encrypted with zero-knowledge vault protection.
+            <strong>Password Manager:</strong> 30 credentials safely encrypted with zero-knowledge vault protection.
           </div>
         </div>
       </Modal>

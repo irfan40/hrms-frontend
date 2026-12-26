@@ -11,6 +11,8 @@ import SalaryDetailsTab from './components/SalaryDetailsTab';
 import ReportToTab from './components/ReportToTab';
 import QualificationsTab from './components/QualificationsTab';
 import MembershipsTab from './components/MembershipsTab';
+import { useSessionUser } from '../../hooks/useSessionUser';
+import { UserAvatar } from '../../components/common/UserAvatar';
 
 export type MyInfoTabType = 
   | 'personal' 
@@ -25,6 +27,7 @@ export type MyInfoTabType =
   | 'memberships';
 
 export const MyInfoPage: React.FC = () => {
+  const me = useSessionUser();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<MyInfoTabType>('personal');
 
@@ -51,15 +54,11 @@ export const MyInfoPage: React.FC = () => {
           
           {/* Avatar container with blue overlay Add button */}
           <div className="relative">
-            <div className="w-28 h-28 rounded-full bg-slate-100 border border-slate-205 overflow-hidden flex items-center justify-center">
-              <img 
-                src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" 
-                alt="Profile Avatar" 
-                className="w-full h-full object-cover"
-              />
+            <div className="w-28 h-28 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
+              <UserAvatar name={me?.name} className="w-full h-full text-2xl" />
             </div>
             <button 
-              onClick={() => toast.info("Upload new avatar photo")}
+              onClick={() => toast.info("Upload new avatar photo is not available yet")}
               className="absolute bottom-1 right-1 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 shadow-md cursor-pointer border-2 border-white transition-colors"
             >
               <Plus className="h-4.5 w-4.5" />
@@ -67,20 +66,20 @@ export const MyInfoPage: React.FC = () => {
           </div>
 
           {/* Profile Details */}
-          <div className="text-center space-y-1 select-none font-bold text-xs">
-            <h2 className="text-sm font-bold text-slate-905 m-0">Sarah Johnson</h2>
-            <p className="text-[10px] font-bold text-slate-400">Software Architect · ID: EMP329556</p>
+          <div className="text-center space-y-1 select-none font-medium text-xs">
+            <h2 className="text-sm font-medium text-slate-900 m-0">{me?.name || me?.username}</h2>
+            <p className="text-[11px] font-medium text-slate-400">{me?.role}{me?.employeeId ? ` · ID: ${me.employeeId}` : ''}</p>
           </div>
 
           {/* Navigation vertical menu */}
-          <div className="w-full space-y-1 text-xs font-bold text-slate-700">
+          <div className="w-full space-y-1 text-xs font-medium text-slate-700">
             {tabs.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`w-full text-left px-4 py-2.5 rounded-lg transition-colors cursor-pointer ${
                   activeTab === tab.id 
-                    ? 'bg-[#0473b8] text-white font-extrabold shadow-xs' 
+                    ? 'bg-[#006666] text-white font-semibold shadow-xs' 
                     : 'hover:bg-slate-100 text-slate-600'
                 }`}
               >

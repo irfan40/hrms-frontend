@@ -1,25 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  FileText,
-  Sparkles,
-  Download,
-  Loader2,
-  Trash2,
-  Plus,
-  Search,
-  Filter,
-  Eye,
-  Edit3,
-  CheckCircle2,
-  Clock,
-  Send,
-  Building2,
-  User,
-  Shield,
-  X,
-  AlertCircle,
-  FileCheck,
-} from 'lucide-react';
+import { FileText, Download, Loader2, Trash2, Plus, Search, Eye, Edit3, CheckCircle2, Building2, User, X, AlertCircle, FileCheck, Bot } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import Modal from '../../components/common/Modal';
 import {
@@ -202,7 +182,7 @@ export const HrLettersMemosPage: React.FC = () => {
   // Handle AI Generation
   const handleGenerateAi = async () => {
     if (!aiSubject.trim()) {
-      toast.error('Please enter a subject or topic for the draft!');
+      toast.error('Please enter a subject or topic for the draft');
       return;
     }
 
@@ -249,7 +229,7 @@ export const HrLettersMemosPage: React.FC = () => {
           designation: emp?.jobTitle,
           department: emp?.department || aiDepartment,
           letterType: 'HR Official Letter',
-          subject: aiSubject || 'HR Official Letter',
+          subject: aiSubject || '',
           content: generatedDraft,
           status: asPublished ? 'Issued' : 'Draft',
         });
@@ -268,7 +248,7 @@ export const HrLettersMemosPage: React.FC = () => {
         });
       }
 
-      toast.success(asPublished ? 'Document successfully published!' : 'Draft saved to records!');
+      toast.success(asPublished ? 'Document successfully published' : 'Draft saved to records');
       setShowAiModal(false);
       await loadData();
     } catch (err: any) {
@@ -325,7 +305,7 @@ export const HrLettersMemosPage: React.FC = () => {
         });
       }
 
-      toast.success('Document created successfully!');
+      toast.success('Document created successfully');
       setShowCreateModal(false);
       setCreateForm({
         title: '',
@@ -374,7 +354,7 @@ export const HrLettersMemosPage: React.FC = () => {
         });
       }
 
-      toast.success('Document updated successfully!');
+      toast.success('Document updated successfully');
       setShowEditModal(false);
       setEditItem(null);
       await loadData();
@@ -393,7 +373,7 @@ export const HrLettersMemosPage: React.FC = () => {
       } else {
         await hrLetterService.updateCommunicationStatus(id, 'Published');
       }
-      toast.success('Document published to records!');
+      toast.success('Document published to records');
       await loadData();
     } catch (err: any) {
       toast.error(err.message || 'Failed to publish document');
@@ -429,7 +409,7 @@ export const HrLettersMemosPage: React.FC = () => {
         const filename = `HUREMASO_${comm.type.toUpperCase()}_${comm.referenceNumber || comm.id}.pdf`;
         await hrLetterService.downloadCommunicationPDF(comm.id, filename);
       }
-      toast.success('PDF downloaded successfully!');
+      toast.success('PDF downloaded successfully');
     } catch (err: any) {
       console.error('Download PDF error:', err);
       toast.error(err.message || 'Failed to download PDF. Please try again.');
@@ -451,13 +431,13 @@ export const HrLettersMemosPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* 1. Dark Teal Gradient Header Banner */}
-      <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="page-banner flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-medium">
             <FileText className="h-3.5 w-3.5 text-teal-300" />
             <span>Corporate Communications & Governance</span>
           </div>
-          <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">HR Letters & Memos</h1>
+          <h1 className="text-xl md:text-2xl font-semibold text-white m-0">HR Letters & Memos</h1>
           <p className="text-xs text-teal-100/80 m-0">
             Publish corporate memos, notices, circulars, and AI-powered official employee letters with genuine PDF generation.
           </p>
@@ -473,15 +453,15 @@ export const HrLettersMemosPage: React.FC = () => {
               setAiSubject('');
               setAiInstructions('');
             }}
-            className="px-4 py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-900 text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-2 font-mono"
+            className="px-4 py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-900 text-xs font-medium rounded-xl shadow-md transition-colors cursor-pointer flex items-center gap-2 font-mono"
           >
-            <Sparkles className="h-4 w-4 text-slate-900" />
+            <Bot className="h-4 w-4 text-slate-900" />
             <span>Draft with AI / API</span>
           </button>
 
           <button
             onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl border border-white/20 transition-all cursor-pointer flex items-center gap-2"
+            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-medium rounded-xl border border-white/20 transition-colors cursor-pointer flex items-center gap-2"
           >
             <Plus className="h-4 w-4 text-white" />
             <span>Create Document</span>
@@ -493,32 +473,32 @@ export const HrLettersMemosPage: React.FC = () => {
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
           <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
-            <span className="text-[11px] font-bold text-slate-400 uppercase">Total Docs</span>
-            <p className="text-lg font-black text-slate-800 m-0 mt-0.5">{stats.total}</p>
+            <span className="text-[11px] font-medium text-slate-400">Total Docs</span>
+            <p className="text-lg font-semibold text-slate-800 m-0 mt-0.5">{stats.total}</p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
-            <span className="text-[11px] font-bold text-slate-400 uppercase">Memos</span>
-            <p className="text-lg font-black text-teal-700 m-0 mt-0.5">{stats.memos}</p>
+            <span className="text-[11px] font-medium text-slate-400">Memos</span>
+            <p className="text-lg font-semibold text-teal-700 m-0 mt-0.5">{stats.memos}</p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
-            <span className="text-[11px] font-bold text-slate-400 uppercase">Notices</span>
-            <p className="text-lg font-black text-blue-700 m-0 mt-0.5">{stats.notices}</p>
+            <span className="text-[11px] font-medium text-slate-400">Notices</span>
+            <p className="text-lg font-semibold text-blue-700 m-0 mt-0.5">{stats.notices}</p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
-            <span className="text-[11px] font-bold text-slate-400 uppercase">Circulars</span>
-            <p className="text-lg font-black text-purple-700 m-0 mt-0.5">{stats.circulars}</p>
+            <span className="text-[11px] font-medium text-slate-400">Circulars</span>
+            <p className="text-lg font-semibold text-purple-700 m-0 mt-0.5">{stats.circulars}</p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
-            <span className="text-[11px] font-bold text-slate-400 uppercase">HR Letters</span>
-            <p className="text-lg font-black text-emerald-700 m-0 mt-0.5">{stats.letters}</p>
+            <span className="text-[11px] font-medium text-slate-400">HR Letters</span>
+            <p className="text-lg font-semibold text-emerald-700 m-0 mt-0.5">{stats.letters}</p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
-            <span className="text-[11px] font-bold text-slate-400 uppercase">Drafts</span>
-            <p className="text-lg font-black text-amber-600 m-0 mt-0.5">{stats.drafts}</p>
+            <span className="text-[11px] font-medium text-slate-400">Drafts</span>
+            <p className="text-lg font-semibold text-amber-600 m-0 mt-0.5">{stats.drafts}</p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
-            <span className="text-[11px] font-bold text-slate-400 uppercase">Published</span>
-            <p className="text-lg font-black text-emerald-600 m-0 mt-0.5">{stats.published}</p>
+            <span className="text-[11px] font-medium text-slate-400">Published</span>
+            <p className="text-lg font-semibold text-emerald-600 m-0 mt-0.5">{stats.published}</p>
           </div>
         </div>
       )}
@@ -537,16 +517,16 @@ export const HrLettersMemosPage: React.FC = () => {
               setActiveTab(tab.id);
               setSearchTerm('');
             }}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer flex items-center gap-2 ${
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer flex items-center gap-2 ${
               activeTab === tab.id
-                ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
             <span>{tab.label}</span>
             {tab.count !== undefined && (
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold ${
                   activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                 }`}
               >
@@ -630,7 +610,7 @@ export const HrLettersMemosPage: React.FC = () => {
                 setStatusFilter('all');
                 setPriorityFilter('all');
               }}
-              className="px-3 py-2 text-xs text-rose-600 font-bold hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+              className="px-3 py-2 text-xs text-rose-600 font-medium hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
             >
               Reset Filters
             </button>
@@ -642,7 +622,7 @@ export const HrLettersMemosPage: React.FC = () => {
       {loading ? (
         <div className="flex flex-col items-center justify-center p-16 bg-white rounded-2xl border border-slate-200">
           <Loader2 className="h-8 w-8 animate-spin text-[#004848] mb-3" />
-          <span className="text-xs font-bold text-slate-600">Loading {activeTab} records from database...</span>
+          <span className="text-xs font-medium text-slate-600">Loading {activeTab} records from database...</span>
         </div>
       ) : activeTab === 'letter' ? (
         // HR LETTERS / NOTES LIST
@@ -650,22 +630,22 @@ export const HrLettersMemosPage: React.FC = () => {
           {filteredLetters.length === 0 ? (
             <div className="p-12 text-center bg-white rounded-2xl border border-slate-200">
               <FileCheck className="h-10 w-10 text-slate-300 mx-auto mb-2" />
-              <h4 className="text-sm font-bold text-slate-700 m-0">No HR letters found</h4>
+              <h4 className="text-sm font-medium text-slate-700 m-0">No HR letters found</h4>
               <p className="text-xs text-slate-400 mt-1">Try adjusting your search criteria or create a new letter.</p>
             </div>
           ) : (
             filteredLetters.map((item) => (
               <div
                 key={item.id}
-                className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-50 text-[#004848] border border-teal-200 font-mono">
-                      {item.referenceNumber || 'LTR-2026'}
+                    <span className="px-2.5 py-0.5 rounded-sm text-[11px] font-semibold bg-teal-50 text-[#004848] border border-teal-200 font-mono">
+                      {item.referenceNumber || '—'}
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
+                      className={`px-2.5 py-0.5 rounded-sm text-[11px] font-semibold border ${
                         item.status === 'Issued' || item.status === 'Published'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : item.status === 'Draft'
@@ -675,15 +655,15 @@ export const HrLettersMemosPage: React.FC = () => {
                     >
                       {item.status}
                     </span>
-                    <span className="text-xs font-bold text-slate-500">• {item.letterType}</span>
+                    <span className="text-xs font-medium text-slate-500">• {item.letterType}</span>
                   </div>
 
-                  <h3 className="text-sm font-extrabold text-slate-900 m-0">{item.subject}</h3>
+                  <h3 className="text-sm font-semibold text-slate-900 m-0">{item.subject}</h3>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500">
                     <span className="flex items-center gap-1.5">
                       <User className="h-3.5 w-3.5 text-slate-400" />
-                      <strong>Recipient:</strong> {item.employeeName || 'Sarah Johnson'} ({item.employeeId})
+                      <strong>Recipient:</strong> {item.employeeName || '—'} ({item.employeeId})
                     </span>
                     <span>
                       <strong>Designation:</strong> {item.designation || 'Staff'}
@@ -701,10 +681,10 @@ export const HrLettersMemosPage: React.FC = () => {
                       setPreviewItem({
                         title: item.subject,
                         type: 'letter',
-                        referenceNumber: item.referenceNumber || 'LTR-2026',
+                        referenceNumber: item.referenceNumber || '—',
                         date: item.issuedDate,
                         department: item.department || 'General',
-                        author: item.issuedBy || 'HR Operations',
+                        author: item.issuedBy || '',
                         status: item.status,
                         content: item.content,
                         recipientName: item.employeeName,
@@ -746,7 +726,7 @@ export const HrLettersMemosPage: React.FC = () => {
                   {item.status === 'Draft' && (
                     <button
                       onClick={() => handlePublishNow(item.id, true)}
-                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       <span>Issue</span>
@@ -755,7 +735,7 @@ export const HrLettersMemosPage: React.FC = () => {
 
                   <button
                     onClick={() => handleDownloadPDF(item, true)}
-                    className="px-3.5 py-2 bg-[#004848] text-white text-xs font-bold rounded-xl hover:bg-[#006666] transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
+                    className="px-3.5 py-2 bg-[#004848] text-white text-xs font-medium rounded-xl hover:bg-[#006666] transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
                     title="Download Official PDF"
                   >
                     <Download className="h-3.5 w-3.5" />
@@ -787,7 +767,7 @@ export const HrLettersMemosPage: React.FC = () => {
           {filteredCommunications.length === 0 ? (
             <div className="p-12 text-center bg-white rounded-2xl border border-slate-200">
               <FileText className="h-10 w-10 text-slate-300 mx-auto mb-2" />
-              <h4 className="text-sm font-bold text-slate-700 m-0">No {activeTab}s found</h4>
+              <h4 className="text-sm font-medium text-slate-700 m-0">No {activeTab}s found</h4>
               <p className="text-xs text-slate-400 mt-1">
                 No official communications match your current filters.
               </p>
@@ -796,15 +776,15 @@ export const HrLettersMemosPage: React.FC = () => {
             filteredCommunications.map((item) => (
               <div
                 key={item.id}
-                className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-50 text-[#004848] border border-teal-200 font-mono">
-                      {item.referenceNumber || 'DOC-2026'}
+                    <span className="px-2.5 py-0.5 rounded-sm text-[11px] font-semibold bg-teal-50 text-[#004848] border border-teal-200 font-mono">
+                      {item.referenceNumber || '—'}
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
+                      className={`px-2.5 py-0.5 rounded-sm text-[11px] font-semibold border ${
                         item.status === 'Published' || item.status === 'Active'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : item.status === 'Draft'
@@ -816,7 +796,7 @@ export const HrLettersMemosPage: React.FC = () => {
                     </span>
                     {item.priority && (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded-sm text-[11px] font-medium ${
                           item.priority === 'Urgent' || item.priority === 'High'
                             ? 'bg-rose-50 text-rose-700 border border-rose-200'
                             : 'bg-slate-100 text-slate-600'
@@ -827,17 +807,17 @@ export const HrLettersMemosPage: React.FC = () => {
                     )}
                   </div>
 
-                  <h3 className="text-sm font-extrabold text-slate-900 m-0">{item.title}</h3>
+                  <h3 className="text-sm font-semibold text-slate-900 m-0">{item.title}</h3>
 
                   <p className="text-xs text-slate-600 line-clamp-2 m-0">{item.content}</p>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500 pt-1">
                     <span className="flex items-center gap-1.5">
                       <Building2 className="h-3.5 w-3.5 text-slate-400" />
-                      <strong>Dept:</strong> {item.department || item.targetAudience || 'All Departments'}
+                      <strong>Dept:</strong> {item.department || item.targetAudience || '—'}
                     </span>
                     <span>
-                      <strong>Issued By:</strong> {item.author || 'HR Operations Team'}
+                      <strong>Issued By:</strong> {item.author || '—'}
                     </span>
                     <span>
                       <strong>Date:</strong> {item.issuedDate ? new Date(item.issuedDate).toLocaleDateString() : 'Recent'}
@@ -852,10 +832,10 @@ export const HrLettersMemosPage: React.FC = () => {
                       setPreviewItem({
                         title: item.title,
                         type: item.type,
-                        referenceNumber: item.referenceNumber || 'DOC-2026',
+                        referenceNumber: item.referenceNumber || '—',
                         date: item.issuedDate || item.date || new Date().toISOString().split('T')[0],
-                        department: item.department || item.targetAudience || 'All Organization',
-                        author: item.author || 'HR Operations',
+                        department: item.department || item.targetAudience || '',
+                        author: item.author || '',
                         status: item.status,
                         content: item.content,
                         recipientName: item.recipient,
@@ -879,7 +859,7 @@ export const HrLettersMemosPage: React.FC = () => {
                         subject: item.subject || item.title,
                         referenceNumber: item.referenceNumber || '',
                         content: item.content,
-                        department: item.department || 'Engineering',
+                        department: item.department || '',
                         targetAudience: item.targetAudience || 'All Staff',
                         priority: item.priority || 'Medium',
                         status: item.status,
@@ -895,7 +875,7 @@ export const HrLettersMemosPage: React.FC = () => {
                   {item.status === 'Draft' && (
                     <button
                       onClick={() => handlePublishNow(item.id, false)}
-                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       <span>Publish</span>
@@ -904,7 +884,7 @@ export const HrLettersMemosPage: React.FC = () => {
 
                   <button
                     onClick={() => handleDownloadPDF(item, false)}
-                    className="px-3.5 py-2 bg-[#004848] text-white text-xs font-bold rounded-xl hover:bg-[#006666] transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
+                    className="px-3.5 py-2 bg-[#004848] text-white text-xs font-medium rounded-xl hover:bg-[#006666] transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
                     title="Download Official PDF"
                   >
                     <Download className="h-3.5 w-3.5" />
@@ -941,14 +921,14 @@ export const HrLettersMemosPage: React.FC = () => {
         <div className="space-y-4 text-xs font-semibold text-slate-700 max-h-[80vh] overflow-y-auto pr-1">
           {/* Category Selector */}
           <div>
-            <label className="block mb-1 font-bold text-slate-900">Document Category:</label>
+            <label className="block mb-1 font-medium text-slate-900">Document Category:</label>
             <div className="grid grid-cols-4 gap-2">
               {(['memo', 'notice', 'circular', 'letter'] as TabType[]).map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setAiCategory(cat)}
-                  className={`py-2 rounded-xl text-xs font-bold uppercase cursor-pointer border transition-all ${
+                  className={`py-2 rounded-xl text-xs font-medium cursor-pointer border transition-colors ${
                     aiCategory === cat
                       ? 'bg-[#004848] text-white border-transparent'
                       : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -962,7 +942,7 @@ export const HrLettersMemosPage: React.FC = () => {
 
           {/* Subject / Topic */}
           <div>
-            <label className="block mb-1 font-bold text-slate-900">Subject / Core Topic: *</label>
+            <label className="block mb-1 font-medium text-slate-900">Subject / Core Topic: *</label>
             <input
               type="text"
               value={aiSubject}
@@ -975,7 +955,7 @@ export const HrLettersMemosPage: React.FC = () => {
           {/* Department / Employee Context */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block mb-1 font-bold text-slate-900">Target Department:</label>
+              <label className="block mb-1 font-medium text-slate-900">Target Department:</label>
               <select
                 value={aiDepartment}
                 onChange={(e) => setAiDepartment(e.target.value)}
@@ -991,7 +971,7 @@ export const HrLettersMemosPage: React.FC = () => {
 
             {aiCategory === 'letter' && (
               <div>
-                <label className="block mb-1 font-bold text-slate-900">Select Employee Recipient:</label>
+                <label className="block mb-1 font-medium text-slate-900">Select Employee Recipient:</label>
                 <select
                   value={aiEmployeeId}
                   onChange={(e) => setAiEmployeeId(e.target.value)}
@@ -1010,7 +990,7 @@ export const HrLettersMemosPage: React.FC = () => {
 
           {/* Instructions */}
           <div>
-            <label className="block mb-1 font-bold text-slate-900">Specific Directives & Guidance (Optional):</label>
+            <label className="block mb-1 font-medium text-slate-900">Specific Directives & Guidance (Optional):</label>
             <textarea
               rows={2}
               value={aiInstructions}
@@ -1024,7 +1004,7 @@ export const HrLettersMemosPage: React.FC = () => {
           <button
             onClick={handleGenerateAi}
             disabled={isGenerating}
-            className="w-full py-2.5 bg-[#004848] text-white text-xs font-bold rounded-xl hover:bg-[#006666] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+            className="w-full py-2.5 bg-[#004848] text-white text-xs font-medium rounded-xl hover:bg-[#006666] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
           >
             {isGenerating ? (
               <>
@@ -1033,7 +1013,7 @@ export const HrLettersMemosPage: React.FC = () => {
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4 text-teal-300" />
+                <Bot className="h-4 w-4 text-teal-300" />
                 <span>Generate Official Draft</span>
               </>
             )}
@@ -1043,10 +1023,10 @@ export const HrLettersMemosPage: React.FC = () => {
           {generatedDraft && (
             <div className="space-y-3 pt-3 border-t border-slate-200">
               <div className="flex items-center justify-between">
-                <label className="block font-bold text-slate-900">
+                <label className="block font-medium text-slate-900">
                   Review & Edit Generated Content:
                 </label>
-                <span className="text-[11px] font-mono text-teal-700 font-bold bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                <span className="text-[11px] font-mono text-teal-700 font-medium bg-teal-50 px-2.5 py-0.5 rounded-sm border border-teal-200">
                   {generatedRef}
                 </span>
               </div>
@@ -1062,7 +1042,7 @@ export const HrLettersMemosPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAiModal(false)}
-                  className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1070,7 +1050,7 @@ export const HrLettersMemosPage: React.FC = () => {
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleSaveAiDraft(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl cursor-pointer"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium rounded-xl cursor-pointer"
                 >
                   Save as Draft
                 </button>
@@ -1078,7 +1058,7 @@ export const HrLettersMemosPage: React.FC = () => {
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleSaveAiDraft(true)}
-                  className="px-5 py-2 bg-[#004848] hover:bg-[#006666] text-white font-bold rounded-xl cursor-pointer shadow-xs"
+                  className="px-5 py-2 bg-[#004848] hover:bg-[#006666] text-white font-medium rounded-xl cursor-pointer shadow-xs"
                 >
                   Publish Document
                 </button>
@@ -1096,7 +1076,7 @@ export const HrLettersMemosPage: React.FC = () => {
       >
         <form onSubmit={handleCreateDocument} className="space-y-4 text-xs font-semibold text-slate-700 max-h-[80vh] overflow-y-auto pr-1">
           <div>
-            <label className="block mb-1 font-bold text-slate-900">Title / Subject: *</label>
+            <label className="block mb-1 font-medium text-slate-900">Title / Subject: *</label>
             <input
               type="text"
               required
@@ -1109,7 +1089,7 @@ export const HrLettersMemosPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block mb-1 font-bold text-slate-900">Reference Number (Optional):</label>
+              <label className="block mb-1 font-medium text-slate-900">Reference Number (Optional):</label>
               <input
                 type="text"
                 value={createForm.referenceNumber}
@@ -1120,7 +1100,7 @@ export const HrLettersMemosPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block mb-1 font-bold text-slate-900">Department / Scope:</label>
+              <label className="block mb-1 font-medium text-slate-900">Department / Scope:</label>
               <select
                 value={createForm.department}
                 onChange={(e) => setCreateForm({ ...createForm, department: e.target.value })}
@@ -1138,7 +1118,7 @@ export const HrLettersMemosPage: React.FC = () => {
           {activeTab === 'letter' ? (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block mb-1 font-bold text-slate-900">Letter Type:</label>
+                <label className="block mb-1 font-medium text-slate-900">Letter Type:</label>
                 <select
                   value={createForm.letterType}
                   onChange={(e) => setCreateForm({ ...createForm, letterType: e.target.value })}
@@ -1154,7 +1134,7 @@ export const HrLettersMemosPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-900">Select Employee: *</label>
+                <label className="block mb-1 font-medium text-slate-900">Select Employee: *</label>
                 <select
                   required
                   value={createForm.employeeId}
@@ -1173,7 +1153,7 @@ export const HrLettersMemosPage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block mb-1 font-bold text-slate-900">Priority Tier:</label>
+                <label className="block mb-1 font-medium text-slate-900">Priority Tier:</label>
                 <select
                   value={createForm.priority}
                   onChange={(e) => setCreateForm({ ...createForm, priority: e.target.value as any })}
@@ -1187,7 +1167,7 @@ export const HrLettersMemosPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-900">Effective Date:</label>
+                <label className="block mb-1 font-medium text-slate-900">Effective Date:</label>
                 <input
                   type="date"
                   value={createForm.effectiveDate}
@@ -1199,7 +1179,7 @@ export const HrLettersMemosPage: React.FC = () => {
           )}
 
           <div>
-            <label className="block mb-1 font-bold text-slate-900">Document Body Content: *</label>
+            <label className="block mb-1 font-medium text-slate-900">Document Body Content: *</label>
             <textarea
               required
               rows={6}
@@ -1212,7 +1192,7 @@ export const HrLettersMemosPage: React.FC = () => {
 
           <div className="flex items-center justify-between pt-2 border-t border-slate-200">
             <div className="flex items-center gap-2">
-              <label className="font-bold text-slate-900">Status:</label>
+              <label className="font-medium text-slate-900">Status:</label>
               <select
                 value={createForm.status}
                 onChange={(e) => setCreateForm({ ...createForm, status: e.target.value as any })}
@@ -1227,14 +1207,14 @@ export const HrLettersMemosPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-bold hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 bg-[#004848] hover:bg-[#006666] text-white font-bold rounded-xl cursor-pointer shadow-xs"
+                className="px-5 py-2 bg-[#004848] hover:bg-[#006666] text-white font-medium rounded-xl cursor-pointer shadow-xs"
               >
                 {isSubmitting ? 'Creating...' : 'Create & Save'}
               </button>
@@ -1255,7 +1235,7 @@ export const HrLettersMemosPage: React.FC = () => {
         >
           <form onSubmit={handleUpdateDocument} className="space-y-4 text-xs font-semibold text-slate-700 max-h-[80vh] overflow-y-auto pr-1">
             <div>
-              <label className="block mb-1 font-bold text-slate-900">Document Title / Subject:</label>
+              <label className="block mb-1 font-medium text-slate-900">Document Title / Subject:</label>
               <input
                 type="text"
                 required
@@ -1267,7 +1247,7 @@ export const HrLettersMemosPage: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block mb-1 font-bold text-slate-900">Reference Number:</label>
+                <label className="block mb-1 font-medium text-slate-900">Reference Number:</label>
                 <input
                   type="text"
                   disabled
@@ -1277,7 +1257,7 @@ export const HrLettersMemosPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-900">Status:</label>
+                <label className="block mb-1 font-medium text-slate-900">Status:</label>
                 <select
                   value={editItem.status}
                   onChange={(e) => setEditItem({ ...editItem, status: e.target.value })}
@@ -1292,7 +1272,7 @@ export const HrLettersMemosPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block mb-1 font-bold text-slate-900">Body Content:</label>
+              <label className="block mb-1 font-medium text-slate-900">Body Content:</label>
               <textarea
                 required
                 rows={7}
@@ -1309,14 +1289,14 @@ export const HrLettersMemosPage: React.FC = () => {
                   setShowEditModal(false);
                   setEditItem(null);
                 }}
-                className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-bold hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 bg-[#004848] hover:bg-[#006666] text-white font-bold rounded-xl cursor-pointer shadow-xs"
+                className="px-5 py-2 bg-[#004848] hover:bg-[#006666] text-white font-medium rounded-xl cursor-pointer shadow-xs"
               >
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
               </button>
@@ -1341,10 +1321,10 @@ export const HrLettersMemosPage: React.FC = () => {
               {/* Header Bar */}
               <div className="bg-[#004848] text-white p-4 rounded-lg flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-extrabold tracking-wide m-0">HUREMASO GLOBAL TECHNOLOGIES</h2>
+                  <h2 className="text-base font-semibold m-0">HUREMASO GLOBAL TECHNOLOGIES</h2>
                   <p className="text-[11px] text-teal-100 m-0">Human Resources & Corporate Governance</p>
                 </div>
-                <span className="px-2.5 py-1 bg-white/20 rounded-md text-[10px] font-bold uppercase tracking-wider">
+                <span className="px-2.5 py-1 bg-white/20 rounded-md text-[11px] font-medium">
                   {previewItem.type.toUpperCase()}
                 </span>
               </div>
@@ -1352,17 +1332,17 @@ export const HrLettersMemosPage: React.FC = () => {
               {/* Metadata Grid */}
               <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Reference No</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Reference No</span>
                   <strong className="text-slate-800 font-mono">{previewItem.referenceNumber}</strong>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Date</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Date</span>
                   <strong className="text-slate-800">
                     {previewItem.date ? new Date(previewItem.date).toLocaleDateString() : 'Recent'}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Scope / Recipient</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Scope / Recipient</span>
                   <strong className="text-slate-800">
                     {previewItem.recipientName
                       ? `${previewItem.recipientName} (${previewItem.recipientId || 'EMP'})`
@@ -1370,14 +1350,14 @@ export const HrLettersMemosPage: React.FC = () => {
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Issuing Authority</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Issuing Authority</span>
                   <strong className="text-slate-800">{previewItem.author} • {previewItem.status}</strong>
                 </div>
               </div>
 
               {/* Document Title */}
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 border-b border-teal-700 pb-1.5 inline-block">
+                <h3 className="text-sm font-semibold text-slate-900 border-b border-teal-700 pb-1.5 inline-block">
                   {previewItem.title}
                 </h3>
               </div>
@@ -1390,12 +1370,12 @@ export const HrLettersMemosPage: React.FC = () => {
               {/* Signatory Footer */}
               <div className="pt-6 border-t border-slate-200 flex justify-between items-end text-[11px] text-slate-500">
                 <div>
-                  <p className="font-bold text-slate-800 m-0">HUREMASO Global Technologies</p>
-                  <p className="text-[10px] text-slate-400 m-0">Official HR Document • Confidential</p>
+                  <p className="font-medium text-slate-800 m-0">HUREMASO Global Technologies</p>
+                  <p className="text-[11px] text-slate-400 m-0">Official HR Document • Confidential</p>
                 </div>
                 <div className="text-center w-48 border-t border-slate-400 pt-1">
-                  <span className="font-bold text-slate-700 block">Authorized Signatory</span>
-                  <span className="text-[10px] text-slate-400 block">HR Operations Team</span>
+                  <span className="font-medium text-slate-700 block">Authorized Signatory</span>
+                  <span className="text-[11px] text-slate-400 block">HR Operations Team</span>
                 </div>
               </div>
             </div>
@@ -1408,7 +1388,7 @@ export const HrLettersMemosPage: React.FC = () => {
                   setShowPreviewModal(false);
                   setPreviewItem(null);
                 }}
-                className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-bold hover:bg-slate-50 cursor-pointer text-xs"
+                className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50 cursor-pointer text-xs"
               >
                 Close
               </button>
@@ -1421,7 +1401,7 @@ export const HrLettersMemosPage: React.FC = () => {
                       previewItem.isLetter || false
                     );
                   }}
-                  className="px-5 py-2 bg-[#004848] hover:bg-[#006666] text-white font-bold rounded-xl cursor-pointer text-xs flex items-center gap-2 shadow-xs"
+                  className="px-5 py-2 bg-[#004848] hover:bg-[#006666] text-white font-medium rounded-xl cursor-pointer text-xs flex items-center gap-2 shadow-xs"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download PDF Document</span>
@@ -1451,14 +1431,14 @@ export const HrLettersMemosPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDeleteDialog({ isOpen: false, id: '', title: '', isLetter: false })}
-                className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-bold hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl cursor-pointer shadow-xs"
+                className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-medium rounded-xl cursor-pointer shadow-xs"
               >
                 Delete Permanently
               </button>

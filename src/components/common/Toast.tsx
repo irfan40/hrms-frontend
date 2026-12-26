@@ -20,27 +20,27 @@ export const ToastContainer: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
     <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
       {toasts.map((toast) => {
         const icons = {
-          success: <CheckCircle className="w-5 h-5 text-emerald-500 shrink-0" />,
-          error: <AlertCircle className="w-5 h-5 text-red-500 shrink-0" />,
-          warning: <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />,
-          info: <Info className="w-5 h-5 text-[#006666] shrink-0" />,
+          success: <CheckCircle className="h-4 w-4 shrink-0 text-emerald-600" strokeWidth={1.75} />,
+          error: <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" strokeWidth={1.75} />,
+          warning: <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" strokeWidth={1.75} />,
+          info: <Info className="h-4 w-4 shrink-0 text-[#006666]" strokeWidth={1.75} />,
         };
 
         const bgStyles = {
-          success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-          error: 'bg-red-50 border-red-200 text-red-900',
-          warning: 'bg-amber-50 border-amber-200 text-amber-900',
+          success: 'bg-white border-slate-200 text-slate-900',
+          error: 'bg-white border-rose-200 text-slate-900',
+          warning: 'bg-white border-amber-200 text-slate-900',
           info: 'bg-[#004848]/10 border-[#004848]/20 text-[#004848]',
         };
 
         return (
           <div
             key={toast.id}
-            className={`flex items-center justify-between p-4 rounded-xl border shadow-lg transition-all duration-300 pointer-events-auto ${bgStyles[toast.type]}`}
+            className={`animate-scale-in flex items-center justify-between rounded-xl border px-4 py-3 shadow-lg pointer-events-auto ${bgStyles[toast.type]}`}
           >
             <div className="flex items-center gap-3 pr-2">
               {icons[toast.type]}
-              <p className="text-xs font-semibold">{toast.message}</p>
+              <p className="text-[13px]">{toast.message}</p>
             </div>
             <button
               onClick={() => onDismiss(toast.id)}

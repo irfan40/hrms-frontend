@@ -1,22 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  Mail,
-  User,
-  Plus,
-  RefreshCw,
-  X,
-  MessageSquare,
-  CheckCircle2,
-  AlertTriangle,
-  Search,
-  Filter,
-  Trash2,
-  ArrowRight,
-  Send,
-  Building,
-  Tag,
-  Clock
-} from 'lucide-react';
+import { User, Plus, RefreshCw, X, MessageSquare, Search, Trash2, Send } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import { eventService } from '../../services/eventService';
 import { ISupportEvent } from '../../types/events';
@@ -216,7 +199,7 @@ export const SupportEventsPage: React.FC = () => {
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 m-0">Support Events</h1>
+          <h1 className="text-xl font-medium text-slate-900 m-0">Support Events</h1>
           <p className="text-xs text-slate-500 mt-0.5">Track, assign, and resolve event-related operational tickets and inquiries.</p>
         </div>
 
@@ -230,7 +213,7 @@ export const SupportEventsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm cursor-pointer transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm cursor-pointer transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Log Support Ticket</span>
@@ -247,7 +230,7 @@ export const SupportEventsPage: React.FC = () => {
             placeholder="Search tickets by subject, description, requester..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#0473b8] font-medium text-slate-700"
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#006666] font-medium text-slate-700"
           />
         </div>
 
@@ -258,7 +241,7 @@ export const SupportEventsPage: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none focus:border-[#0473b8]"
+              className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 outline-none focus:border-[#006666]"
             >
               <option value="All">All Statuses</option>
               <option value="Open">Open</option>
@@ -275,7 +258,7 @@ export const SupportEventsPage: React.FC = () => {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none focus:border-[#0473b8]"
+              className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 outline-none focus:border-[#006666]"
             >
               <option value="All">All Priorities</option>
               <option value="Urgent">Urgent</option>
@@ -291,7 +274,7 @@ export const SupportEventsPage: React.FC = () => {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none focus:border-[#0473b8]"
+              className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 outline-none focus:border-[#006666]"
             >
               <option value="All">All Categories</option>
               <option value="Venue">Venue</option>
@@ -302,7 +285,7 @@ export const SupportEventsPage: React.FC = () => {
             </select>
           </div>
 
-          <span className="text-xs font-bold text-slate-500 pl-2 border-l border-slate-200">
+          <span className="text-xs font-medium text-slate-500 pl-2 border-l border-slate-200">
             {filteredEvents.length} Ticket{filteredEvents.length !== 1 ? 's' : ''}
           </span>
         </div>
@@ -323,22 +306,22 @@ export const SupportEventsPage: React.FC = () => {
                 setSelectedTicket(e);
                 setShowReplyModal(true);
               }}
-              className={`bg-white rounded-xl p-5 shadow-xs space-y-4 hover:shadow-md transition-all cursor-pointer border ${
+              className={`bg-white rounded-xl p-5 shadow-xs space-y-4 transition-colors cursor-pointer border ${
                 activeCard === e.id ? 'border-2 border-blue-500' : 'border-slate-200'
               }`}
             >
               {/* Top row */}
-              <div className="flex justify-between items-center text-[11px] font-bold text-slate-400">
+              <div className="flex justify-between items-center text-[11px] font-medium text-slate-400">
                 <div className="flex items-center gap-2">
                   <span className="text-slate-500">{e.timeAgo || 'Recent'}</span>
                   {e.category && (
-                    <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px] font-bold">
+                    <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[11px] font-medium">
                       {e.category}
                     </span>
                   )}
                   {e.priority && (
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-medium ${
                         e.priority === 'Urgent'
                           ? 'bg-rose-50 text-rose-700 border border-rose-200'
                           : e.priority === 'High'
@@ -353,7 +336,7 @@ export const SupportEventsPage: React.FC = () => {
 
                 <div className="flex items-center gap-2">
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                    className={`px-2.5 py-0.5 rounded-sm text-[11px] font-semibold border ${
                       e.status === 'Resolved' || e.status === 'Closed'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : e.status === 'Open'
@@ -379,7 +362,7 @@ export const SupportEventsPage: React.FC = () => {
 
               {/* Title & Body */}
               <div className="space-y-1.5">
-                <h3 className="text-sm font-bold text-slate-900 m-0">{e.title}</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">{e.title}</h3>
                 <p className="text-xs font-semibold text-slate-600 leading-relaxed m-0 line-clamp-2">
                   {e.description}
                 </p>
@@ -388,9 +371,9 @@ export const SupportEventsPage: React.FC = () => {
               {/* Replies preview if any */}
               {e.replies && e.replies.length > 0 && (
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1 text-xs">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase">Latest Reply:</div>
+                  <div className="text-[11px] font-medium text-slate-400">Latest Reply:</div>
                   <p className="text-slate-700 font-medium m-0">"{e.replies[e.replies.length - 1].text}"</p>
-                  <span className="text-[10px] text-slate-400 block font-semibold">
+                  <span className="text-[11px] text-slate-400 block font-semibold">
                     — {e.replies[e.replies.length - 1].author} ({e.replies[e.replies.length - 1].timestamp || e.replies[e.replies.length - 1].date || 'Recently'})
                   </span>
                 </div>
@@ -404,7 +387,7 @@ export const SupportEventsPage: React.FC = () => {
                       event.stopPropagation();
                       handleUpdateStatus(e.id, e.status === 'Resolved' ? 'Open' : 'Resolved');
                     }}
-                    className={`px-3.5 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-colors ${
+                    className={`px-3.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors ${
                       e.status === 'Resolved'
                         ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                         : 'bg-[#a3d2ee]/60 hover:bg-[#a3d2ee] text-slate-800'
@@ -418,7 +401,7 @@ export const SupportEventsPage: React.FC = () => {
                       setSelectedTicket(e);
                       setShowReplyModal(true);
                     }}
-                    className="px-3.5 py-1.5 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg cursor-pointer transition-colors flex items-center gap-1"
+                    className="px-3.5 py-1.5 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg cursor-pointer transition-colors flex items-center gap-1"
                   >
                     <MessageSquare className="h-3 w-3" />
                     <span>View Conversation ({e.replies?.length || e.replaysCount || 0})</span>
@@ -426,7 +409,7 @@ export const SupportEventsPage: React.FC = () => {
                 </div>
 
                 {/* Author & Replay Count details */}
-                <div className="flex items-center gap-4 text-[11px] font-bold text-slate-500">
+                <div className="flex items-center gap-4 text-[11px] font-medium text-slate-500">
                   <span className="flex items-center gap-1" title={e.requesterEmail || ''}>
                     <User className="h-3.5 w-3.5 text-slate-400" />
                     <span>{e.author}</span>
@@ -435,7 +418,7 @@ export const SupportEventsPage: React.FC = () => {
                     <span className="text-slate-400 font-semibold">{e.department}</span>
                   )}
                   {e.assignedAgent && e.assignedAgent !== 'Unassigned' && (
-                    <span className="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded text-[10px]">
+                    <span className="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded text-[11px]">
                       Agent: {e.assignedAgent}
                     </span>
                   )}
@@ -453,11 +436,11 @@ export const SupportEventsPage: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-150 pb-3 flex-shrink-0">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-blue-50 text-[#0473b8] rounded">
+                  <span className="text-[11px] font-medium px-2 py-0.5 bg-blue-50 text-[#006666] rounded">
                     {selectedTicket.category || 'General'}
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                    className={`text-[11px] font-medium px-2 py-0.5 rounded ${
                       selectedTicket.status === 'Resolved'
                         ? 'bg-emerald-50 text-emerald-700'
                         : 'bg-blue-50 text-blue-700'
@@ -466,7 +449,7 @@ export const SupportEventsPage: React.FC = () => {
                     {selectedTicket.status}
                   </span>
                 </div>
-                <h3 className="text-base font-extrabold text-slate-900 mt-1 m-0">{selectedTicket.title}</h3>
+                <h3 className="text-base font-semibold text-slate-900 mt-1 m-0">{selectedTicket.title}</h3>
               </div>
               <button
                 onClick={() => setShowReplyModal(false)}
@@ -479,22 +462,22 @@ export const SupportEventsPage: React.FC = () => {
             {/* Ticket Metadata Bar */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs flex-shrink-0">
               <div>
-                <span className="text-[10px] font-bold text-slate-400 block">Requester</span>
+                <span className="text-[11px] font-medium text-slate-400 block">Requester</span>
                 <span className="font-semibold text-slate-800">{selectedTicket.author}</span>
                 {selectedTicket.requesterEmail && (
-                  <span className="block text-[10px] text-slate-500 truncate">{selectedTicket.requesterEmail}</span>
+                  <span className="block text-[11px] text-slate-500 truncate">{selectedTicket.requesterEmail}</span>
                 )}
               </div>
               <div>
-                <span className="text-[10px] font-bold text-slate-400 block">Department</span>
+                <span className="text-[11px] font-medium text-slate-400 block">Department</span>
                 <span className="font-semibold text-slate-800">{selectedTicket.department || 'General'}</span>
               </div>
               <div>
-                <span className="text-[10px] font-bold text-slate-400 block">Priority</span>
+                <span className="text-[11px] font-medium text-slate-400 block">Priority</span>
                 <select
                   value={selectedTicket.priority || 'Medium'}
                   onChange={(e) => handleUpdatePriority(selectedTicket.id, e.target.value as any)}
-                  className="bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded px-1.5 py-0.5 outline-none cursor-pointer"
+                  className="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded px-1.5 py-0.5 outline-none cursor-pointer"
                 >
                   <option value="Low">Low</option>
                   <option value="Medium">Medium</option>
@@ -503,13 +486,13 @@ export const SupportEventsPage: React.FC = () => {
                 </select>
               </div>
               <div>
-                <span className="text-[10px] font-bold text-slate-400 block">Assigned Agent</span>
+                <span className="text-[11px] font-medium text-slate-400 block">Assigned Agent</span>
                 <input
                   type="text"
                   placeholder="Assign agent..."
                   defaultValue={selectedTicket.assignedAgent || 'Unassigned'}
                   onBlur={(e) => handleAssignAgent(selectedTicket.id, e.target.value)}
-                  className="bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded px-1.5 py-0.5 outline-none w-full"
+                  className="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded px-1.5 py-0.5 outline-none w-full"
                 />
               </div>
             </div>
@@ -518,9 +501,9 @@ export const SupportEventsPage: React.FC = () => {
             <div className="flex-1 overflow-y-auto space-y-3 pr-1 min-h-[160px]">
               {/* Original Issue Description */}
               <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-3.5 text-xs space-y-1">
-                <div className="flex justify-between items-center text-[10px] font-bold text-[#0473b8]">
+                <div className="flex justify-between items-center text-[11px] font-medium text-[#006666]">
                   <span>Initial Request — {selectedTicket.author}</span>
-                  <span>{selectedTicket.timeAgo || 'Opened recently'}</span>
+                  <span>{selectedTicket.timeAgo || '—'}</span>
                 </div>
                 <p className="text-slate-800 font-medium leading-relaxed m-0">{selectedTicket.description}</p>
               </div>
@@ -531,7 +514,7 @@ export const SupportEventsPage: React.FC = () => {
                   key={reply.id || idx}
                   className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1"
                 >
-                  <div className="flex justify-between items-center text-[10px] font-bold text-slate-500">
+                  <div className="flex justify-between items-center text-[11px] font-medium text-slate-500">
                     <span className="text-slate-800">{reply.author}</span>
                     <span>{reply.timestamp || reply.date || 'Recent'}</span>
                   </div>
@@ -544,20 +527,20 @@ export const SupportEventsPage: React.FC = () => {
             <form onSubmit={handleSendReply} className="space-y-3 pt-2 border-t border-slate-150 flex-shrink-0">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 text-[11px] font-bold text-slate-700">Responding Agent</label>
+                  <label className="block mb-1 text-[11px] font-medium text-slate-700">Responding Agent</label>
                   <input
                     type="text"
                     value={replyAuthor}
                     onChange={(e) => setReplyAuthor(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 text-[11px] font-bold text-slate-700">Ticket Status Action</label>
+                  <label className="block mb-1 text-[11px] font-medium text-slate-700">Ticket Status Action</label>
                   <select
                     value={selectedTicket.status}
                     onChange={(e) => handleUpdateStatus(selectedTicket.id, e.target.value as any)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium outline-none focus:border-[#006666]"
                   >
                     <option value="Open">Open</option>
                     <option value="In Progress">In Progress</option>
@@ -575,7 +558,7 @@ export const SupportEventsPage: React.FC = () => {
                   placeholder="Type reply or resolution instructions for this event inquiry..."
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#0473b8]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                 />
               </div>
 
@@ -583,7 +566,7 @@ export const SupportEventsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleUpdateStatus(selectedTicket.id, selectedTicket.status === 'Resolved' ? 'Open' : 'Resolved')}
-                  className="px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
+                  className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
                 >
                   {selectedTicket.status === 'Resolved' ? 'Reopen Ticket' : 'Mark Resolved'}
                 </button>
@@ -592,13 +575,13 @@ export const SupportEventsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowReplyModal(false)}
-                    className="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                    className="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer"
                   >
                     Close
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-1.5 bg-[#0473b8] hover:bg-[#03629e] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition flex items-center gap-1.5"
+                    className="px-5 py-1.5 bg-[#006666] hover:bg-[#004848] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition flex items-center gap-1.5"
                   >
                     <Send className="h-3 w-3" />
                     <span>Post Reply</span>
@@ -615,7 +598,7 @@ export const SupportEventsPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
-              <h3 className="text-sm font-extrabold text-slate-900 m-0">Log Support Ticket</h3>
+              <h3 className="text-sm font-semibold text-slate-900 m-0">Log Support Ticket</h3>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="p-1 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
@@ -626,24 +609,24 @@ export const SupportEventsPage: React.FC = () => {
 
             <form onSubmit={handleCreateTicket} className="space-y-3 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Issue Subject *</label>
+                <label className="block mb-1 font-medium text-slate-800">Issue Subject *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Boardroom Microphone Battery Replacement"
                   value={ticketForm.title}
                   onChange={(e) => setTicketForm({ ...ticketForm, title: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Category *</label>
+                  <label className="block mb-1 font-medium text-slate-800">Category *</label>
                   <select
                     value={ticketForm.category}
                     onChange={(e) => setTicketForm({ ...ticketForm, category: e.target.value as any })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   >
                     <option value="Venue">Venue</option>
                     <option value="AV & Tech">AV & Tech</option>
@@ -653,11 +636,11 @@ export const SupportEventsPage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Priority</label>
+                  <label className="block mb-1 font-medium text-slate-800">Priority</label>
                   <select
                     value={ticketForm.priority}
                     onChange={(e) => setTicketForm({ ...ticketForm, priority: e.target.value as any })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -669,61 +652,61 @@ export const SupportEventsPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Requester Name *</label>
+                  <label className="block mb-1 font-medium text-slate-800">Requester Name *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Sarah Jenkins"
                     value={ticketForm.author}
                     onChange={(e) => setTicketForm({ ...ticketForm, author: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Requester Email *</label>
+                  <label className="block mb-1 font-medium text-slate-800">Requester Email *</label>
                   <input
                     type="email"
                     required
                     placeholder="s.jenkins@company.com"
                     value={ticketForm.requesterEmail}
                     onChange={(e) => setTicketForm({ ...ticketForm, requesterEmail: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Department</label>
+                  <label className="block mb-1 font-medium text-slate-800">Department</label>
                   <input
                     type="text"
                     placeholder="e.g. Marketing"
                     value={ticketForm.department}
                     onChange={(e) => setTicketForm({ ...ticketForm, department: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 font-bold text-slate-800">Assign Agent</label>
+                  <label className="block mb-1 font-medium text-slate-800">Assign Agent</label>
                   <input
                     type="text"
                     placeholder="e.g. Mike Chen"
                     value={ticketForm.assignedAgent}
                     onChange={(e) => setTicketForm({ ...ticketForm, assignedAgent: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-[#0473b8]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-slate-800">Issue Description *</label>
+                <label className="block mb-1 font-medium text-slate-800">Issue Description *</label>
                 <textarea
                   rows={4}
                   required
                   placeholder="Describe the technical or operational issue requiring support..."
                   value={ticketForm.description}
                   onChange={(e) => setTicketForm({ ...ticketForm, description: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#0473b8]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#006666]"
                 />
               </div>
 
@@ -731,13 +714,13 @@ export const SupportEventsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white font-bold text-xs rounded-xl shadow cursor-pointer transition"
+                  className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white font-medium text-xs rounded-xl shadow cursor-pointer transition"
                 >
                   Submit Ticket
                 </button>

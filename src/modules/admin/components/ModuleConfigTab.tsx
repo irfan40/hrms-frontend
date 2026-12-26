@@ -41,7 +41,7 @@ export const ModuleConfigTab: React.FC = () => {
       await adminService.updateConfiguration({
         modules: moduleToggles,
       });
-      toast.success("Modules configuration updated!");
+      toast.success("Modules configuration updated");
     } catch (err: any) {
       toast.error(err.message || "Failed to update module configuration");
     } finally {
@@ -51,12 +51,12 @@ export const ModuleConfigTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Module Configuration</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Module Configuration</h2>
 
-      <div className="bg-white border border-slate-205 rounded-xl p-6 shadow-sm space-y-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
         
         {/* List of modules toggles */}
-        <div className="space-y-3.5 max-w-xl text-xs font-bold text-slate-705">
+        <div className="space-y-3.5 max-w-xl text-xs font-medium text-slate-700">
           {Object.keys(moduleToggles).map(name => (
             <div key={name} className="flex items-center justify-between py-1.5 border-b border-slate-50">
               <span>{name}</span>
@@ -75,11 +75,11 @@ export const ModuleConfigTab: React.FC = () => {
         </div>
 
         {/* Actions */}
-        <div className="flex justify-end pt-4 border-t border-slate-105">
+        <div className="flex justify-end pt-4 border-t border-slate-100">
           <button 
             onClick={handleSave}
             disabled={saving}
-            className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+            className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save'}
           </button>

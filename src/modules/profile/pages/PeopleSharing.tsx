@@ -36,18 +36,18 @@ export default function PeopleSharing() {
 
   const handleAddContact = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newContactName.trim()) return
+    if (!newContactName.trim() || !newContactEmail.trim()) return
     const newC: ContactItem = {
       id: `c-${Date.now()}`,
       name: newContactName.trim(),
-      email: newContactEmail.trim() || `${newContactName.toLowerCase().replace(/\s+/g, '.')}@example.com`,
+      email: newContactEmail.trim(),
       avatarText: (newContactName.trim()[0] || 'U').toUpperCase(),
     }
     setContacts([...(contacts || []), newC])
     setNewContactName('')
     setNewContactEmail('')
     setShowAddContact(false)
-    showToast(`Contact "${newC.name}" added successfully!`, 'success')
+    showToast(`Contact "${newC.name}" added successfully`, 'success')
   }
 
   const handleSaveLocation = () => {
@@ -209,7 +209,7 @@ export default function PeopleSharing() {
           </div>
           {isLocationSharing && (
             <div style={{ padding: 12, background: '#f0fdf4', borderRadius: 10, fontSize: 12, color: '#166534' }}>
-              📍 Location will be shared with designated emergency & team contacts for the next 24 hours.
+              Location will be shared with designated emergency & team contacts for the next 24 hours.
             </div>
           )}
         </div>
@@ -306,7 +306,7 @@ export default function PeopleSharing() {
           <Button
             variant="primary"
             onClick={() => {
-              showToast('Endorsement settings updated!', 'success')
+              showToast('Endorsement settings updated', 'success')
               setEndorsementsModalOpen(false)
             }}
           >
@@ -365,7 +365,7 @@ export default function PeopleSharing() {
                   borderRadius: 8,
                 }}
               >
-                <span style={{ fontSize: 13, color: '#0f172a' }}>🚫 {email}</span>
+                <span style={{ fontSize: 13, color: '#0f172a' }}>{email}</span>
                 <button
                   type="button"
                   className="link-btn"

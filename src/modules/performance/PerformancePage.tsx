@@ -1,14 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Calendar, 
-  ChevronDown, 
-  Search, 
-  FileText, 
-  SlidersHorizontal,
-  ClipboardList,
-  Loader2,
-  Plus
-} from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import { performanceService, PerformanceTrackerItem } from '../../services/performanceService';
 import { PerformanceReview } from '../../types';
@@ -83,9 +74,9 @@ export const PerformancePage: React.FC = () => {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer select-none ${
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer select-none ${
               activeTab === tab.id 
-                ? 'bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white font-extrabold border-transparent shadow-sm'
+                ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
@@ -104,11 +95,11 @@ export const PerformancePage: React.FC = () => {
           {/* 1. Manage Reviews Panel */}
           {activeTab === 'manage' && (
             <div className="space-y-4">
-              <h2 className="text-sm font-bold text-slate-900">Manage Performance Reviews</h2>
+              <h2 className="text-sm font-medium text-slate-900">Manage Performance Reviews</h2>
 
               {/* Search Card */}
               <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs font-bold text-slate-700">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs font-medium text-slate-700">
                   {/* Employee Name */}
                   <div>
                     <label className="block mb-1">Employee Name</label>
@@ -179,13 +170,13 @@ export const PerformancePage: React.FC = () => {
                   <button 
                     type="button"
                     onClick={handleResetManage}
-                    className="px-5 py-2 border border-[#0473b8] text-[#0473b8] font-bold rounded-lg hover:bg-blue-50/50 text-xs transition-all bg-white cursor-pointer"
+                    className="px-5 py-2 border border-[#006666] text-[#006666] font-medium rounded-lg hover:bg-blue-50/50 text-xs transition-colors bg-white cursor-pointer"
                   >
                     Reset
                   </button>
                   <button 
                     onClick={() => toast.info(`Found ${filteredReviews.length} matching review(s)`)}
-                    className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white font-bold rounded-lg shadow-sm text-xs cursor-pointer"
+                    className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white font-medium rounded-lg shadow-sm text-xs cursor-pointer"
                   >
                     Search
                   </button>
@@ -193,8 +184,8 @@ export const PerformancePage: React.FC = () => {
               </div>
 
               {/* Review Records Table */}
-              <div className="bg-[#e9eff4]/65 border border-slate-250 p-6 rounded-xl space-y-4 shadow-sm">
-                <div className="grid grid-cols-6 border border-slate-200 bg-white rounded-lg text-[10px] font-extrabold text-slate-400 uppercase tracking-wide overflow-hidden divide-x divide-slate-150">
+              <div className="bg-[#e9eff4]/65 border border-slate-200 p-6 rounded-xl space-y-4 shadow-sm">
+                <div className="grid grid-cols-6 border border-slate-200 bg-white rounded-lg text-[11px] font-semibold text-slate-400 overflow-hidden divide-x divide-slate-150">
                   <div className="py-2.5 px-4">Employee Name</div>
                   <div className="py-2.5 px-4">Reviewer</div>
                   <div className="py-2.5 px-4">Review Period</div>
@@ -205,28 +196,28 @@ export const PerformancePage: React.FC = () => {
 
                 <div className="space-y-2">
                   {filteredReviews.length === 0 ? (
-                    <div className="bg-white border border-slate-200 rounded-lg p-6 text-center text-xs text-slate-400 font-bold">
+                    <div className="bg-white border border-slate-200 rounded-lg p-6 text-center text-xs text-slate-400 font-medium">
                       No review records found matching filters.
                     </div>
                   ) : (
                     filteredReviews.map((r) => (
                       <div
                         key={r.id}
-                        className="grid grid-cols-6 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm text-xs font-bold text-slate-800"
+                        className="grid grid-cols-6 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm text-xs font-medium text-slate-800"
                       >
-                        <span className="text-slate-900 font-extrabold">{r.employeeName}</span>
+                        <span className="text-slate-900 font-semibold">{r.employeeName}</span>
                         <span className="text-slate-600 font-semibold">{r.reviewerName || r.reviewer}</span>
                         <span className="text-slate-500 font-semibold">{r.reviewPeriod}</span>
                         <span className="text-slate-500 font-semibold">{r.dueDate}</span>
                         <div>
-                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                          <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-sm border ${
                             r.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
                             'bg-amber-50 text-amber-700 border-amber-100'
                           }`}>
                             {r.status}
                           </span>
                         </div>
-                        <span className="text-right text-teal-700 font-extrabold">{r.rating || r.score ? `${r.rating || r.score} / 5.0` : '-'}</span>
+                        <span className="text-right text-teal-700 font-semibold">{r.rating || r.score ? `${r.rating || r.score} / 5.0` : '-'}</span>
                       </div>
                     ))
                   )}
@@ -238,9 +229,9 @@ export const PerformancePage: React.FC = () => {
           {/* 2. My Review Panel */}
           {activeTab === 'my' && (
             <div className="space-y-4">
-              <h2 className="text-sm font-bold text-slate-900">My Review</h2>
-              <div className="bg-[#e9eff4]/65 border border-slate-250 p-6 rounded-xl space-y-4 shadow-sm">
-                <div className="grid grid-cols-6 border border-slate-200 bg-white rounded-lg text-[10px] font-extrabold text-slate-400 uppercase tracking-wide overflow-hidden divide-x divide-slate-150">
+              <h2 className="text-sm font-medium text-slate-900">My Review</h2>
+              <div className="bg-[#e9eff4]/65 border border-slate-200 p-6 rounded-xl space-y-4 shadow-sm">
+                <div className="grid grid-cols-6 border border-slate-200 bg-white rounded-lg text-[11px] font-semibold text-slate-400 overflow-hidden divide-x divide-slate-150">
                   <div className="py-2.5 px-4">Employee Name</div>
                   <div className="py-2.5 px-4">Reviewer</div>
                   <div className="py-2.5 px-4">Review Period</div>
@@ -253,18 +244,18 @@ export const PerformancePage: React.FC = () => {
                   {reviews.slice(0, 3).map((r) => (
                     <div
                       key={r.id}
-                      className="grid grid-cols-6 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm text-xs font-bold text-slate-800"
+                      className="grid grid-cols-6 items-center bg-white border border-slate-200 rounded-lg py-3 px-4 shadow-sm text-xs font-medium text-slate-800"
                     >
-                      <span className="text-slate-900 font-extrabold">{r.employeeName}</span>
+                      <span className="text-slate-900 font-semibold">{r.employeeName}</span>
                       <span className="text-slate-600 font-semibold">{r.reviewerName || r.reviewer}</span>
                       <span className="text-slate-500 font-semibold">{r.reviewPeriod}</span>
                       <span className="text-slate-500 font-semibold">{r.dueDate}</span>
                       <div>
-                        <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+                        <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-sm bg-emerald-50 text-emerald-700 border border-emerald-100">
                           {r.status}
                         </span>
                       </div>
-                      <span className="text-right text-teal-700 font-extrabold">{r.rating || r.score ? `${r.rating || r.score} / 5.0` : '4.8 / 5.0'}</span>
+                      <span className="text-right text-teal-700 font-semibold">{r.rating || r.score ? `${r.rating || r.score} / 5.0` : '—'}</span>
                     </div>
                   ))}
                 </div>
@@ -275,8 +266,8 @@ export const PerformancePage: React.FC = () => {
           {/* 3. Employee Review Panel */}
           {activeTab === 'employee' && (
             <div className="space-y-4">
-              <h2 className="text-sm font-bold text-slate-900">Employee Review</h2>
-              <div className="bg-white border border-slate-200 p-8 rounded-xl text-center text-xs font-bold text-slate-600">
+              <h2 className="text-sm font-medium text-slate-900">Employee Review</h2>
+              <div className="bg-white border border-slate-200 p-8 rounded-xl text-center text-xs font-medium text-slate-600">
                 Active performance reviews scheduled for team members: {reviews.length} active logs.
               </div>
             </div>
@@ -285,10 +276,10 @@ export const PerformancePage: React.FC = () => {
           {/* 4. My Tracker Panel */}
           {activeTab === 'my-tracker' && (
             <div className="space-y-4">
-              <h2 className="text-sm font-bold text-slate-900">My Tracker</h2>
+              <h2 className="text-sm font-medium text-slate-900">My Tracker</h2>
 
-              <div className="bg-[#e9eff4]/65 border border-slate-250 p-6 rounded-xl space-y-4 shadow-sm max-w-4xl">
-                <div className="grid grid-cols-4 px-4 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+              <div className="bg-[#e9eff4]/65 border border-slate-200 p-6 rounded-xl space-y-4 shadow-sm max-w-4xl">
+                <div className="grid grid-cols-4 px-4 text-[11px] font-semibold text-slate-400">
                   <span>Tracker</span>
                   <span>Reviewers</span>
                   <span>Status</span>
@@ -297,32 +288,20 @@ export const PerformancePage: React.FC = () => {
 
                 <div className="space-y-2">
                   {trackers.length === 0 ? (
-                    <div className="grid grid-cols-4 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-bold text-slate-850">
-                      <span>Tracker for Sarah Johnson</span>
-                      <span className="text-slate-500 font-semibold">David Miller</span>
-                      <span className="text-slate-500 font-semibold">Active</span>
-                      <div className="flex justify-end">
-                        <button 
-                          onClick={() => toast.info('Viewing tracker logs')}
-                          className="text-blue-600 font-extrabold hover:underline cursor-pointer"
-                        >
-                          View
-                        </button>
-                      </div>
-                    </div>
+                    <div className="bg-white border border-slate-200 rounded-lg py-6 px-4 text-center text-xs text-slate-500">No performance trackers yet</div>
                   ) : (
                     trackers.map((t) => (
                       <div
                         key={t.id}
-                        className="grid grid-cols-4 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-bold text-slate-850"
+                        className="grid grid-cols-4 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-medium text-slate-850"
                       >
                         <span>{t.trackerName}</span>
-                        <span className="text-slate-500 font-semibold">{(t.reviewers || []).join(', ') || 'HR Lead'}</span>
+                        <span className="text-slate-500 font-semibold">{(t.reviewers || []).join(', ') || '—'}</span>
                         <span className="text-slate-500 font-semibold">{t.status || 'Active'}</span>
                         <div className="flex justify-end">
                           <button 
                             onClick={() => toast.info(`Viewing tracker: ${t.trackerName}`)}
-                            className="text-blue-600 font-extrabold hover:underline cursor-pointer"
+                            className="text-blue-600 font-semibold hover:underline cursor-pointer"
                           >
                             View
                           </button>
@@ -338,8 +317,8 @@ export const PerformancePage: React.FC = () => {
           {/* 5. Employee Tracker Panel */}
           {activeTab === 'employee-tracker' && (
             <div className="space-y-4">
-              <h2 className="text-sm font-bold text-slate-900">Employee Tracker</h2>
-              <div className="bg-white border border-slate-200 p-8 rounded-xl text-center text-xs font-bold text-slate-600">
+              <h2 className="text-sm font-medium text-slate-900">Employee Tracker</h2>
+              <div className="bg-white border border-slate-200 p-8 rounded-xl text-center text-xs font-medium text-slate-600">
                 Trackers active across organization units: {trackers.length || 1} tracker configurations.
               </div>
             </div>

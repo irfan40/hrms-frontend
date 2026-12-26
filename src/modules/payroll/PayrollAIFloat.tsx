@@ -1,22 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import {
-  Bot,
-  X,
-  Send,
-  Sparkles,
-  Minimize2,
-  Maximize2,
-  Copy,
-  Trash2,
-  RefreshCw,
-  TrendingUp,
-  Brain,
-  ShieldCheck,
-  Heart,
-  ChevronRight,
-  CheckCircle2,
-  AlertTriangle,
-} from 'lucide-react';
+import { Bot, X, Send, Minimize2, Maximize2, Copy, Trash2, RefreshCw, TrendingUp, Brain, ShieldCheck, Heart, CheckCircle2 } from 'lucide-react';
 import { payrollAIService } from '../../services/payrollService';
 import {
   WorkforceAnalyticsResponse,
@@ -163,7 +146,7 @@ export const PayrollAIFloat: React.FC = () => {
       {
         id: 'welcome-reset',
         role: 'assistant',
-        content: 'Conversation history cleared. Ask me any HR or payroll question!',
+        content: 'Conversation history cleared. Ask me any HR or payroll question',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       },
     ]);
@@ -172,14 +155,14 @@ export const PayrollAIFloat: React.FC = () => {
 
   const handleCopyMessage = (content: string) => {
     navigator.clipboard.writeText(content);
-    toast.success('Response copied to clipboard!');
+    toast.success('Response copied to clipboard');
   };
 
   const handleSyncKnowledge = async () => {
     setIsSyncing(true);
     try {
       const result = await payrollAIService.syncKnowledge();
-      toast.success(result.details || 'Knowledge base successfully synced!');
+      toast.success(result.details || 'Knowledge base successfully synced');
     } catch {
       toast.error('Failed to sync AI knowledge base');
     } finally {
@@ -194,35 +177,31 @@ export const PayrollAIFloat: React.FC = () => {
         <button
           onClick={() => setIsOpen(true)}
           id="payroll-ai-float-btn"
-          className="fixed bottom-6 right-6 z-50 h-14 w-14 bg-gradient-to-br from-[#002222] via-[#004848] to-[#007878] text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer group border border-teal-300/30"
+          className="fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#004848] text-white shadow-lg transition-[background-color,transform] hover:bg-[#003a3a] active:scale-95"
           title="Payroll & HR AI Assistant"
         >
-          <Bot className="h-7 w-7 text-teal-200 group-hover:rotate-12 transition-transform" />
-          <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-teal-400"></span>
-          </span>
+          <Bot className="h-5 w-5" strokeWidth={1.5} />
         </button>
       )}
 
       {/* Floating Assistant Modal Window */}
       {isOpen && (
         <div
-          className={`fixed z-50 transition-all duration-200 shadow-2xl border border-slate-200/90 rounded-2xl bg-white flex flex-col overflow-hidden ${
+          className={`fixed z-50 transition-colors duration-200 shadow-2xl border border-slate-200/90 rounded-2xl bg-white flex flex-col overflow-hidden ${
             isMinimized
               ? 'bottom-6 right-6 w-80 h-14'
               : 'bottom-4 right-4 sm:bottom-6 sm:right-6 w-[95vw] sm:w-[480px] md:w-[540px] h-[640px] max-h-[90vh]'
           }`}
         >
           {/* Header */}
-          <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white px-4 py-3 flex items-center justify-between shadow-sm shrink-0">
+          <div className="bg-[#004848] text-white px-4 py-3 flex items-center justify-between shadow-sm shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="h-8 w-8 rounded-full bg-teal-400/20 border border-teal-300/30 flex items-center justify-center">
-                <Sparkles className="h-4 w-4 text-teal-300" />
+                <Bot className="h-4 w-4 text-teal-300" />
               </div>
               <div>
-                <h2 className="text-xs font-bold text-white leading-tight m-0">Payroll & HR AI Copilot</h2>
-                <span className="text-[10px] text-teal-200/80 block">Authorized Corporate Knowledge Base</span>
+                <h2 className="text-xs font-medium text-white leading-tight m-0">Payroll assistant</h2>
+                <span className="text-[11px] text-teal-200/80 block">Answers from your company policies</span>
               </div>
             </div>
 
@@ -259,7 +238,7 @@ export const PayrollAIFloat: React.FC = () => {
               <div className="flex items-center gap-1 px-3 py-2 bg-white border-b border-slate-200 shrink-0 overflow-x-auto select-none">
                 <button
                   onClick={() => handleTabChange('chat')}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                  className={`px-3 py-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
                     activeTab === 'chat'
                       ? 'bg-[#004848] text-white shadow-sm'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -270,7 +249,7 @@ export const PayrollAIFloat: React.FC = () => {
                 </button>
                 <button
                   onClick={() => handleTabChange('workforce')}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                  className={`px-3 py-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
                     activeTab === 'workforce'
                       ? 'bg-[#004848] text-white shadow-sm'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -281,7 +260,7 @@ export const PayrollAIFloat: React.FC = () => {
                 </button>
                 <button
                   onClick={() => handleTabChange('skills')}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                  className={`px-3 py-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
                     activeTab === 'skills'
                       ? 'bg-[#004848] text-white shadow-sm'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -292,7 +271,7 @@ export const PayrollAIFloat: React.FC = () => {
                 </button>
                 <button
                   onClick={() => handleTabChange('experience')}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                  className={`px-3 py-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
                     activeTab === 'experience'
                       ? 'bg-[#004848] text-white shadow-sm'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -303,7 +282,7 @@ export const PayrollAIFloat: React.FC = () => {
                 </button>
                 <button
                   onClick={() => handleTabChange('compliance')}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                  className={`px-3 py-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
                     activeTab === 'compliance'
                       ? 'bg-[#004848] text-white shadow-sm'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -333,7 +312,7 @@ export const PayrollAIFloat: React.FC = () => {
                         >
                           <div className="whitespace-pre-wrap">{msg.content}</div>
 
-                          <div className="flex items-center justify-between gap-3 mt-1.5 pt-1 border-t border-slate-100/30 text-[10px]">
+                          <div className="flex items-center justify-between gap-3 mt-1.5 pt-1 border-t border-slate-100/30 text-[11px]">
                             <span className={msg.role === 'user' ? 'text-teal-200' : 'text-slate-400'}>
                               {msg.timestamp}
                             </span>
@@ -362,7 +341,7 @@ export const PayrollAIFloat: React.FC = () => {
 
                   {/* Suggested Questions Pills */}
                   <div className="px-3 py-2 bg-white border-t border-slate-200 shrink-0">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
+                    <span className="text-[11px] font-medium text-slate-400 block mb-1.5">
                       Suggested Actions & Inquiries:
                     </span>
                     <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
@@ -370,7 +349,7 @@ export const PayrollAIFloat: React.FC = () => {
                         <button
                           key={idx}
                           onClick={() => sendMessage(q)}
-                          className="px-2.5 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-teal-50 hover:text-[#004848] text-slate-700 rounded-full border border-slate-200 whitespace-nowrap transition-colors cursor-pointer shrink-0"
+                          className="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-teal-50 hover:text-[#004848] text-slate-700 rounded-sm border border-slate-200 whitespace-nowrap transition-colors cursor-pointer shrink-0"
                         >
                           {q}
                         </button>
@@ -399,12 +378,12 @@ export const PayrollAIFloat: React.FC = () => {
                         }
                       }}
                       placeholder="Ask about payroll, salaries, benefits, taxes..."
-                      className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-[#004848] focus:bg-white transition-all"
+                      className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-[#004848] focus:bg-white transition-colors"
                     />
                     <button
                       onClick={() => sendMessage()}
                       disabled={!input.trim() || isTyping}
-                      className="px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer disabled:opacity-40 flex items-center gap-1.5"
+                      className="px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white rounded-lg text-xs font-medium transition-colors shadow-sm cursor-pointer disabled:opacity-40 flex items-center gap-1.5"
                     >
                       <Send className="h-3.5 w-3.5" />
                       <span>Send</span>
@@ -422,34 +401,30 @@ export const PayrollAIFloat: React.FC = () => {
                     <>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Turnover Rate</span>
-                          <span className="text-xl font-extrabold text-[#004848] block mt-1">
-                            {workforce?.annualizedTurnoverRate ?? 4.2}%
+                          <span className="text-[11px] font-medium text-slate-400 block">Turnover Rate</span>
+                          <span className="text-xl font-semibold text-[#004848] block mt-1">
+                            {workforce?.annualizedTurnoverRate ?? '—'}%
                           </span>
-                          <span className="text-[10px] text-emerald-600 font-semibold block mt-0.5">1.6% below benchmark</span>
+                          <span className="text-[11px] text-emerald-600 font-semibold block mt-0.5">1.6% below benchmark</span>
                         </div>
                         <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Retention Indicator</span>
-                          <span className="text-xl font-extrabold text-teal-700 block mt-1">
-                            {workforce?.retentionIndicatorPercent ?? 92.4}%
+                          <span className="text-[11px] font-medium text-slate-400 block">Retention Indicator</span>
+                          <span className="text-xl font-semibold text-teal-700 block mt-1">
+                            {workforce?.retentionIndicatorPercent ?? '—'}%
                           </span>
-                          <span className="text-[10px] text-slate-500 font-semibold block mt-0.5">High Stability Index</span>
+                          <span className="text-[11px] text-slate-500 font-semibold block mt-0.5">High Stability Index</span>
                         </div>
                       </div>
 
                       <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2.5">
-                        <h3 className="text-xs font-bold text-slate-900 m-0">Department Turnover Risk</h3>
+                        <h3 className="text-xs font-medium text-slate-900 m-0">Department Turnover Risk</h3>
                         <div className="space-y-2">
-                          {(workforce?.departmentTurnover || [
-                            { department: 'Engineering', turnoverRate: 3.2, riskLevel: 'Low' as const },
-                            { department: 'Marketing', turnoverRate: 4.1, riskLevel: 'Low' as const },
-                            { department: 'Sales', turnoverRate: 5.8, riskLevel: 'Medium' as const },
-                          ]).map((dept, i) => (
+                          {(workforce?.departmentTurnover || []).map((dept, i) => (
                             <div key={i} className="flex justify-between items-center text-xs py-1 border-b border-slate-50">
                               <span className="font-semibold text-slate-700">{dept.department}</span>
                               <div className="flex items-center gap-2">
                                 <span className="font-mono text-slate-600">{dept.turnoverRate}%</span>
-                                <span className={`text-[9px] px-2 py-0.5 rounded font-bold ${
+                                <span className={`text-[11px] px-2 py-0.5 rounded font-medium ${
                                   dept.riskLevel === 'Low' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
                                 }`}>
                                   {dept.riskLevel} Risk
@@ -461,7 +436,7 @@ export const PayrollAIFloat: React.FC = () => {
                       </div>
 
                       <div className="bg-teal-50/60 border border-teal-100 rounded-xl p-4 space-y-2">
-                        <span className="text-xs font-bold text-[#004848] block">AI Retention Recommendations</span>
+                        <span className="text-xs font-medium text-[#004848] block">AI Retention Recommendations</span>
                         <ul className="text-xs text-slate-700 space-y-1.5 pl-4 list-disc">
                           {(workforce?.retentionDrivers || []).map((driver, idx) => (
                             <li key={idx}>{driver}</li>
@@ -481,21 +456,21 @@ export const PayrollAIFloat: React.FC = () => {
                   ) : (
                     <>
                       <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
-                        <h3 className="text-xs font-bold text-slate-900 m-0">Identified Skill Gaps Across Teams</h3>
+                        <h3 className="text-xs font-medium text-slate-900 m-0">Identified Skill Gaps Across Teams</h3>
                         <div className="space-y-2.5">
                           {(skills?.skillGaps || []).map((gap, idx) => (
                             <div key={idx} className="space-y-1">
                               <div className="flex justify-between text-xs">
                                 <span className="font-semibold text-slate-800">{gap.skill}</span>
-                                <span className="font-bold text-[#004848]">{gap.gapPercent}% Gap</span>
+                                <span className="font-medium text-[#004848]">{gap.gapPercent}% Gap</span>
                               </div>
                               <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                                 <div
-                                  className="bg-gradient-to-r from-teal-500 to-[#004848] h-full rounded-full"
+                                  className="bg-[#004848] h-full rounded-full"
                                   style={{ width: `${100 - gap.gapPercent}%` }}
                                 />
                               </div>
-                              <div className="flex justify-between text-[10px] text-slate-400">
+                              <div className="flex justify-between text-[11px] text-slate-400">
                                 <span>{gap.qualifiedCount} Qualified</span>
                                 <span>{gap.requiredCount} Target</span>
                               </div>
@@ -505,13 +480,13 @@ export const PayrollAIFloat: React.FC = () => {
                       </div>
 
                       <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2.5">
-                        <h3 className="text-xs font-bold text-slate-900 m-0">Recommended Development Programs</h3>
+                        <h3 className="text-xs font-medium text-slate-900 m-0">Recommended Development Programs</h3>
                         <div className="space-y-2">
                           {(skills?.recommendations || []).map((rec, idx) => (
                             <div key={idx} className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs space-y-1">
                               <div className="flex justify-between items-center">
-                                <span className="font-bold text-slate-800">{rec.role}</span>
-                                <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
+                                <span className="font-medium text-slate-800">{rec.role}</span>
+                                <span className="text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
                                   {rec.targetEmployees} Staff
                                 </span>
                               </div>
@@ -534,28 +509,28 @@ export const PayrollAIFloat: React.FC = () => {
                     <>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Satisfaction Score</span>
-                          <span className="text-xl font-extrabold text-emerald-600 block mt-1">
-                            {experience?.satisfactionScore ?? 88.6} / 100
+                          <span className="text-[11px] font-medium text-slate-400 block">Satisfaction Score</span>
+                          <span className="text-xl font-semibold text-emerald-600 block mt-1">
+                            {experience?.satisfactionScore ?? '—'} / 100
                           </span>
-                          <span className="text-[10px] text-slate-500 font-semibold block mt-0.5">Top 10% Industry Tier</span>
+                          <span className="text-[11px] text-slate-500 font-semibold block mt-0.5">Top 10% Industry Tier</span>
                         </div>
                         <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Benefits Utilization</span>
-                          <span className="text-xl font-extrabold text-[#004848] block mt-1">
-                            {experience?.benefitsUtilizationRate ?? 79.4}%
+                          <span className="text-[11px] font-medium text-slate-400 block">Benefits Utilization</span>
+                          <span className="text-xl font-semibold text-[#004848] block mt-1">
+                            {experience?.benefitsUtilizationRate ?? '—'}%
                           </span>
-                          <span className="text-[10px] text-emerald-600 font-semibold block mt-0.5">Active Engagement</span>
+                          <span className="text-[11px] text-emerald-600 font-semibold block mt-0.5">Active Engagement</span>
                         </div>
                       </div>
 
                       <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2.5">
-                        <h3 className="text-xs font-bold text-slate-900 m-0">Top Utilized Benefits</h3>
+                        <h3 className="text-xs font-medium text-slate-900 m-0">Top Utilized Benefits</h3>
                         <div className="space-y-2">
                           {(experience?.topUtilizedBenefits || []).map((ben, idx) => (
                             <div key={idx} className="flex justify-between items-center text-xs py-1.5 border-b border-slate-100 last:border-none">
                               <span className="font-semibold text-slate-800">{ben.benefit}</span>
-                              <span className="font-mono text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded text-[11px]">
+                              <span className="font-mono text-teal-800 font-medium bg-teal-50 px-2 py-0.5 rounded text-[11px]">
                                 {ben.utilizationCount} claims
                               </span>
                             </div>
@@ -576,9 +551,9 @@ export const PayrollAIFloat: React.FC = () => {
                     <>
                       <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex items-center justify-between">
                         <div>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Compliance Health Score</span>
-                          <span className="text-2xl font-extrabold text-emerald-600 block mt-0.5">
-                            {compliance?.healthScorePercent ?? 96.5}%
+                          <span className="text-[11px] font-medium text-slate-400 block">Compliance Health Score</span>
+                          <span className="text-2xl font-semibold text-emerald-600 block mt-0.5">
+                            {compliance?.healthScorePercent ?? '—'}%
                           </span>
                         </div>
                         <div className="h-10 w-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
@@ -587,13 +562,13 @@ export const PayrollAIFloat: React.FC = () => {
                       </div>
 
                       <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2.5">
-                        <h3 className="text-xs font-bold text-slate-900 m-0">Statutory Checks & Safeguards</h3>
+                        <h3 className="text-xs font-medium text-slate-900 m-0">Statutory Checks & Safeguards</h3>
                         <div className="space-y-2">
                           {(compliance?.statutoryChecks || []).map((check, idx) => (
                             <div key={idx} className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs space-y-1">
                               <div className="flex justify-between items-center">
-                                <span className="font-bold text-slate-800">{check.rule}</span>
-                                <span className="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+                                <span className="font-medium text-slate-800">{check.rule}</span>
+                                <span className="text-[11px] font-medium text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
                                   {check.status}
                                 </span>
                               </div>

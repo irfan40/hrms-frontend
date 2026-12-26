@@ -36,7 +36,7 @@ export const EmployeeSelfServicePage: React.FC = () => {
     <div className="space-y-6 max-w-7xl mx-auto animate-fade-in">
       {/* Title */}
       <div>
-        <h1 className="text-xl font-bold text-slate-900 m-0">Employee Self Service</h1>
+        <h1 className="text-xl font-medium text-slate-900 m-0">Employee Self Service</h1>
         <p className="text-xs text-slate-500 mt-1">Access documents, HR requests, leave management, and internal associations.</p>
       </div>
 
@@ -48,9 +48,9 @@ export const EmployeeSelfServicePage: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
-              className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+              className={`px-4 py-2.5 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                 isActive
-                  ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                  ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >

@@ -1,163 +1,216 @@
-import React, { useState } from 'react';
-import { SlidersHorizontal, Calendar, MapPin, User, Download, Share2, Plus, ChevronLeft, ChevronRight, MoreVertical } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Download, FileText, Plus, Search } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
+import { Button, Modal } from '../../components/common';
+import { employeeDocumentService, type EmployeeDocItem } from '../../services/employeeDocumentService';
+import { safeUrl } from '../../utils/safeUrl';
 
-interface TravelCard {
-  id: string;
-  status: 'Approved' | 'Pending' | 'In Review';
-  title: string;
-  author: string;
-  from: string;
-  to: string;
-  dates: string;
-  description: string;
-  modified: string;
-}
+/** Travel documents are employee documents filed under this category. */
+const TRAVEL_CATEGORY = 'Travel Document';
+const TABS = ['All', 'Active', 'Pending', 'Expired'] as const;
+type Tab = (typeof TABS)[number];
+
+const inputCls =
+  'w-full bg-white border border-slate-200 rounded-lg px-3 h-9 text-sm text-slate-800 outline-none focus:border-[#006666]';
+
+const emptyForm = () => ({ title: '', employeeId: '', fileUrl: '', expiryDate: '', status: 'Pending' });
 
 export const TravelDocumentsPage: React.FC = () => {
   const toast = useToast();
-  const [activeTab, setActiveTab] = useState<'All' | 'Recent' | 'Pending' | 'Approved'>('All');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [docs, setDocs] = useState<EmployeeDocItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('All');
+  const [search, setSearch] = useState('');
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState(emptyForm);
 
-  const cards: TravelCard[] = [
-    { id: '1', status: 'Approved', title: 'Business Trip Visa Application', author: 'Sarah Johnson', from: 'London', to: 'Tokyo', dates: '15-22 Oct 2023', description: 'Quarterly client meetings with key stakeholders in Tokyo office', modified: 'Modified 2 days ago' },
-    { id: '2', status: 'Pending', title: 'Business Trip Visa Application', author: 'Sarah Johnson', from: 'London', to: 'Tokyo', dates: '15-22 Oct 2023', description: 'Quarterly client meetings with key stakeholders in Tokyo office', modified: 'Modified 2 days ago' },
-    { id: '3', status: 'In Review', title: 'Business Trip Visa Application', author: 'Sarah Johnson', from: 'London', to: 'Tokyo', dates: '15-22 Oct 2023', description: 'Quarterly client meetings with key stakeholders in Tokyo office', modified: 'Modified 2 days ago' },
-  ];
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setDocs(await employeeDocumentService.getAll({ category: TRAVEL_CATEGORY }));
+    } catch (err: any) {
+      setError(err?.message || 'Could not load travel documents');
+      setDocs([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return docs.filter(
+      (d) =>
+        (tab === 'All' || d.status === tab) &&
+        (!q || [d.title, d.employeeId].some((v) => String(v || '').toLowerCase().includes(q))),
+    );
+  }, [docs, tab, search]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.title.trim()) {
+      toast.error('Give the document a name');
+      return;
+    }
+    setSaving(true);
+    try {
+      await employeeDocumentService.create({
+        title: form.title.trim(),
+        category: TRAVEL_CATEGORY,
+        employeeId: form.employeeId || undefined,
+        fileUrl: form.fileUrl || undefined,
+        expiryDate: form.expiryDate || undefined,
+        status: form.status,
+      });
+      toast.success('Travel document added');
+      setOpen(false);
+      setForm(emptyForm());
+      load();
+    } catch (err: any) {
+      toast.error(err?.message || 'Could not add the document');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="space-y-6 max-w-6xl">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900 m-0">Travel Documents</h1>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-xl font-semibold text-slate-900 m-0">Travel documents</h1>
+          <p className="text-sm text-slate-500 m-0">Visas, permits and itineraries filed against employees</p>
+        </div>
+        <Button icon={<Plus className="h-4 w-4" />} onClick={() => setOpen(true)}>
+          Add document
+        </Button>
       </div>
 
-      <div className="flex flex-wrap justify-between items-center gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
-        <div className="flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
-          <button className="flex items-center gap-1.5 px-3 py-1.5 border border-[#0473b8] bg-white rounded-lg text-[#0473b8] hover:bg-blue-50/50 transition-all font-semibold">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#0473b8]" />
-            <span>Filter</span>
-          </button>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 border border-[#0473b8] bg-white rounded-lg text-[#0473b8] hover:bg-blue-50/50 transition-all font-semibold">
-            <Calendar className="h-3.5 w-3.5 text-[#0473b8]" />
-            <span>Date Range</span>
-          </button>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 border border-[#0473b8] bg-white rounded-lg text-[#0473b8] hover:bg-blue-50/50 transition-all font-semibold">
-            <MapPin className="h-3.5 w-3.5 text-[#0473b8]" />
-            <span>Location</span>
-          </button>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 border border-[#0473b8] bg-white rounded-lg text-[#0473b8] hover:bg-blue-50/50 transition-all font-semibold">
-            <User className="h-3.5 w-3.5 text-[#0473b8]" />
-            <span>Employee</span>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex gap-2">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTab(t)}
+              className={`px-3 h-8 rounded-lg text-[13px] transition-colors cursor-pointer ${
+                tab === t ? 'bg-[#006666] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full md:w-64">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search document or employee ID"
+            aria-label="Search travel documents"
+            className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-3 h-9 text-sm text-slate-800 outline-none focus:border-[#006666]"
+          />
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">Loading</div>
+      ) : error ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-rose-700">
+          {error}
+          <button type="button" onClick={load} className="ml-2 underline text-slate-700 cursor-pointer">
+            Retry
           </button>
         </div>
-
-        <button 
-          onClick={() => toast.info('Add new travel document dialog')}
-          className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add New Document</span>
-        </button>
-      </div>
-
-      <div className="flex gap-2">
-        {(['All', 'Recent', 'Pending Approval', 'Approved'] as const).map(tab => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab === 'Pending Approval' ? 'Pending' : tab)}
-            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              (tab === 'All' && activeTab === 'All') ||
-              (tab === 'Recent' && activeTab === 'Recent') ||
-              (tab === 'Pending Approval' && activeTab === 'Pending') ||
-              (tab === 'Approved' && activeTab === 'Approved')
-                ? 'bg-[#0473b8] text-white font-extrabold'
-                : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {cards.map((c) => (
-          <div 
-            key={c.id}
-            className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4 hover:shadow-md transition-all relative"
-          >
-            <div className="flex justify-between items-start">
-              <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full border ${
-                c.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
-                c.status === 'Pending' ? 'bg-amber-50 text-amber-700 border-amber-100' :
-                'bg-blue-50 text-blue-700 border-blue-100'
-              }`}>
-                {c.status}
-              </span>
-              <button className="text-slate-400 hover:text-slate-600">
-                <MoreVertical className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold text-slate-850 m-0 leading-normal">{c.title}</h3>
-              
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-650 overflow-hidden">
-                  <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" alt="" />
+      ) : rows.length === 0 ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-1">
+          <p className="text-sm text-slate-800 m-0">{docs.length ? 'No documents match' : 'No travel documents yet'}</p>
+          {!docs.length && <p className="text-xs text-slate-500 m-0">Add a visa, permit or itinerary to start the list.</p>}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {rows.map((d) => (
+            <div key={d.id} className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+              <div className="flex justify-between items-start gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <FileText className="h-4 w-4 text-slate-400 shrink-0" />
+                  <h3 className="text-sm font-medium text-slate-900 m-0 truncate">{d.title}</h3>
                 </div>
-                <span className="text-[10px] font-bold text-slate-500">{c.author}</span>
+                <span className="text-xs px-2 py-0.5 rounded-md border border-slate-200 text-slate-600 shrink-0">{d.status}</span>
               </div>
-            </div>
-
-            <div className="text-[10px] font-bold text-slate-400 space-y-1 pl-1">
-              <div className="flex items-center gap-1.5">
-                <span>{c.from}</span>
-                <span>→</span>
-                <span>{c.to}</span>
-              </div>
-              <div>{c.dates}</div>
-            </div>
-
-            <p className="text-[11px] font-semibold text-slate-500 leading-relaxed pr-1">
-              {c.description}
-            </p>
-
-            <div className="flex justify-between items-center pt-3 border-t border-slate-50 text-slate-400">
-              <span className="text-[10px] font-bold text-slate-400">{c.modified}</span>
-              <div className="flex gap-2.5">
-                <button onClick={() => toast.success('Downloading document')} className="hover:text-blue-600">
+              <dl className="text-xs text-slate-500 space-y-1 m-0">
+                <div className="flex justify-between">
+                  <dt>Employee</dt>
+                  <dd className="m-0 font-mono text-slate-700">{d.employeeId || '—'}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt>Expires</dt>
+                  <dd className="m-0 font-mono text-slate-700">{d.expiryDate || '—'}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt>Updated</dt>
+                  <dd className="m-0 font-mono text-slate-700">{(d.updatedAt || d.createdAt || '').split('T')[0] || '—'}</dd>
+                </div>
+              </dl>
+              {d.fileUrl && (
+                <a
+                  href={safeUrl(d.fileUrl)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs text-[#006666] hover:underline"
+                >
                   <Download className="h-3.5 w-3.5" />
-                </button>
-                <button onClick={() => toast.info('Share travel document')} className="hover:text-blue-600">
-                  <Share2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
+                  Open file
+                </a>
+              )}
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
-      <div className="flex justify-center items-center gap-2 pt-4">
-        <button className="p-1 border border-slate-200 rounded bg-white hover:bg-slate-50 text-slate-500">
-          <ChevronLeft className="h-3 w-3" />
-        </button>
-        {[1, 2, 3].map(page => (
-          <button 
-            key={page}
-            onClick={() => setCurrentPage(page)}
-            className={`px-2.5 py-0.5 text-xs font-bold border rounded bg-white transition-colors ${
-              currentPage === page 
-                ? 'bg-blue-50 text-[#0473b8] border-blue-200 font-extrabold'
-                : 'text-slate-650 border-slate-200 hover:bg-slate-50'
-            }`}
-          >
-            {page}
-          </button>
-        ))}
-        <button className="p-1 border border-slate-200 rounded bg-white hover:bg-slate-50 text-slate-500">
-          <ChevronRight className="h-3 w-3" />
-        </button>
-      </div>
+      <Modal isOpen={open} onClose={() => setOpen(false)} title="Add travel document">
+        <form onSubmit={submit} className="space-y-4">
+          <label className="block space-y-1">
+            <span className="text-[13px] text-slate-600">Document name</span>
+            <input className={inputCls} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+          </label>
+          <div className="grid grid-cols-2 gap-4">
+            <label className="block space-y-1">
+              <span className="text-[13px] text-slate-600">Employee ID</span>
+              <input className={inputCls} placeholder="EMP-001" value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-[13px] text-slate-600">Expiry date</span>
+              <input type="date" className={inputCls} value={form.expiryDate} onChange={(e) => setForm({ ...form, expiryDate: e.target.value })} />
+            </label>
+          </div>
+          <label className="block space-y-1">
+            <span className="text-[13px] text-slate-600">File link</span>
+            <input type="url" className={inputCls} value={form.fileUrl} onChange={(e) => setForm({ ...form, fileUrl: e.target.value })} />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-[13px] text-slate-600">Status</span>
+            <select className={inputCls} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+              <option>Pending</option>
+              <option>Active</option>
+            </select>
+          </label>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" isLoading={saving}>
+              Add document
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

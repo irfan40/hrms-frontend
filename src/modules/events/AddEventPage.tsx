@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Clock, ChevronDown, Search, X, Calendar, MapPin, Plus, CheckCircle2, User, DollarSign, Send } from 'lucide-react';
+import { X, CheckCircle2, Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../hooks/useToast';
 import { eventService } from '../../services/eventService';
@@ -29,7 +29,7 @@ export const AddEventPage: React.FC = () => {
   const [timezone, setTimezone] = useState('UTC+4 (Dubai)');
   const [venue, setVenue] = useState('Main Conference Hall');
   const [dept, setDept] = useState('All Department');
-  const [organizer, setOrganizer] = useState('Sarah Jo');
+  const [organizer, setOrganizer] = useState('');
   const [allocatedBudget, setAllocatedBudget] = useState('5000');
 
   // Task / Checklist state
@@ -126,7 +126,7 @@ export const AddEventPage: React.FC = () => {
         }
       }
 
-      toast.success(`Event "${title}" scheduled and saved to MongoDB!`);
+      toast.success(`Event "${title}" scheduled and saved to MongoDB`);
       navigate('/events/all');
     } catch (err: any) {
       toast.error(err?.message || 'Failed to create event');
@@ -139,7 +139,7 @@ export const AddEventPage: React.FC = () => {
     <div className="space-y-6 max-w-6xl animate-fade-in pb-12">
       {/* Title */}
       <div>
-        <h1 className="text-xl font-bold text-slate-900 m-0">Add Events</h1>
+        <h1 className="text-xl font-medium text-slate-900 m-0">Add Events</h1>
         <p className="text-xs text-slate-500 mt-0.5">Schedule corporate meetings, training workshops, and company gatherings.</p>
       </div>
 
@@ -149,30 +149,30 @@ export const AddEventPage: React.FC = () => {
         <div className="lg:col-span-8 space-y-6">
           {/* Card 1: Event Details */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-            <span className="block text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-2">
+            <span className="block text-xs font-medium text-slate-800 border-b border-slate-100 pb-2">
               Events Details
             </span>
 
-            <div className="space-y-3.5 text-xs font-bold text-slate-700">
+            <div className="space-y-3.5 text-xs font-medium text-slate-700">
               <div>
-                <label className="block mb-1.5 font-bold text-slate-800">Events Title *</label>
+                <label className="block mb-1.5 font-medium text-slate-800">Events Title *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Q4 Executive Strategy Session"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-slate-900 outline-none text-xs font-semibold bg-white focus:border-[#0473b8]"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-slate-900 outline-none text-xs font-semibold bg-white focus:border-[#006666]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block mb-1.5 font-bold text-slate-800">Events Type</label>
+                  <label className="block mb-1.5 font-medium text-slate-800">Events Type</label>
                   <select
                     value={eventType}
                     onChange={(e) => setEventType(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none text-xs font-semibold focus:border-[#0473b8]"
+                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none text-xs font-semibold focus:border-[#006666]"
                   >
                     <option value="Training Session">Training Session</option>
                     <option value="Team Meeting">Team Meeting</option>
@@ -183,11 +183,11 @@ export const AddEventPage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block mb-1.5 font-bold text-slate-800">Target Department</label>
+                  <label className="block mb-1.5 font-medium text-slate-800">Target Department</label>
                   <select
                     value={dept}
                     onChange={(e) => setDept(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none text-xs font-semibold focus:border-[#0473b8]"
+                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none text-xs font-semibold focus:border-[#006666]"
                   >
                     <option value="All Department">All Department</option>
                     <option value="Engineering">Engineering</option>
@@ -200,13 +200,13 @@ export const AddEventPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block mb-1.5 font-bold text-slate-800">Description</label>
+                <label className="block mb-1.5 font-medium text-slate-800">Description</label>
                 <textarea
                   rows={3}
                   placeholder="Provide background context, objectives, and meeting links..."
                   value={desc}
                   onChange={(e) => setDesc(e.target.value)}
-                  className="w-full border border-slate-200 rounded-lg p-3 text-xs font-medium text-slate-800 outline-none resize-none focus:border-[#0473b8]"
+                  className="w-full border border-slate-200 rounded-lg p-3 text-xs font-medium text-slate-800 outline-none resize-none focus:border-[#006666]"
                 />
               </div>
             </div>
@@ -214,56 +214,56 @@ export const AddEventPage: React.FC = () => {
 
           {/* Card 2: Schedule & Location */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-            <span className="block text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-2">
+            <span className="block text-xs font-medium text-slate-800 border-b border-slate-100 pb-2">
               Date & Location Details
             </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-bold text-slate-700">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-medium text-slate-700">
               <div>
-                <label className="block mb-1.5 font-bold text-slate-800">Start Date *</label>
+                <label className="block mb-1.5 font-medium text-slate-800">Start Date *</label>
                 <input
                   type="date"
                   required
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8]"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#006666]"
                 />
               </div>
               <div>
-                <label className="block mb-1.5 font-bold text-slate-800">Start Time *</label>
+                <label className="block mb-1.5 font-medium text-slate-800">Start Time *</label>
                 <input
                   type="text"
                   placeholder="e.g. 09:00 AM"
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8]"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#006666]"
                 />
               </div>
               <div>
-                <label className="block mb-1.5 font-bold text-slate-800">End Date</label>
+                <label className="block mb-1.5 font-medium text-slate-800">End Date</label>
                 <input
                   type="date"
                   value={endDate}
                   min={startDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8]"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#006666]"
                 />
               </div>
               <div>
-                <label className="block mb-1.5 font-bold text-slate-800">End Time</label>
+                <label className="block mb-1.5 font-medium text-slate-800">End Time</label>
                 <input
                   type="text"
                   placeholder="e.g. 05:00 PM"
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8]"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#006666]"
                 />
               </div>
             </div>
 
-            <div className="space-y-3 pt-2 text-xs font-bold text-slate-700">
+            <div className="space-y-3 pt-2 text-xs font-medium text-slate-700">
               <div>
-                <label className="block mb-1.5 font-bold text-slate-800">Location Type</label>
+                <label className="block mb-1.5 font-medium text-slate-800">Location Type</label>
                 <div className="flex gap-4">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
@@ -271,7 +271,7 @@ export const AddEventPage: React.FC = () => {
                       name="locType"
                       checked={locationType === 'in-person'}
                       onChange={() => setLocationType('in-person')}
-                      className="text-[#0473b8]"
+                      className="text-[#006666]"
                     />
                     <span>In-Person Physical Venue</span>
                   </label>
@@ -281,7 +281,7 @@ export const AddEventPage: React.FC = () => {
                       name="locType"
                       checked={locationType === 'online'}
                       onChange={() => setLocationType('online')}
-                      className="text-[#0473b8]"
+                      className="text-[#006666]"
                     />
                     <span>Virtual / Online Meeting</span>
                   </label>
@@ -290,24 +290,24 @@ export const AddEventPage: React.FC = () => {
 
               {locationType === 'in-person' ? (
                 <div>
-                  <label className="block mb-1.5 font-bold text-slate-800">Venue / Conference Room</label>
+                  <label className="block mb-1.5 font-medium text-slate-800">Venue / Conference Room</label>
                   <input
                     type="text"
                     placeholder="e.g. Boardroom A (5th Floor)"
                     value={venue}
                     onChange={(e) => setVenue(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8]"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#006666]"
                   />
                 </div>
               ) : (
                 <div>
-                  <label className="block mb-1.5 font-bold text-slate-800">Video Call Link</label>
+                  <label className="block mb-1.5 font-medium text-slate-800">Video Call Link</label>
                   <input
                     type="text"
                     placeholder="e.g. https://meet.google.com/abc-xyz-123"
                     value={venue}
                     onChange={(e) => setVenue(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8]"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#006666]"
                   />
                 </div>
               )}
@@ -316,7 +316,7 @@ export const AddEventPage: React.FC = () => {
 
           {/* Card 3: Checklist & Operational Tasks */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-            <span className="block text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-2">
+            <span className="block text-xs font-medium text-slate-800 border-b border-slate-100 pb-2">
               Action Items & Checklist
             </span>
 
@@ -326,12 +326,12 @@ export const AddEventPage: React.FC = () => {
                 placeholder="Add task / checklist item..."
                 value={newChecklistText}
                 onChange={(e) => setNewChecklistText(e.target.value)}
-                className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#0473b8]"
+                className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#006666]"
               />
               <button
                 type="button"
                 onClick={handleAddChecklist}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg cursor-pointer transition"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium rounded-lg cursor-pointer transition"
               >
                 Add Item
               </button>
@@ -361,29 +361,29 @@ export const AddEventPage: React.FC = () => {
         <div className="lg:col-span-4 space-y-6">
           {/* Card: Budget & Organizer */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-            <span className="block text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-2">
+            <span className="block text-xs font-medium text-slate-800 border-b border-slate-100 pb-2">
               Settings & Budget
             </span>
 
             <div className="space-y-3.5 text-xs font-semibold text-slate-700">
               <div>
-                <label className="block mb-1.5 font-bold text-slate-800">Event Organizer</label>
+                <label className="block mb-1.5 font-medium text-slate-800">Event Organizer</label>
                 <input
                   type="text"
                   value={organizer}
                   onChange={(e) => setOrganizer(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8]"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#006666]"
                 />
               </div>
 
               <div>
-                <label className="block mb-1.5 font-bold text-slate-800">Allocated Budget ($)</label>
+                <label className="block mb-1.5 font-medium text-slate-800">Allocated Budget ($)</label>
                 <input
                   type="number"
                   min="0"
                   value={allocatedBudget}
                   onChange={(e) => setAllocatedBudget(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8] font-mono"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 outline-none focus:border-[#006666] font-mono"
                 />
               </div>
 
@@ -393,7 +393,7 @@ export const AddEventPage: React.FC = () => {
                     type="checkbox"
                     checked={sendReminder}
                     onChange={(e) => setSendReminder(e.target.checked)}
-                    className="text-[#0473b8] rounded"
+                    className="text-[#006666] rounded"
                   />
                   <span>Send Calendar Reminders (24h before)</span>
                 </label>
@@ -402,7 +402,7 @@ export const AddEventPage: React.FC = () => {
                     type="checkbox"
                     checked={syncCalendar}
                     onChange={(e) => setSyncCalendar(e.target.checked)}
-                    className="text-[#0473b8] rounded"
+                    className="text-[#006666] rounded"
                   />
                   <span>Sync with Outlook / Google Calendar</span>
                 </label>
@@ -411,7 +411,7 @@ export const AddEventPage: React.FC = () => {
                     type="checkbox"
                     checked={emailNotifications}
                     onChange={(e) => setEmailNotifications(e.target.checked)}
-                    className="text-[#0473b8] rounded"
+                    className="text-[#006666] rounded"
                   />
                   <span>Notify Registered Attendees via Email</span>
                 </label>
@@ -424,7 +424,7 @@ export const AddEventPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3 bg-[#0473b8] hover:bg-[#03629e] text-white font-extrabold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full py-3 bg-[#006666] hover:bg-[#004848] text-white font-semibold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
               <span>{isSubmitting ? 'Scheduling Event...' : 'Create & Schedule Event'}</span>
@@ -432,7 +432,7 @@ export const AddEventPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/events/all')}
-              className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer transition"
+              className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-xl cursor-pointer transition"
             >
               Cancel
             </button>

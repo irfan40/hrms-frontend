@@ -1,21 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CompanyEvent } from '../../types';
 import eventService from '../../services/eventService';
-import Loader from '../../components/common/Loader';
-import EmptyState from '../../components/common/EmptyState';
-import { 
-  Plus, 
-  Search, 
-  Calendar, 
-  Clock, 
-  MapPin, 
-  User, 
-  CheckSquare, 
-  ListTodo,
-  Settings,
-  Sparkles
-} from 'lucide-react';
-import Modal from '../../components/common/Modal';
+import { Calendar, MapPin, User, ListTodo } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 
 export const EventsPage: React.FC = () => {
@@ -37,7 +23,7 @@ export const EventsPage: React.FC = () => {
   const [endTime, setEndTime] = useState('05:00 PM');
   const [location, setLocation] = useState('In-Person');
   const [venue, setVenue] = useState('');
-  const [participants, setParticipants] = useState('Sarah Johnson, Amal Benny');
+  const [participants, setParticipants] = useState('');
 
   const loadEvents = async () => {
     setIsLoading(true);
@@ -68,16 +54,14 @@ export const EventsPage: React.FC = () => {
         startTime,
         endTime,
         location,
-        venue: venue || 'Conference Room A',
+        venue,
         status: 'Upcoming' as any,
-        participants: participants.split(',').map(p => p.trim()),
-        tasks: [
-          { id: 'T1', name: 'Coordinate schedule logistics', assignee: 'Sarah Johnson', dueDate: startDate, status: 'Not Started' } as any
-        ]
+        participants: participants.split(',').map(p => p.trim()).filter(Boolean),
+        tasks: []
       });
 
       await loadEvents();
-      toast.success("Company Event created successfully!");
+      toast.success("Company Event created successfully");
       setTitle('');
       setDesc('');
       setStartDate('');
@@ -112,7 +96,7 @@ export const EventsPage: React.FC = () => {
       {/* Title */}
       <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 m-0">Events & Orientation</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-slate-900 m-0">Events & Orientation</h1>
           <p className="text-sm text-slate-500 mt-1">Organize training sessions, holidays, corporate orientation bootcamps and team sync schedules.</p>
         </div>
 
@@ -122,9 +106,9 @@ export const EventsPage: React.FC = () => {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2.5 text-xs font-bold border-b-2 uppercase tracking-wider transition-all -mb-[2px] ${
+              className={`px-4 py-2.5 text-xs font-medium border-b-2 transition-colors -mb-[2px] ${
                 activeTab === tab 
-                  ? 'border-[var(--primary-color)] text-[var(--primary-color)] font-extrabold'
+                  ? 'border-[var(--primary-color)] text-[var(--primary-color)] font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300'
               }`}
             >
@@ -139,7 +123,7 @@ export const EventsPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
           {/* List of Events Cards (Left) */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-sm font-bold text-slate-900">Active Orientation & Events</h3>
+            <h3 className="text-sm font-medium text-slate-900">Active Orientation & Events</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {events.map(evt => {
                 const totalTasks = (evt.tasks || []).length;
@@ -147,22 +131,22 @@ export const EventsPage: React.FC = () => {
                 return (
                   <div key={evt.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3 hover:border-slate-300 transition-colors">
                     <div className="flex justify-between items-start">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${
                         evt.status === 'In Progress' ? 'bg-blue-50 text-blue-700 border-blue-100' :
                         evt.status === 'Planning' ? 'bg-amber-50 text-amber-700 border-amber-100' :
                         'bg-purple-50 text-purple-700 border-purple-100'
                       }`}>
                         {evt.status}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-semibold">{evt.type}</span>
+                      <span className="text-[11px] text-slate-400 font-semibold">{evt.type}</span>
                     </div>
 
                     <div>
-                      <h4 className="font-bold text-slate-900 text-sm">{evt.title}</h4>
+                      <h4 className="font-medium text-slate-900 text-sm">{evt.title}</h4>
                       <p className="text-xs text-slate-500 mt-1 line-clamp-2">{evt.description}</p>
                     </div>
 
-                    <div className="space-y-2 text-xs text-slate-655 border-t border-slate-50 pt-2">
+                    <div className="space-y-2 text-xs text-slate-600 border-t border-slate-50 pt-2">
                       <div className="flex items-center gap-1.5">
                         <Calendar className="h-3.5 w-3.5 text-slate-400" />
                         <span>{evt.startDate} ({evt.startTime} - {evt.endTime})</span>
@@ -179,7 +163,7 @@ export const EventsPage: React.FC = () => {
 
                     {totalTasks > 0 && (
                       <div className="space-y-1 pt-2">
-                        <div className="flex justify-between text-[10px] font-bold text-slate-500">
+                        <div className="flex justify-between text-[11px] font-medium text-slate-500">
                           <span>Tasks Progress</span>
                           <span>{completedTasks}/{totalTasks} Task</span>
                         </div>
@@ -196,7 +180,7 @@ export const EventsPage: React.FC = () => {
 
           {/* Tasks checklist panel (Right) */}
           <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <h3 className="text-sm font-medium text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
               <ListTodo className="h-4.5 w-4.5 text-[var(--primary-color)]" />
               <span>Events Task Overview</span>
             </h3>
@@ -208,12 +192,12 @@ export const EventsPage: React.FC = () => {
                     type="checkbox"
                     checked={task.status === 'Completed'}
                     onChange={() => handleToggleTaskStatus(task.eventId, task.id)}
-                    className="rounded border-slate-350 text-[var(--primary-color)] mt-0.5 shrink-0"
+                    className="rounded border-slate-300 text-[var(--primary-color)] mt-0.5 shrink-0"
                   />
                   <div>
                     <h4 className={`font-semibold text-slate-800 ${task.status === 'Completed' ? 'line-through text-slate-400' : ''}`}>{task.name}</h4>
-                    <p className="text-[10px] text-slate-400 mt-0.5">Event: {task.eventTitle} · Due: {task.dueDate}</p>
-                    <p className="text-[9px] font-medium text-slate-500 mt-1">Assignee: {task.assignee}</p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">Event: {task.eventTitle} · Due: {task.dueDate}</p>
+                    <p className="text-[11px] font-medium text-slate-500 mt-1">Assignee: {task.assignee}</p>
                   </div>
                 </div>
               ))}
@@ -224,7 +208,7 @@ export const EventsPage: React.FC = () => {
 
       {activeTab === 'add' && (
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm max-w-2xl space-y-4 animate-fade-in">
-          <h3 className="text-base font-bold text-slate-900">Add Events</h3>
+          <h3 className="text-base font-medium text-slate-900">Add Events</h3>
           
           <form onSubmit={handleCreateEvent} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -323,7 +307,7 @@ export const EventsPage: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-700 block mb-1">Participants (Comma separated)</label>
                 <input 
                   type="text" 
-                  placeholder="e.g. Sarah Johnson, Amal Benny, Lisa Anderson"
+                  placeholder="Names, separated by commas"
                   value={participants}
                   onChange={(e) => setParticipants(e.target.value)}
                   className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 text-sm focus:border-[var(--primary-color)] outline-none"
@@ -343,8 +327,8 @@ export const EventsPage: React.FC = () => {
             </div>
 
             <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
-              <button type="button" onClick={() => setActiveTab('all')} className="px-4 py-2 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-50">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-[var(--primary-color)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold rounded-lg shadow-sm">Create Event</button>
+              <button type="button" onClick={() => setActiveTab('all')} className="px-4 py-2 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg hover:bg-slate-50">Cancel</button>
+              <button type="submit" className="px-4 py-2 bg-[var(--primary-color)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium rounded-lg shadow-sm">Create Event</button>
             </div>
           </form>
         </div>
@@ -355,8 +339,8 @@ export const EventsPage: React.FC = () => {
           {/* Calendar Grid */}
           <div className="md:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="text-base font-bold text-slate-900">July 2025</h3>
-              <div className="flex gap-1.5 text-xs font-bold text-slate-500">
+              <h3 className="text-base font-medium text-slate-900">July 2025</h3>
+              <div className="flex gap-1.5 text-xs font-medium text-slate-500">
                 <button className="px-2.5 py-1 border border-slate-200 rounded hover:bg-slate-50 bg-white">Month</button>
                 <button className="px-2.5 py-1 border border-slate-200 rounded hover:bg-slate-50 bg-white">Week</button>
                 <button className="px-2.5 py-1 border border-slate-200 rounded hover:bg-slate-50 bg-white">Day</button>
@@ -365,7 +349,7 @@ export const EventsPage: React.FC = () => {
             
             <div className="grid grid-cols-7 gap-px bg-slate-200 rounded overflow-hidden">
               {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => (
-                <div key={d} className="bg-slate-50 p-2 text-center text-xs font-bold text-slate-500 uppercase">{d}</div>
+                <div key={d} className="bg-slate-50 p-2 text-center text-xs font-medium text-slate-500">{d}</div>
               ))}
               {/* Dummy July 2025 calendar squares */}
               {Array.from({ length: 31 }).map((_, i) => {
@@ -385,24 +369,24 @@ export const EventsPage: React.FC = () => {
 
           {/* Upcoming list */}
           <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">This Week</h3>
+            <h3 className="text-sm font-medium text-slate-900 border-b border-slate-100 pb-3">This Week</h3>
             <div className="space-y-3">
               <div className="p-3 border border-slate-100 rounded-lg text-xs space-y-1.5">
-                <div className="flex justify-between font-bold">
+                <div className="flex justify-between font-medium">
                   <span className="text-slate-800">Team Meeting</span>
-                  <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 font-bold text-[9px] uppercase">Confirmed</span>
+                  <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 font-medium text-[11px]">Confirmed</span>
                 </div>
-                <div className="text-[10px] text-slate-400 flex justify-between">
+                <div className="text-[11px] text-slate-400 flex justify-between">
                   <span>10:00 AM</span>
                   <span>July 25</span>
                 </div>
               </div>
               <div className="p-3 border border-slate-100 rounded-lg text-xs space-y-1.5">
-                <div className="flex justify-between font-bold">
+                <div className="flex justify-between font-medium">
                   <span className="text-slate-800">Next.js Interview</span>
-                  <span className="text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100 font-bold text-[9px] uppercase">Pending</span>
+                  <span className="text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100 font-medium text-[11px]">Pending</span>
                 </div>
-                <div className="text-[10px] text-slate-400 flex justify-between">
+                <div className="text-[11px] text-slate-400 flex justify-between">
                   <span>02:30 PM</span>
                   <span>July 27</span>
                 </div>

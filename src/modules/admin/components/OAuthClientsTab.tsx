@@ -120,7 +120,7 @@ export const OAuthClientsTab: React.FC = () => {
 
       await adminService.updateConfiguration({ oauthClients: updatedList });
       setOauthClients(updatedList);
-      toast.success(editingClient ? "OAuth client updated!" : "OAuth client registered!");
+      toast.success(editingClient ? "OAuth client updated" : "OAuth client registered");
       setModalOpen(false);
     } catch (err: any) {
       toast.error(err.message || "Failed to save OAuth client");
@@ -146,15 +146,15 @@ export const OAuthClientsTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Register OAuth Client List</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Register OAuth Client List</h2>
 
       <div className="bg-slate-100 border border-slate-200 rounded-xl p-5 space-y-3">
         <div className="flex justify-between items-center pb-1">
-          <span className="text-[10px] font-bold text-slate-500">({oauthClients.length}) Records Found</span>
+          <span className="text-[11px] font-medium text-slate-500">({oauthClients.length}) Records Found</span>
           <button
             type="button"
             onClick={openAddModal}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-[10px] font-bold rounded-md shadow-xs transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-[11px] font-medium rounded-md shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="h-3 w-3" />
             <span>Add</span>
@@ -162,7 +162,7 @@ export const OAuthClientsTab: React.FC = () => {
         </div>
 
         {/* Column Headers */}
-        <div className="grid grid-cols-4 px-4 py-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+        <div className="grid grid-cols-4 px-4 py-1 text-[11px] font-semibold text-slate-500">
           <span>Name</span>
           <span>Redirect URI</span>
           <span>Status</span>
@@ -175,7 +175,7 @@ export const OAuthClientsTab: React.FC = () => {
             Loading OAuth clients...
           </div>
         ) : oauthClients.length === 0 ? (
-          <div className="bg-white rounded-lg border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">
+          <div className="bg-white rounded-lg border border-slate-200 p-8 text-center text-xs font-medium text-slate-400">
             No OAuth clients registered yet. Click "+ Add" to create one.
           </div>
         ) : (
@@ -183,19 +183,19 @@ export const OAuthClientsTab: React.FC = () => {
             {oauthClients.map(c => (
               <div
                 key={c.id}
-                className="grid grid-cols-4 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-bold text-slate-800"
+                className="grid grid-cols-4 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm text-xs font-medium text-slate-800"
               >
                 <div>
                   <div className="text-slate-900">{c.name}</div>
                   {c.clientId && (
-                    <div className="text-[10px] text-slate-400 font-normal font-mono truncate">
+                    <div className="text-[11px] text-slate-400 font-normal font-mono truncate">
                       ID: {c.clientId}
                     </div>
                   )}
                 </div>
                 <span className="text-slate-500 font-semibold truncate pr-4">{c.redirectUri}</span>
                 <div>
-                  <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  <span className={`inline-flex px-2 py-0.5 rounded-sm text-[11px] font-semibold ${
                     c.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'
                   }`}>
                     {c.status}
@@ -233,8 +233,8 @@ export const OAuthClientsTab: React.FC = () => {
           <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-scale-up">
             <div className="flex justify-between items-center pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Key className="w-4 h-4 text-[#0473b8]" />
-                <h3 className="text-sm font-bold text-slate-900 m-0">
+                <Key className="w-4 h-4 text-[#006666]" />
+                <h3 className="text-sm font-medium text-slate-900 m-0">
                   {editingClient ? "Edit OAuth Client" : "Register New OAuth Client"}
                 </h3>
               </div>
@@ -247,7 +247,7 @@ export const OAuthClientsTab: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSaveModal} className="space-y-3.5 text-xs font-bold text-slate-700">
+            <form onSubmit={handleSaveModal} className="space-y-3.5 text-xs font-medium text-slate-700">
               <div>
                 <label className="block mb-1">Client Name <span className="text-rose-500">*</span></label>
                 <input
@@ -330,14 +330,14 @@ export const OAuthClientsTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 font-bold"
+                  className="px-4 py-2 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white font-bold rounded-lg shadow-sm disabled:opacity-50"
+                  className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white font-medium rounded-lg shadow-sm disabled:opacity-50"
                 >
                   {saving ? "Saving..." : editingClient ? "Update Client" : "Register Client"}
                 </button>

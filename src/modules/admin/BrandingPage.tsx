@@ -41,8 +41,8 @@ export const BrandingPage: React.FC = () => {
         gradient2,
         socialMediaToggled,
       });
-      toast.success('Corporate Branding updated & persisted successfully!');
-    } catch (err) {
+      toast.success('Corporate Branding updated & persisted successfully');
+    } catch {
       toast.error('Failed to update corporate branding.');
     }
   };
@@ -71,13 +71,13 @@ export const BrandingPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Corporate Branding</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Corporate Branding</h2>
 
       {/* Main Form container card */}
       <form onSubmit={handleSave} className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
         
         {/* Colors Inputs Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-700">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
           
           {/* Column 1 */}
           <div className="space-y-4">
@@ -199,13 +199,13 @@ export const BrandingPage: React.FC = () => {
           <button 
             type="button"
             onClick={handleReset}
-            className="px-6 py-2.5 border border-slate-300 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-50 transition-all cursor-pointer"
+            className="px-6 py-2.5 border border-slate-300 text-slate-700 text-xs font-medium rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
           >
             Reset
           </button>
           <button 
             type="submit"
-            className="px-6 py-2.5 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+            className="px-6 py-2.5 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
           >
             Save Changes
           </button>

@@ -96,8 +96,8 @@ export const EmployeeConfigPage: React.FC = () => {
         getFamilyDetails: optionalFields.family,
         getEducationDetails: optionalFields.education,
       });
-      toast.success('Optional fields settings saved successfully!');
-    } catch (err) {
+      toast.success('Optional fields settings saved successfully');
+    } catch {
       toast.error('Failed to save optional fields');
     }
   };
@@ -118,7 +118,7 @@ export const EmployeeConfigPage: React.FC = () => {
         setCustomFields([...customFields, fieldItem]);
       }
       toast.success('Custom field added');
-    } catch (err) {
+    } catch {
       toast.error('Failed to add custom field');
     }
   };
@@ -128,7 +128,7 @@ export const EmployeeConfigPage: React.FC = () => {
       await employeeConfigService.deleteCustomField(nameOrId);
       setCustomFields(customFields.filter(item => (item.id || item.name) !== nameOrId && item.name !== nameOrId));
       toast.success('Custom field removed');
-    } catch (err) {
+    } catch {
       toast.error('Failed to delete custom field');
     }
   };
@@ -144,7 +144,7 @@ export const EmployeeConfigPage: React.FC = () => {
         setReportingMethods([...reportingMethods, { name: name.trim() }]);
       }
       toast.success('Reporting method added');
-    } catch (err) {
+    } catch {
       toast.error('Failed to add reporting method');
     }
   };
@@ -154,7 +154,7 @@ export const EmployeeConfigPage: React.FC = () => {
       await employeeConfigService.deleteReportingMethod(nameOrId);
       setReportingMethods(reportingMethods.filter(item => (item.id || item.name) !== nameOrId && item.name !== nameOrId));
       toast.success('Reporting method removed');
-    } catch (err) {
+    } catch {
       toast.error('Failed to delete reporting method');
     }
   };
@@ -170,7 +170,7 @@ export const EmployeeConfigPage: React.FC = () => {
         setTerminationReasons([...terminationReasons, { name: name.trim() }]);
       }
       toast.success('Termination reason added');
-    } catch (err) {
+    } catch {
       toast.error('Failed to add termination reason');
     }
   };
@@ -180,7 +180,7 @@ export const EmployeeConfigPage: React.FC = () => {
       await employeeConfigService.deleteTerminationReason(nameOrId);
       setTerminationReasons(terminationReasons.filter(item => (item.id || item.name) !== nameOrId && item.name !== nameOrId));
       toast.success('Termination reason removed');
-    } catch (err) {
+    } catch {
       toast.error('Failed to delete termination reason');
     }
   };
@@ -199,9 +199,9 @@ export const EmployeeConfigPage: React.FC = () => {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer select-none ${
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer select-none ${
               activeTab === tab.id 
-                ? 'bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white font-extrabold border-transparent shadow-sm'
+                ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
@@ -220,9 +220,9 @@ export const EmployeeConfigPage: React.FC = () => {
           {/* 1. Optional Fields Panel */}
           {activeTab === 'optional' && (
             <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm max-w-2xl space-y-6">
-              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">Optional Fields</h3>
+              <h3 className="text-sm font-medium text-slate-900 border-b border-slate-100 pb-3">Optional Fields</h3>
               
-              <div className="space-y-5 text-xs font-bold text-slate-700">
+              <div className="space-y-5 text-xs font-medium text-slate-700">
                 <div className="flex items-center justify-between">
                   <span>Show Nickname</span>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -232,7 +232,7 @@ export const EmployeeConfigPage: React.FC = () => {
                       onChange={(e) => setOptionalFields({...optionalFields, nickname: e.target.checked})}
                       className="sr-only peer" 
                     />
-                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-350 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#004848]"></div>
+                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-colors peer-checked:bg-[#004848]"></div>
                   </label>
                 </div>
 
@@ -245,7 +245,7 @@ export const EmployeeConfigPage: React.FC = () => {
                       onChange={(e) => setOptionalFields({...optionalFields, smoker: e.target.checked})}
                       className="sr-only peer" 
                     />
-                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-350 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#004848]"></div>
+                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-colors peer-checked:bg-[#004848]"></div>
                   </label>
                 </div>
 
@@ -258,7 +258,7 @@ export const EmployeeConfigPage: React.FC = () => {
                       onChange={(e) => setOptionalFields({...optionalFields, family: e.target.checked})}
                       className="sr-only peer" 
                     />
-                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-350 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#004848]"></div>
+                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-colors peer-checked:bg-[#004848]"></div>
                   </label>
                 </div>
 
@@ -271,7 +271,7 @@ export const EmployeeConfigPage: React.FC = () => {
                       onChange={(e) => setOptionalFields({...optionalFields, education: e.target.checked})}
                       className="sr-only peer" 
                     />
-                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-350 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#004848]"></div>
+                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-colors peer-checked:bg-[#004848]"></div>
                   </label>
                 </div>
               </div>
@@ -292,16 +292,16 @@ export const EmployeeConfigPage: React.FC = () => {
           {/* 2. Custom Fields Panel */}
           {activeTab === 'custom' && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-slate-900">Custom Fields</h3>
+              <h3 className="text-sm font-medium text-slate-900">Custom Fields</h3>
 
-              <div className="bg-[#e9eff4]/65 border border-slate-250 p-6 rounded-xl space-y-4 shadow-sm max-w-4xl">
+              <div className="bg-[#e9eff4]/65 border border-slate-200 p-6 rounded-xl space-y-4 shadow-sm max-w-4xl">
                 <div className="flex justify-between items-center pb-2.5">
-                  <span className="text-[11px] font-bold text-slate-700">({customFields.length}) Records Found</span>
+                  <span className="text-[11px] font-medium text-slate-700">({customFields.length}) Records Found</span>
                   <div className="flex items-center gap-4">
-                    <span className="text-[11px] font-bold text-slate-500">Remaining number of custom fields: {Math.max(0, 10 - customFields.length)}</span>
+                    <span className="text-[11px] font-medium text-slate-500">Remaining number of custom fields: {Math.max(0, 10 - customFields.length)}</span>
                     <button 
                       onClick={handleAddCustomField}
-                      className="flex items-center gap-1 px-4 py-1.5 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded shadow-sm cursor-pointer"
+                      className="flex items-center gap-1 px-4 py-1.5 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded shadow-sm cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Add</span>
@@ -309,7 +309,7 @@ export const EmployeeConfigPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 px-4 py-1.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                <div className="grid grid-cols-4 px-4 py-1.5 text-[11px] font-semibold text-slate-400">
                   <span>Custom Field Name</span>
                   <span>Screen</span>
                   <span>Field Type</span>
@@ -320,7 +320,7 @@ export const EmployeeConfigPage: React.FC = () => {
                   {customFields.map((f) => (
                     <div 
                       key={`${f.name}-${f.screen}`} 
-                      className="grid grid-cols-4 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm hover:border-slate-300 transition-all text-xs font-bold text-slate-850"
+                      className="grid grid-cols-4 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm hover:border-slate-300 transition-colors text-xs font-medium text-slate-850"
                     >
                       <span>{f.name}</span>
                       <span className="text-slate-500 font-semibold">{f.screen}</span>
@@ -349,10 +349,10 @@ export const EmployeeConfigPage: React.FC = () => {
           {/* 3. Data Import Panel */}
           {activeTab === 'import' && (
             <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6 max-w-3xl">
-              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">Data Import</h3>
+              <h3 className="text-sm font-medium text-slate-900 border-b border-slate-100 pb-3">Data Import</h3>
 
               <div className="bg-slate-100 border border-slate-200 p-4 rounded-xl space-y-3 text-xs text-slate-600">
-                <h4 className="font-bold text-slate-800 text-xs">Note:</h4>
+                <h4 className="font-medium text-slate-800 text-xs">Note:</h4>
                 <ul className="list-disc pl-5 space-y-1.5 leading-relaxed">
                   <li>Column order should not be changed</li>
                   <li>First Name and Last Name are compulsory</li>
@@ -360,16 +360,16 @@ export const EmployeeConfigPage: React.FC = () => {
                   <li>If gender is specified, value should be either Male or Female</li>
                   <li>Each import file should be configured for 100 records or less</li>
                   <li>Multiple import files may be required</li>
-                  <li>Sample CSV file : <a href="#" onClick={(e) => { e.preventDefault(); toast.info("Downloading sample"); }} className="text-blue-600 font-bold hover:underline">Download</a></li>
+                  <li>Sample CSV file : <a href="#" onClick={(e) => { e.preventDefault(); toast.info("Downloading sample"); }} className="text-blue-600 font-medium hover:underline">Download</a></li>
                 </ul>
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-700 block">Select File</label>
+                <label className="text-xs font-medium text-slate-700 block">Select File</label>
                 <div className="flex border border-slate-200 rounded-lg overflow-hidden max-w-md">
                   <button 
-                    onClick={() => toast.info("Open file system")}
-                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded border border-slate-200 cursor-pointer"
+                    onClick={() => toast.info("Open file system is not available yet")}
+                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded border border-slate-200 cursor-pointer"
                   >
                     Browse
                   </button>
@@ -390,8 +390,8 @@ export const EmployeeConfigPage: React.FC = () => {
                       await employeeConfigService.importData([
                         { firstName: 'Imported', lastName: 'Employee', employeeId: `EMP${Date.now().toString().slice(-4)}` }
                       ]);
-                      toast.success("Employee data import batch executed successfully!");
-                    } catch (e) {
+                      toast.success("Employee data import batch executed successfully");
+                    } catch {
                       toast.error("Import error");
                     }
                   }}
@@ -405,21 +405,21 @@ export const EmployeeConfigPage: React.FC = () => {
           {/* 4. Reporting Methods Panel */}
           {activeTab === 'reporting' && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-slate-900">Reporting Methods</h3>
+              <h3 className="text-sm font-medium text-slate-900">Reporting Methods</h3>
 
-              <div className="bg-[#e9eff4]/65 border border-slate-250 p-6 rounded-xl space-y-4 shadow-sm max-w-4xl">
+              <div className="bg-[#e9eff4]/65 border border-slate-200 p-6 rounded-xl space-y-4 shadow-sm max-w-4xl">
                 <div className="flex justify-between items-center pb-2.5">
-                  <span className="text-[11px] font-bold text-slate-700">({reportingMethods.length}) Records Found</span>
+                  <span className="text-[11px] font-medium text-slate-700">({reportingMethods.length}) Records Found</span>
                   <button 
                     onClick={handleAddReportingMethod}
-                    className="flex items-center gap-1 px-4 py-1.5 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded shadow-sm cursor-pointer"
+                    className="flex items-center gap-1 px-4 py-1.5 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded shadow-sm cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add</span>
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 px-4 py-1.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                <div className="grid grid-cols-2 px-4 py-1.5 text-[11px] font-semibold text-slate-400">
                   <span>Name</span>
                   <span className="text-right">Actions</span>
                 </div>
@@ -428,7 +428,7 @@ export const EmployeeConfigPage: React.FC = () => {
                   {reportingMethods.map((m) => (
                     <div 
                       key={m.id || m.name} 
-                      className="grid grid-cols-2 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm hover:border-slate-300 transition-all text-xs font-bold text-slate-850"
+                      className="grid grid-cols-2 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm hover:border-slate-300 transition-colors text-xs font-medium text-slate-850"
                     >
                       <span>{m.name}</span>
                       <div className="flex justify-end gap-1.5">
@@ -455,21 +455,21 @@ export const EmployeeConfigPage: React.FC = () => {
           {/* 5. Termination Reasons Panel */}
           {activeTab === 'termination' && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-slate-900">Termination Reasons</h3>
+              <h3 className="text-sm font-medium text-slate-900">Termination Reasons</h3>
 
-              <div className="bg-[#e9eff4]/65 border border-slate-250 p-6 rounded-xl space-y-4 shadow-sm max-w-4xl">
+              <div className="bg-[#e9eff4]/65 border border-slate-200 p-6 rounded-xl space-y-4 shadow-sm max-w-4xl">
                 <div className="flex justify-between items-center pb-2.5">
-                  <span className="text-[11px] font-bold text-slate-700">({terminationReasons.length}) Records Found</span>
+                  <span className="text-[11px] font-medium text-slate-700">({terminationReasons.length}) Records Found</span>
                   <button 
                     onClick={handleAddTerminationReason}
-                    className="flex items-center gap-1 px-4 py-1.5 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded shadow-sm cursor-pointer"
+                    className="flex items-center gap-1 px-4 py-1.5 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded shadow-sm cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add</span>
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 px-4 py-1.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                <div className="grid grid-cols-2 px-4 py-1.5 text-[11px] font-semibold text-slate-400">
                   <span>Name</span>
                   <span className="text-right">Actions</span>
                 </div>
@@ -478,7 +478,7 @@ export const EmployeeConfigPage: React.FC = () => {
                   {terminationReasons.map((tr) => (
                     <div 
                       key={tr.id || tr.name} 
-                      className="grid grid-cols-2 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm hover:border-slate-300 transition-all text-xs font-bold text-slate-850"
+                      className="grid grid-cols-2 items-center bg-white border border-slate-200 rounded-lg py-2.5 px-4 shadow-sm hover:border-slate-300 transition-colors text-xs font-medium text-slate-850"
                     >
                       <span>{tr.name}</span>
                       <div className="flex justify-end gap-1.5">

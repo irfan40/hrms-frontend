@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Search, Check, X, ChevronLeft, ChevronRight, RefreshCw, Eye, FileText, User } from 'lucide-react';
+import { Plus, Search, Check, X, ChevronLeft, ChevronRight, RefreshCw, Eye, User } from 'lucide-react';
 import { financeRequestService, getEmployees } from '../../services/payrollService';
 import { PayrollFinanceRequest, EmployeeReference } from '../../types/payroll';
 import Loader from '../../components/common/Loader';
@@ -8,6 +8,7 @@ import Badge from '../../components/common/Badge';
 import Modal from '../../components/common/Modal';
 import { useToast } from '../../hooks/useToast';
 import PayrollAIFloat from './PayrollAIFloat';
+import { useDepartmentNames } from '../../hooks/useLookupOptions';
 
 const REQUEST_TYPES = [
   'Salary Advance',
@@ -18,7 +19,6 @@ const REQUEST_TYPES = [
   'Education Allowance',
 ];
 
-const DEPARTMENTS = ['All', 'Marketing', 'Engineering', 'Sales', 'HR', 'Operations', 'Finance', 'Product'];
 const STATUSES = ['All', 'Pending', 'Approved', 'Rejected'];
 const PAGE_SIZE = 10;
 
@@ -41,6 +41,7 @@ const initialForm: NewRequestForm = {
 };
 
 export const EmployeeFinanceRequestsPage: React.FC = () => {
+  const DEPARTMENTS = ['All', ...useDepartmentNames()];
   const toast = useToast();
   const [items, setItems] = useState<PayrollFinanceRequest[]>([]);
   const [total, setTotal] = useState(0);
@@ -131,7 +132,7 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
         amount: Number(form.amount),
         description: form.description || undefined,
       });
-      toast.success('Finance request submitted successfully!');
+      toast.success('Finance request submitted successfully');
       setShowModal(false);
       setForm(initialForm);
       setSelectedEmpId('');
@@ -175,7 +176,7 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 m-0">Employee Finance Requests</h1>
+          <h1 className="text-xl font-medium text-slate-900 m-0">Employee Finance Requests</h1>
           <p className="text-xs text-slate-500 mt-1">Review, approve or reject employee finance and salary advance requests.</p>
         </div>
         <button
@@ -185,7 +186,7 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
             setFormErrors({});
             setShowModal(true);
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white text-xs font-bold rounded-lg shadow-sm hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+          className="flex items-center gap-2 px-4 py-2 bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm hover:opacity-90 transition-opacity cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" />
           New Request
@@ -228,13 +229,13 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
         {isLoading ? (
           <div className="p-8"><Loader /></div>
         ) : error ? (
-          <EmptyState title="Failed to load" description={error} action={<button onClick={load} className="text-xs font-bold text-[#004848] underline cursor-pointer">Retry</button>} />
+          <EmptyState title="Failed to load" description={error} action={<button onClick={load} className="text-xs font-medium text-[#004848] underline cursor-pointer">Retry</button>} />
         ) : items.length === 0 ? (
           <EmptyState title="No finance requests found" description="Adjust filters or create a new finance request." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm text-slate-700">
-              <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+              <thead className="bg-slate-50 text-xs font-medium text-slate-500 border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-4">Employee</th>
                   <th className="px-6 py-4">Request Type</th>
@@ -250,12 +251,12 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
                   <tr key={req.id} className="hover:bg-slate-50/50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="font-semibold text-slate-800">{req.employeeName}</div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">{req.requestId || req.id}</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">{req.requestId || req.id}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-xs font-medium text-slate-700">{req.requestType}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-500">{req.department}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-500">{req.dateRequested}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-xs font-bold text-slate-800">${req.amount.toLocaleString()}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-xs font-medium text-slate-800">${req.amount.toLocaleString()}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Badge variant={statusBadgeVariant(req.status) as any} size="sm">{req.status}</Badge>
                     </td>
@@ -313,7 +314,7 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
                 <button
                   key={p}
                   onClick={() => setPage(p)}
-                  className={`px-3 py-1 text-xs font-bold border rounded-md transition-colors cursor-pointer ${page === p ? 'bg-[#004848] text-white border-[#004848]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
+                  className={`px-3 py-1 text-xs font-medium border rounded-md transition-colors cursor-pointer ${page === p ? 'bg-[#004848] text-white border-[#004848]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
                 >
                   {p}
                 </button>
@@ -362,7 +363,7 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
                 placeholder="Full name"
                 className={`w-full border rounded-lg p-2.5 text-xs outline-none focus:border-[#004848] ${formErrors.employeeName ? 'border-red-400' : 'border-slate-200'}`}
               />
-              {formErrors.employeeName && <p className="text-[10px] text-red-500 mt-1">{formErrors.employeeName}</p>}
+              {formErrors.employeeName && <p className="text-[11px] text-red-500 mt-1">{formErrors.employeeName}</p>}
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">Employee ID</label>
@@ -407,7 +408,7 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
               min="0"
               className={`w-full border rounded-lg p-2.5 text-xs outline-none focus:border-[#004848] ${formErrors.amount ? 'border-red-400' : 'border-slate-200'}`}
             />
-            {formErrors.amount && <p className="text-[10px] text-red-500 mt-1">{formErrors.amount}</p>}
+            {formErrors.amount && <p className="text-[11px] text-red-500 mt-1">{formErrors.amount}</p>}
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">Description / Purpose</label>
@@ -422,14 +423,14 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
           <div className="flex justify-end gap-3 pt-2">
             <button
               onClick={() => setShowModal(false)}
-              className="px-5 py-2 border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 text-xs cursor-pointer"
+              className="px-5 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 text-xs cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleCreate}
               disabled={isSubmitting}
-              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg text-xs cursor-pointer disabled:opacity-60"
+              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg text-xs cursor-pointer disabled:opacity-60"
             >
               {isSubmitting ? 'Submitting...' : 'Submit Request'}
             </button>
@@ -446,11 +447,11 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
         {reviewRequest && (
           <div className="space-y-4">
             <div className={`p-3 rounded-lg border text-xs ${reviewAction === 'Approved' ? 'bg-emerald-50 border-emerald-100 text-emerald-800' : 'bg-rose-50 border-rose-100 text-rose-800'}`}>
-              <p className="font-bold">
+              <p className="font-medium">
                 {reviewAction === 'Approved' ? 'Confirm Approval' : 'Confirm Rejection'} for {reviewRequest.employeeName}
               </p>
               <p className="mt-1">
-                Amount: <span className="font-bold">${reviewRequest.amount.toLocaleString()}</span> | Type: {reviewRequest.requestType}
+                Amount: <span className="font-medium">${reviewRequest.amount.toLocaleString()}</span> | Type: {reviewRequest.requestType}
               </p>
             </div>
 
@@ -470,14 +471,14 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
             <div className="flex justify-end gap-3 pt-2">
               <button
                 onClick={() => setReviewRequest(null)}
-                className="px-5 py-2 border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 text-xs cursor-pointer"
+                className="px-5 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 text-xs cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleReviewSubmit}
                 disabled={isReviewing}
-                className={`px-6 py-2 text-white font-bold rounded-lg text-xs cursor-pointer disabled:opacity-60 ${reviewAction === 'Approved' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'}`}
+                className={`px-6 py-2 text-white font-medium rounded-lg text-xs cursor-pointer disabled:opacity-60 ${reviewAction === 'Approved' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'}`}
               >
                 {isReviewing ? 'Processing...' : `Confirm ${reviewAction}`}
               </button>
@@ -500,8 +501,8 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
                   <User className="h-5 w-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm">{viewRequest.employeeName}</h4>
-                  <p className="text-[10px] text-slate-400">{viewRequest.requestId || viewRequest.id}</p>
+                  <h4 className="font-medium text-slate-900 text-sm">{viewRequest.employeeName}</h4>
+                  <p className="text-[11px] text-slate-400">{viewRequest.requestId || viewRequest.id}</p>
                 </div>
               </div>
               <Badge variant={statusBadgeVariant(viewRequest.status) as any} size="sm">{viewRequest.status}</Badge>
@@ -522,13 +523,13 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
               </div>
               <div>
                 <span className="text-slate-400 font-medium">Requested Amount</span>
-                <p className="font-extrabold text-slate-900 text-sm">${viewRequest.amount.toLocaleString()}</p>
+                <p className="font-semibold text-slate-900 text-sm">${viewRequest.amount.toLocaleString()}</p>
               </div>
             </div>
 
             {viewRequest.description && (
               <div>
-                <span className="text-slate-500 font-bold block mb-1">Description</span>
+                <span className="text-slate-500 font-medium block mb-1">Description</span>
                 <p className="p-2.5 bg-slate-50 border border-slate-100 rounded-lg text-slate-700">
                   {viewRequest.description}
                 </p>
@@ -537,7 +538,7 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
 
             {viewRequest.remarks && (
               <div>
-                <span className="text-slate-500 font-bold block mb-1">Review Remarks</span>
+                <span className="text-slate-500 font-medium block mb-1">Review Remarks</span>
                 <p className="p-2.5 bg-teal-50/60 border border-teal-100 rounded-lg text-teal-900 font-medium">
                   {viewRequest.remarks}
                 </p>
@@ -546,10 +547,10 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
 
             {viewRequest.history && viewRequest.history.length > 0 && (
               <div className="space-y-1.5 pt-2">
-                <span className="text-slate-500 font-bold block">Audit History</span>
+                <span className="text-slate-500 font-medium block">Audit History</span>
                 <div className="space-y-1">
                   {viewRequest.history.map((h, i) => (
-                    <div key={i} className="text-[10px] text-slate-500 flex justify-between bg-slate-50 px-2 py-1 rounded">
+                    <div key={i} className="text-[11px] text-slate-500 flex justify-between bg-slate-50 px-2 py-1 rounded">
                       <span><strong>{h.action}</strong> by {h.performedBy || 'System'}</span>
                       <span>{new Date(h.timestamp).toLocaleString()}</span>
                     </div>
@@ -561,7 +562,7 @@ export const EmployeeFinanceRequestsPage: React.FC = () => {
             <div className="flex justify-end pt-2 border-t border-slate-100">
               <button
                 onClick={() => setViewRequest(null)}
-                className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg cursor-pointer"
+                className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg cursor-pointer"
               >
                 Close
               </button>

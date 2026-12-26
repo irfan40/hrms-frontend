@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Filter, Plus, Users, X, Briefcase, Mail, Phone, Award, FileText, CheckCircle2, ChevronRight, Search, Eye } from 'lucide-react';
+import { Filter, Plus, Users, X, Briefcase, Mail, Award, FileText, CheckCircle2, ChevronRight, Search, Eye } from 'lucide-react';
 import { useToast } from '../../../hooks/useToast';
 import recruitmentService from '../../../services/recruitmentService';
 import { Candidate } from '../../../types';
 import Badge from '../../../components/common/Badge';
 import Loader from '../../../components/common/Loader';
-import EmptyState from '../../../components/common/EmptyState';
+import { safeUrl } from '../../../utils/safeUrl';
 
 interface TalentPoolDef {
   id: string;
@@ -130,7 +130,7 @@ export const TalentPoolTab: React.FC = () => {
       }
       // Category filter
       if (filterCategory) {
-        const pool = c.poolCategory || c.talentPool || 'Technical Skills';
+        const pool = c.poolCategory || c.talentPool || '';
         if (pool.toLowerCase() !== filterCategory.toLowerCase()) return false;
       }
       // Status filter
@@ -173,7 +173,7 @@ export const TalentPoolTab: React.FC = () => {
         tags: tags.length > 0 ? tags : ['Skills'],
         description: newCategoryDesc.trim() || undefined,
       });
-      toast.success(`Talent pool category "${newCategoryName}" created successfully!`);
+      toast.success(`Talent pool category "${newCategoryName}" created successfully`);
       setIsAddCategoryOpen(false);
       setNewCategoryName('');
       setNewCategorySkills('');
@@ -188,7 +188,7 @@ export const TalentPoolTab: React.FC = () => {
     try {
       await recruitmentService.updateCandidateStatus(cand.id, 'Shortlisted');
       setCandidates((prev) => prev.map((c) => (c.id === cand.id ? { ...c, status: 'Shortlisted' } : c)));
-      toast.success(`Candidate ${cand.name} marked as Shortlisted!`);
+      toast.success(`Candidate ${cand.name} marked as Shortlisted`);
     } catch (err: any) {
       toast.error(err.message || 'Failed to shortlist candidate');
     }
@@ -202,7 +202,7 @@ export const TalentPoolTab: React.FC = () => {
     try {
       const poolId = selectedPool?.id || 'default';
       await recruitmentService.associateCandidateWithJob(poolId, candidateToAssociate.id, selectedVacancyId);
-      toast.success(`Candidate ${candidateToAssociate.name} associated with vacancy successfully!`);
+      toast.success(`Candidate ${candidateToAssociate.name} associated with vacancy successfully`);
       setIsAssociateModalOpen(false);
       setCandidateToAssociate(null);
       fetchCandidates();
@@ -223,7 +223,7 @@ export const TalentPoolTab: React.FC = () => {
   const openAddCandidateModal = (defaultPool?: string) => {
     setFormData({
       ...initialFormState,
-      poolCategory: defaultPool || 'Technical Skills',
+      poolCategory: defaultPool || '',
     });
     setFormErrors({});
     setIsAddModalOpen(true);
@@ -287,7 +287,7 @@ export const TalentPoolTab: React.FC = () => {
 
       const created = await recruitmentService.createCandidate(payload);
 
-      toast.success('Candidate added to Talent Pool successfully!');
+      toast.success('Candidate added to Talent Pool successfully');
       setIsAddModalOpen(false);
       setFormData(initialFormState);
 
@@ -304,38 +304,38 @@ export const TalentPoolTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex justify-between items-center text-xs font-bold">
+      <div className="flex justify-between items-center text-xs font-medium">
         <div className="flex items-center gap-3">
-          <h3 className="text-sm font-bold text-slate-900 m-0">Talent Pool</h3>
-          <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+          <h3 className="text-sm font-medium text-slate-900 m-0">Talent Pool</h3>
+          <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-sm border border-slate-200">
             {filteredCandidates.length} Total Candidates
           </span>
         </div>
         <div className="flex gap-2.5">
           <button
             onClick={() => setShowFilterBar(!showFilterBar)}
-            className={`flex items-center gap-1.5 px-3 py-2 border rounded-lg transition-colors cursor-pointer text-xs font-bold ${
+            className={`flex items-center gap-1.5 px-3 py-2 border rounded-lg transition-colors cursor-pointer text-xs font-medium ${
               showFilterBar || filterSkill || filterExperience || filterCategory || filterStatus
-                ? 'bg-blue-50 border-[#0473b8] text-[#0473b8]'
+                ? 'bg-blue-50 border-[#006666] text-[#006666]'
                 : 'border-slate-200 hover:bg-slate-50 bg-white text-slate-700'
             }`}
           >
             <Filter className="h-3.5 w-3.5" />
             <span>Filter</span>
             {(filterSkill || filterExperience || filterCategory || filterStatus) && (
-              <span className="w-2 h-2 rounded-full bg-[#0473b8]" />
+              <span className="w-2 h-2 rounded-full bg-[#006666]" />
             )}
           </button>
           <button
             onClick={() => setIsAddCategoryOpen(true)}
-            className="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg shadow-2xs cursor-pointer transition-all flex items-center gap-1.5 text-xs font-bold"
+            className="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg shadow-2xs cursor-pointer transition-colors flex items-center gap-1.5 text-xs font-medium"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>+ Add Category</span>
           </button>
           <button
             onClick={() => openAddCandidateModal()}
-            className="px-3.5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white rounded-lg shadow-sm cursor-pointer transition-all flex items-center gap-1.5 text-xs font-bold"
+            className="px-3.5 py-2 bg-[#006666] hover:bg-[#004848] text-white rounded-lg shadow-sm cursor-pointer transition-colors flex items-center gap-1.5 text-xs font-medium"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>+ Add Candidate</span>
@@ -346,7 +346,7 @@ export const TalentPoolTab: React.FC = () => {
       {/* Filter Panel (Collapsible) */}
       {showFilterBar && (
         <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs font-bold text-slate-700">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs font-medium text-slate-700">
             {/* Skill Filter */}
             <div>
               <label className="block mb-1 text-[11px]">Skill</label>
@@ -355,7 +355,7 @@ export const TalentPoolTab: React.FC = () => {
                 placeholder="e.g. React, Python, UI/UX"
                 value={filterSkill}
                 onChange={(e) => setFilterSkill(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 outline-none text-xs font-semibold focus:border-[#0473b8]"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 outline-none text-xs font-semibold focus:border-[#006666]"
               />
             </div>
 
@@ -365,7 +365,7 @@ export const TalentPoolTab: React.FC = () => {
               <select
                 value={filterExperience}
                 onChange={(e) => setFilterExperience(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 outline-none text-xs font-semibold focus:border-[#0473b8]"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 outline-none text-xs font-semibold focus:border-[#006666]"
               >
                 <option value="">All Experience</option>
                 <option value="1">1+ Years</option>
@@ -381,7 +381,7 @@ export const TalentPoolTab: React.FC = () => {
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 outline-none text-xs font-semibold focus:border-[#0473b8]"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 outline-none text-xs font-semibold focus:border-[#006666]"
               >
                 <option value="">All Categories</option>
                 {DEFAULT_POOLS.map((p) => (
@@ -398,7 +398,7 @@ export const TalentPoolTab: React.FC = () => {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 outline-none text-xs font-semibold focus:border-[#0473b8]"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 outline-none text-xs font-semibold focus:border-[#006666]"
               >
                 <option value="">All Statuses</option>
                 <option value="Applied">Applied</option>
@@ -418,13 +418,13 @@ export const TalentPoolTab: React.FC = () => {
             <div className="flex gap-2">
               <button
                 onClick={handleResetFilters}
-                className="px-4 py-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
                 Reset
               </button>
               <button
                 onClick={() => toast.info(`Applied filter: ${filteredCandidates.length} candidate(s) found`)}
-                className="px-4 py-1.5 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-1.5 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
                 Apply
               </button>
@@ -450,17 +450,17 @@ export const TalentPoolTab: React.FC = () => {
             return (
               <div
                 key={card.id}
-                className="bg-white border border-slate-205 rounded-xl p-5 shadow-xs flex flex-col justify-between h-48 select-none hover:border-slate-300 transition-all hover:shadow-sm"
+                className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col justify-between h-48 select-none hover:border-slate-300 transition-colors hover:shadow-sm"
               >
                 <div className="space-y-1">
                   <div className="flex justify-between items-start">
-                    <h4 className="text-xs font-bold text-slate-805">{card.title}</h4>
-                    <span className="text-[9px] text-slate-500 font-bold bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
+                    <h4 className="text-xs font-medium text-slate-800">{card.title}</h4>
+                    <span className="text-[11px] text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded-sm border border-slate-200">
                       {countDisplay}
                     </span>
                   </div>
 
-                  <ul className="text-[10px] font-bold text-slate-450 space-y-1 pl-4 list-disc pt-1">
+                  <ul className="text-[11px] font-medium text-slate-400 space-y-1 pl-4 list-disc pt-1">
                     {card.skills.slice(0, 4).map((s, idx) => (
                       <li key={`${s}-${idx}`}>{s}</li>
                     ))}
@@ -469,12 +469,12 @@ export const TalentPoolTab: React.FC = () => {
 
                 <div className="space-y-3">
                   <div className="w-full bg-slate-100 rounded-full h-1 overflow-hidden">
-                    <div className="bg-blue-600 h-1 rounded-full transition-all duration-300" style={{ width: `${progressVal}%` }} />
+                    <div className="bg-blue-600 h-1 rounded-full transition-colors duration-300" style={{ width: `${progressVal}%` }} />
                   </div>
 
                   <button
                     onClick={() => openViewListModal(card)}
-                    className="w-full py-1.5 border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-700 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-full py-1.5 border border-slate-200 hover:bg-slate-50 text-[11px] font-medium text-slate-700 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <span>View Candidate List</span>
                     <ChevronRight className="w-3 h-3 text-slate-400" />
@@ -493,11 +493,11 @@ export const TalentPoolTab: React.FC = () => {
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#0473b8] flex items-center justify-center border border-blue-100">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#006666] flex items-center justify-center border border-blue-100">
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm md:text-base font-bold text-slate-900 leading-tight">
+                  <h3 className="text-sm md:text-base font-medium text-slate-900 leading-tight">
                     {selectedPool.title} Roster
                   </h3>
                   <p className="text-[11px] text-slate-500">
@@ -523,7 +523,7 @@ export const TalentPoolTab: React.FC = () => {
                   placeholder="Search candidates by name, skill, email..."
                   value={poolSearchTerm}
                   onChange={(e) => setPoolSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-[#0473b8] outline-none"
+                  className="w-full pl-9 pr-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-[#006666] outline-none"
                 />
               </div>
 
@@ -533,7 +533,7 @@ export const TalentPoolTab: React.FC = () => {
                   setIsViewModalOpen(false);
                   openAddCandidateModal(selectedPool.title);
                 }}
-                className="w-full sm:w-auto px-3.5 py-1.5 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full sm:w-auto px-3.5 py-1.5 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Candidate to this Pool</span>
@@ -560,7 +560,7 @@ export const TalentPoolTab: React.FC = () => {
                       <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
                         <Users className="w-6 h-6" />
                       </div>
-                      <h4 className="text-xs font-bold text-slate-800">No candidates in this pool yet</h4>
+                      <h4 className="text-xs font-medium text-slate-800">No candidates in this pool yet</h4>
                       <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
                         There are currently no candidates matching {selectedPool.title}. Click below to add a candidate now.
                       </p>
@@ -570,7 +570,7 @@ export const TalentPoolTab: React.FC = () => {
                           setIsViewModalOpen(false);
                           openAddCandidateModal(selectedPool.title);
                         }}
-                        className="px-4 py-2 bg-[#0473b8] text-white text-xs font-bold rounded-lg shadow-sm hover:bg-[#03629e] cursor-pointer"
+                        className="px-4 py-2 bg-[#006666] text-white text-xs font-medium rounded-lg shadow-sm hover:bg-[#004848] cursor-pointer"
                       >
                         + Add Candidate
                       </button>
@@ -580,7 +580,7 @@ export const TalentPoolTab: React.FC = () => {
 
                 return (
                   <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-                    <div className="grid grid-cols-12 px-4 py-2.5 bg-slate-50 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                    <div className="grid grid-cols-12 px-4 py-2.5 bg-slate-50 text-[11px] font-semibold text-slate-500 border-b border-slate-200">
                       <span className="col-span-4">Candidate</span>
                       <span className="col-span-2">Experience</span>
                       <span className="col-span-2">Skills</span>
@@ -596,12 +596,12 @@ export const TalentPoolTab: React.FC = () => {
                         >
                           {/* Name & Contact */}
                           <div className="col-span-4 flex items-center gap-2.5 pr-2">
-                            <div className="w-8 h-8 rounded-full bg-blue-100 text-[#0473b8] font-bold flex items-center justify-center text-xs shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-blue-100 text-[#006666] font-medium flex items-center justify-center text-xs shrink-0">
                               {cand.name ? cand.name.charAt(0).toUpperCase() : 'C'}
                             </div>
                             <div className="min-w-0">
-                              <div className="font-bold text-slate-900 truncate">{cand.name}</div>
-                              <div className="text-[10px] text-slate-500 font-medium truncate flex items-center gap-1">
+                              <div className="font-medium text-slate-900 truncate">{cand.name}</div>
+                              <div className="text-[11px] text-slate-500 font-medium truncate flex items-center gap-1">
                                 <Mail className="w-3 h-3 text-slate-400" />
                                 <span>{cand.email}</span>
                               </div>
@@ -610,10 +610,10 @@ export const TalentPoolTab: React.FC = () => {
 
                           {/* Experience & Education */}
                           <div className="col-span-2">
-                            <div className="font-bold text-slate-800">
+                            <div className="font-medium text-slate-800">
                               {cand.experienceYears || 0} yr{(cand.experienceYears || 0) === 1 ? '' : 's'}
                             </div>
-                            <div className="text-[10px] text-slate-500 truncate font-medium">
+                            <div className="text-[11px] text-slate-500 truncate font-medium">
                               {cand.education || 'Graduate'}
                             </div>
                           </div>
@@ -624,16 +624,16 @@ export const TalentPoolTab: React.FC = () => {
                               cand.skills.slice(0, 2).map((s, idx) => (
                                 <span
                                   key={idx}
-                                  className="text-[9px] font-bold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200 truncate max-w-[80px]"
+                                  className="text-[11px] font-medium bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200 truncate max-w-[80px]"
                                 >
                                   {s}
                                 </span>
                               ))
                             ) : (
-                              <span className="text-[10px] text-slate-400 italic">No skills listed</span>
+                              <span className="text-[11px] text-slate-400 italic">No skills listed</span>
                             )}
                             {cand.skills && cand.skills.length > 2 && (
-                              <span className="text-[9px] font-bold text-slate-400">
+                              <span className="text-[11px] font-medium text-slate-400">
                                 +{cand.skills.length - 2}
                               </span>
                             )}
@@ -683,7 +683,7 @@ export const TalentPoolTab: React.FC = () => {
                                 setSelectedVacancyId(vacancies[0]?.id || '');
                                 setIsAssociateModalOpen(true);
                               }}
-                              className="p-1 text-slate-400 hover:text-[#0473b8] rounded transition-colors cursor-pointer"
+                              className="p-1 text-slate-400 hover:text-[#006666] rounded transition-colors cursor-pointer"
                               title="Associate to Vacancy"
                             >
                               <Briefcase className="w-3.5 h-3.5" />
@@ -702,7 +702,7 @@ export const TalentPoolTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsViewModalOpen(false)}
-                className="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
                 Close
               </button>
@@ -718,11 +718,11 @@ export const TalentPoolTab: React.FC = () => {
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#0473b8] flex items-center justify-center border border-blue-100">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#006666] flex items-center justify-center border border-blue-100">
                   <Users className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm md:text-base font-bold text-slate-900 leading-tight">
+                  <h3 className="text-sm md:text-base font-medium text-slate-900 leading-tight">
                     Add New Candidate to Talent Pool
                   </h3>
                   <p className="text-[11px] text-slate-500">
@@ -745,7 +745,7 @@ export const TalentPoolTab: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Name */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Full Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -756,7 +756,7 @@ export const TalentPoolTab: React.FC = () => {
                         setFormData({ ...formData, name: e.target.value });
                         if (formErrors.name) setFormErrors({ ...formErrors, name: '' });
                       }}
-                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#0473b8] ${
+                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#006666] ${
                         formErrors.name ? 'border-red-500 bg-red-50/20' : 'border-slate-300'
                       }`}
                     />
@@ -767,7 +767,7 @@ export const TalentPoolTab: React.FC = () => {
 
                   {/* Email */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Email Address <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -778,7 +778,7 @@ export const TalentPoolTab: React.FC = () => {
                         setFormData({ ...formData, email: e.target.value });
                         if (formErrors.email) setFormErrors({ ...formErrors, email: '' });
                       }}
-                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#0473b8] ${
+                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#006666] ${
                         formErrors.email ? 'border-red-500 bg-red-50/20' : 'border-slate-300'
                       }`}
                     />
@@ -789,7 +789,7 @@ export const TalentPoolTab: React.FC = () => {
 
                   {/* Phone */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Phone Number <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -800,7 +800,7 @@ export const TalentPoolTab: React.FC = () => {
                         setFormData({ ...formData, phone: e.target.value });
                         if (formErrors.phone) setFormErrors({ ...formErrors, phone: '' });
                       }}
-                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#0473b8] ${
+                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#006666] ${
                         formErrors.phone ? 'border-red-500 bg-red-50/20' : 'border-slate-300'
                       }`}
                     />
@@ -811,13 +811,13 @@ export const TalentPoolTab: React.FC = () => {
 
                   {/* Talent Pool / Category */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Talent Pool Category <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={formData.poolCategory}
                       onChange={(e) => setFormData({ ...formData, poolCategory: e.target.value })}
-                      className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8]"
+                      className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-[#006666]"
                     >
                       {DEFAULT_POOLS.map((p) => (
                         <option key={p.id} value={p.title}>
@@ -829,7 +829,7 @@ export const TalentPoolTab: React.FC = () => {
 
                   {/* Experience in Years */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
                       Experience (Years) <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -840,7 +840,7 @@ export const TalentPoolTab: React.FC = () => {
                         setFormData({ ...formData, experienceYears: Math.max(0, parseInt(e.target.value) || 0) });
                         if (formErrors.experienceYears) setFormErrors({ ...formErrors, experienceYears: '' });
                       }}
-                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8] ${
+                      className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none focus:border-[#006666] ${
                         formErrors.experienceYears ? 'border-red-500 bg-red-50/20' : 'border-slate-300'
                       }`}
                     />
@@ -851,11 +851,11 @@ export const TalentPoolTab: React.FC = () => {
 
                   {/* Status */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Status</label>
                     <select
                       value={formData.status}
                       onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                      className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-[#0473b8]"
+                      className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-[#006666]"
                     >
                       <option value="Applied">Applied</option>
                       <option value="Shortlisted">Shortlisted</option>
@@ -867,33 +867,33 @@ export const TalentPoolTab: React.FC = () => {
 
                   {/* Education */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Education</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Education</label>
                     <input
                       type="text"
                       placeholder="e.g. B.S. Computer Science, M.S. Design"
                       value={formData.education}
                       onChange={(e) => setFormData({ ...formData, education: e.target.value })}
-                      className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#0473b8]"
+                      className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#006666]"
                     />
                   </div>
 
                   {/* Resume / Portfolio */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Resume Link / Document</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">Resume Link / Document</label>
                     <input
                       type="text"
                       placeholder="e.g. https://drive.google.com/resume.pdf"
                       value={formData.resumeUrl}
                       onChange={(e) => setFormData({ ...formData, resumeUrl: e.target.value })}
-                      className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#0473b8]"
+                      className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#006666]"
                     />
                   </div>
                 </div>
 
                 {/* Skills */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Key Skills <span className="text-red-500">*</span> <span className="text-[10px] text-slate-400 font-normal">(Separate with commas)</span>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                    Key Skills <span className="text-red-500">*</span> <span className="text-[11px] text-slate-400 font-normal">(Separate with commas)</span>
                   </label>
                   <input
                     type="text"
@@ -903,7 +903,7 @@ export const TalentPoolTab: React.FC = () => {
                       setFormData({ ...formData, skills: e.target.value });
                       if (formErrors.skills) setFormErrors({ ...formErrors, skills: '' });
                     }}
-                    className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#0473b8] ${
+                    className={`w-full text-xs font-semibold rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#006666] ${
                       formErrors.skills ? 'border-red-500 bg-red-50/20' : 'border-slate-300'
                     }`}
                   />
@@ -914,13 +914,13 @@ export const TalentPoolTab: React.FC = () => {
 
                 {/* Notes */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Notes / Assessment</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Notes / Assessment</label>
                   <textarea
                     rows={2}
                     placeholder="Add any recruitment observations or skill highlights..."
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none resize-none focus:border-[#0473b8]"
+                    className="w-full text-xs font-semibold rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none resize-none focus:border-[#006666]"
                   />
                 </div>
               </div>
@@ -931,14 +931,14 @@ export const TalentPoolTab: React.FC = () => {
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
                   disabled={isSubmitting}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -961,15 +961,15 @@ export const TalentPoolTab: React.FC = () => {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-blue-100 text-[#0473b8] font-bold flex items-center justify-center text-xs">
+                <div className="w-8 h-8 rounded-full bg-blue-100 text-[#006666] font-medium flex items-center justify-center text-xs">
                   {selectedCandidate.name ? selectedCandidate.name.charAt(0).toUpperCase() : 'C'}
                 </div>
                 <div>
-                  <h3 className="text-sm md:text-base font-bold text-slate-900 leading-tight">
+                  <h3 className="text-sm md:text-base font-medium text-slate-900 leading-tight">
                     {selectedCandidate.name}
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    {selectedCandidate.poolCategory || selectedCandidate.talentPool || 'Talent Pool'}
+                    {selectedCandidate.poolCategory || selectedCandidate.talentPool || '—'}
                   </p>
                 </div>
               </div>
@@ -985,32 +985,32 @@ export const TalentPoolTab: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-6 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Email</span>
-                  <span className="font-bold text-slate-800 break-all">{selectedCandidate.email}</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Email</span>
+                  <span className="font-medium text-slate-800 break-all">{selectedCandidate.email}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Phone</span>
-                  <span className="font-bold text-slate-800">{selectedCandidate.phone || 'N/A'}</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Phone</span>
+                  <span className="font-medium text-slate-800">{selectedCandidate.phone || 'N/A'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Experience</span>
-                  <span className="font-bold text-slate-800">{selectedCandidate.experienceYears || 0} Years</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Experience</span>
+                  <span className="font-medium text-slate-800">{selectedCandidate.experienceYears || 0} Years</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Education</span>
-                  <span className="font-bold text-slate-800">{selectedCandidate.education || 'N/A'}</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Education</span>
+                  <span className="font-medium text-slate-800">{selectedCandidate.education || 'N/A'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Status</span>
+                  <span className="text-[11px] font-medium text-slate-400 block">Status</span>
                   <div className="mt-1">
                     <Badge variant="info" size="sm">{selectedCandidate.status || 'Applied'}</Badge>
                   </div>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Resume</span>
-                  <span className="font-bold text-[#0473b8] truncate block">
+                  <span className="text-[11px] font-medium text-slate-400 block">Resume</span>
+                  <span className="font-medium text-[#006666] truncate block">
                     {selectedCandidate.resumeUrl ? (
-                      <a href={selectedCandidate.resumeUrl} target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1">
+                      <a href={safeUrl(selectedCandidate.resumeUrl)} target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1">
                         <FileText className="w-3 h-3" />
                         <span>View Document</span>
                       </a>
@@ -1022,11 +1022,11 @@ export const TalentPoolTab: React.FC = () => {
               </div>
 
               <div>
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Skills</h4>
+                <h4 className="text-xs font-medium text-slate-700 mb-1.5">Skills</h4>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedCandidate.skills && selectedCandidate.skills.length > 0 ? (
                     selectedCandidate.skills.map((s, idx) => (
-                      <span key={idx} className="text-xs font-bold bg-blue-50 text-[#0473b8] px-2.5 py-1 rounded-md border border-blue-100">
+                      <span key={idx} className="text-xs font-medium bg-blue-50 text-[#006666] px-2.5 py-1 rounded-md border border-blue-100">
                         {s}
                       </span>
                     ))
@@ -1038,7 +1038,7 @@ export const TalentPoolTab: React.FC = () => {
 
               {selectedCandidate.notes && (
                 <div>
-                  <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Notes</h4>
+                  <h4 className="text-xs font-medium text-slate-700 mb-1">Notes</h4>
                   <p className="text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 whitespace-pre-line leading-relaxed">
                     {selectedCandidate.notes}
                   </p>
@@ -1050,7 +1050,7 @@ export const TalentPoolTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsCandidateDetailOpen(false)}
-                className="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
                 Close
               </button>
@@ -1065,11 +1065,11 @@ export const TalentPoolTab: React.FC = () => {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col border border-slate-200 overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#0473b8] flex items-center justify-center border border-blue-100">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#006666] flex items-center justify-center border border-blue-100">
                   <Briefcase className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 leading-tight">Add to Vacancy</h3>
+                  <h3 className="text-sm font-medium text-slate-900 leading-tight">Add to Vacancy</h3>
                   <p className="text-[11px] text-slate-500">{candidateToAssociate.name}</p>
                 </div>
               </div>
@@ -1082,13 +1082,13 @@ export const TalentPoolTab: React.FC = () => {
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-xs font-bold text-slate-700">
+            <div className="p-6 space-y-4 text-xs font-medium text-slate-700">
               <div>
                 <label className="block mb-1.5">Select Vacancy *</label>
                 <select
                   value={selectedVacancyId}
                   onChange={(e) => setSelectedVacancyId(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 text-xs font-semibold outline-none focus:border-[#0473b8]"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 text-xs font-semibold outline-none focus:border-[#006666]"
                 >
                   <option value="">Select an active vacancy</option>
                   {vacancies.map((v) => (
@@ -1104,14 +1104,14 @@ export const TalentPoolTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsAssociateModalOpen(false)}
-                className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleAssociateCandidateWithVacancy}
-                className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
                 Associate Candidate
               </button>
@@ -1126,11 +1126,11 @@ export const TalentPoolTab: React.FC = () => {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col border border-slate-200 overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#0473b8] flex items-center justify-center border border-blue-100">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#006666] flex items-center justify-center border border-blue-100">
                   <Award className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 leading-tight">Add Skill Category</h3>
+                  <h3 className="text-sm font-medium text-slate-900 leading-tight">Add Skill Category</h3>
                   <p className="text-[11px] text-slate-500">Create a new talent pool category</p>
                 </div>
               </div>
@@ -1143,7 +1143,7 @@ export const TalentPoolTab: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSaveCategory} className="p-6 space-y-4 text-xs font-bold text-slate-700">
+            <form onSubmit={handleSaveCategory} className="p-6 space-y-4 text-xs font-medium text-slate-700">
               <div>
                 <label className="block mb-1.5">Category Name *</label>
                 <input
@@ -1151,7 +1151,7 @@ export const TalentPoolTab: React.FC = () => {
                   placeholder="e.g. Cloud & DevOps Engineers"
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 text-xs font-semibold outline-none focus:border-[#0473b8]"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 text-xs font-semibold outline-none focus:border-[#006666]"
                   required
                 />
               </div>
@@ -1161,7 +1161,7 @@ export const TalentPoolTab: React.FC = () => {
                 <select
                   value={newCategoryDept}
                   onChange={(e) => setNewCategoryDept(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 text-xs font-semibold outline-none focus:border-[#0473b8]"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 text-xs font-semibold outline-none focus:border-[#006666]"
                 >
                   <option value="Engineering">Engineering</option>
                   <option value="Design">Design</option>
@@ -1178,7 +1178,7 @@ export const TalentPoolTab: React.FC = () => {
                   placeholder="e.g. AWS, Kubernetes, Docker, Terraform"
                   value={newCategorySkills}
                   onChange={(e) => setNewCategorySkills(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 text-xs font-semibold outline-none focus:border-[#0473b8]"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 text-xs font-semibold outline-none focus:border-[#006666]"
                 />
               </div>
 
@@ -1189,7 +1189,7 @@ export const TalentPoolTab: React.FC = () => {
                   placeholder="Brief summary of skills or requirements..."
                   value={newCategoryDesc}
                   onChange={(e) => setNewCategoryDesc(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 text-xs font-semibold outline-none focus:border-[#0473b8] resize-none"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 text-xs font-semibold outline-none focus:border-[#006666] resize-none"
                 />
               </div>
 
@@ -1197,13 +1197,13 @@ export const TalentPoolTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsAddCategoryOpen(false)}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium rounded-lg transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                  className="px-5 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
                 >
                   Create Category
                 </button>

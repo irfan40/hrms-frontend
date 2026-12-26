@@ -4,6 +4,7 @@ import { LeaveListRecord } from '../../../types';
 import leaveService from '../../../services/leaveService';
 import Loader from '../../../components/common/Loader';
 import { useToast } from '../../../hooks/useToast';
+import { useLeaveTypeOptions, useDepartmentOptions } from '../../../hooks/useLookupOptions';
 
 const LEAVE_STATUS_OPTIONS = [
   { value: '', label: 'Select Status' },
@@ -13,22 +14,9 @@ const LEAVE_STATUS_OPTIONS = [
   { value: 'Rejected', label: 'Rejected' },
 ];
 
-const LEAVE_TYPE_OPTIONS = [
-  { value: '', label: 'Select Leave Type' },
-  { value: 'CAN-Vacation', label: 'CAN - Vacation' },
-  { value: 'CAN-Personal', label: 'CAN - Personal' },
-  { value: 'CAN-Sick', label: 'CAN - Sick' },
-];
-
-const SUB_UNIT_OPTIONS = [
-  { value: '', label: 'Select Sub Unit' },
-  { value: 'Marketing', label: 'Marketing' },
-  { value: 'Texas R&D', label: 'Texas R&D' },
-  { value: 'Administration', label: 'Administration' },
-  { value: 'Human Resources', label: 'Human Resources' },
-];
-
 export const LeaveListTab: React.FC = () => {
+  const LEAVE_TYPE_OPTIONS = useLeaveTypeOptions('Select Leave Type');
+  const SUB_UNIT_OPTIONS = useDepartmentOptions('Select Sub Unit');
   const toast = useToast();
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
@@ -93,7 +81,7 @@ export const LeaveListTab: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Leave List</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Leave List</h2>
 
       {/* Filter Card */}
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
@@ -105,7 +93,7 @@ export const LeaveListTab: React.FC = () => {
               type="button"
               onClick={() => setIncludePastEmployees(!includePastEmployees)}
               className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
-                includePastEmployees ? 'bg-[#0473b8]' : 'bg-slate-300'
+                includePastEmployees ? 'bg-[#006666]' : 'bg-slate-300'
               }`}
             >
               <span
@@ -118,7 +106,7 @@ export const LeaveListTab: React.FC = () => {
         </div>
 
         {/* Filter Row 1 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs font-bold text-slate-700">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">From Date</label>
             <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
@@ -169,7 +157,7 @@ export const LeaveListTab: React.FC = () => {
         </div>
 
         {/* Filter Row 2 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs font-bold text-slate-700">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Employee Name</label>
             <input
@@ -177,7 +165,7 @@ export const LeaveListTab: React.FC = () => {
               value={employeeName}
               onChange={(e) => setEmployeeName(e.target.value)}
               placeholder="Enter employee name"
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-900 font-semibold text-xs outline-none focus:border-[#0473b8]"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-900 font-semibold text-xs outline-none focus:border-[#006666]"
             />
           </div>
 
@@ -223,7 +211,7 @@ export const LeaveListTab: React.FC = () => {
           <button
             type="button"
             onClick={handleReset}
-            className="px-6 py-2 border border-[#0473b8] text-[#0473b8] text-xs font-bold rounded-lg hover:bg-blue-50/50 transition-all bg-white cursor-pointer"
+            className="px-6 py-2 border border-[#006666] text-[#006666] text-xs font-medium rounded-lg hover:bg-blue-50/50 transition-colors bg-white cursor-pointer"
           >
             Reset
           </button>
@@ -231,7 +219,7 @@ export const LeaveListTab: React.FC = () => {
             type="button"
             onClick={handleSearch}
             disabled={isLoading}
-            className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? 'Searching...' : 'Search'}
           </button>
@@ -241,10 +229,10 @@ export const LeaveListTab: React.FC = () => {
       {/* Results Table */}
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-6 py-3 bg-slate-50 border-b border-slate-200">
-          <span className={`text-xs font-bold ${records.length === 0 && hasSearched ? 'text-rose-600' : 'text-slate-600'}`}>
+          <span className={`text-xs font-medium ${records.length === 0 && hasSearched ? 'text-rose-600' : 'text-slate-600'}`}>
             {records.length === 0 && hasSearched ? 'No Records Found' : `${records.length} Record(s) Found`}
           </span>
-          <span className="text-xs font-bold text-slate-500">
+          <span className="text-xs font-medium text-slate-500">
             Total {totalDays.toFixed(2)} Day(s)
           </span>
         </div>
@@ -253,9 +241,9 @@ export const LeaveListTab: React.FC = () => {
           <div className="p-6"><Loader /></div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-bold text-slate-800 border-collapse">
+            <table className="w-full text-left text-xs font-medium text-slate-800 border-collapse">
               <thead>
-                <tr className="bg-slate-100 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
+                <tr className="bg-slate-100 border-b border-slate-200 text-slate-500 text-[11px]">
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Employee Name</th>
                   <th className="px-4 py-3">Leave Type</th>
@@ -275,7 +263,7 @@ export const LeaveListTab: React.FC = () => {
                     <td className="px-4 py-3.5 text-slate-700">{rec.leaveBalance}</td>
                     <td className="px-4 py-3.5 text-slate-700">{rec.numberOfDays}</td>
                     <td className="px-4 py-3.5">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${getStatusBadgeClass(rec.status)}`}>
+                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md border ${getStatusBadgeClass(rec.status)}`}>
                         {rec.status}
                       </span>
                     </td>
@@ -284,7 +272,7 @@ export const LeaveListTab: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          className="p-1 text-slate-400 hover:text-[#0473b8] transition-colors cursor-pointer"
+                          className="p-1 text-slate-400 hover:text-[#006666] transition-colors cursor-pointer"
                           title="Edit"
                         >
                           <Pencil className="h-3.5 w-3.5" />

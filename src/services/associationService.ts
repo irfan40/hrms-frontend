@@ -85,31 +85,9 @@ export interface UpdateAssociationData {
 }
 
 function getAuthHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  try {
-    const token = localStorage.getItem('token') || localStorage.getItem('auth_token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-    const userStr = localStorage.getItem('user');
-    if (userStr) {
-      const user = JSON.parse(userStr);
-      if (user.id || user._id) {
-        headers['x-user-id'] = user.id || user._id;
-      }
-      if (user.name) {
-        headers['x-user-name'] = user.name;
-      }
-      if (user.role) {
-        headers['x-user-role'] = user.role;
-      }
-    }
-  } catch {
-    // Ignore storage read errors
-  }
-  return headers;
+  // The session token is attached to every API request centrally (services/apiClient.ts).
+  // Identity is never asserted by the client: the server reads it from the token.
+  return { 'Content-Type': 'application/json' };
 }
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {

@@ -1,3 +1,4 @@
+import employeeService from './employeeService';
 import {
   IOffboardingRecord,
   CreateOffboardingRecordDTO,
@@ -48,16 +49,13 @@ export interface SimpleEmployeePickerItem {
 export const offboardingService = {
   async getEmployees(): Promise<SimpleEmployeePickerItem[]> {
     try {
-      const res = await fetch(`${VITE_API_URL}/employees`);
-      if (!res.ok) return [];
-      const json = await res.json();
-      const list = json.data?.data || json.data || json || [];
-      return (Array.isArray(list) ? list : []).map((emp: any) => ({
-        id: (emp.id || emp._id || '') as string,
-        employeeId: (emp.employeeId || emp.empId || emp.id || '') as string,
-        name: (emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || 'Employee') as string,
-        role: (emp.jobTitle || emp.role || emp.designation || 'Staff Member') as string,
-        department: (emp.department || 'Engineering') as string,
+      const list: any[] = await employeeService.getEvery();
+      return list.map((emp: any) => ({
+        id: String(emp._id || emp.id || ''),
+        employeeId: String(emp.employeeId || emp.empId || emp.id || ''),
+        name: String(emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim()),
+        role: String(emp.jobTitle || emp.role || emp.designation || ''),
+        department: String(emp.department || ''),
         email: emp.email,
       }));
     } catch {

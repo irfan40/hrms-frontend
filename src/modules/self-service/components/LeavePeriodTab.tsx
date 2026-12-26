@@ -58,10 +58,10 @@ export const LeavePeriodTab: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Leave Period</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Leave Period</h2>
 
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-700">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Start Month</label>
             <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
@@ -86,19 +86,19 @@ export const LeavePeriodTab: React.FC = () => {
               type="text"
               value={config.startDate}
               onChange={(e) => setConfig({ ...config, startDate: e.target.value })}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-900 font-semibold text-xs outline-none focus:border-[#0473b8]"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-900 font-semibold text-xs outline-none focus:border-[#006666]"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-semibold text-slate-600">
           <div>
-            <span className="block font-bold text-slate-800 mb-1">End Date</span>
+            <span className="block font-medium text-slate-800 mb-1">End Date</span>
             <span className="text-slate-500">{config.endDate}</span>
           </div>
 
           <div>
-            <span className="block font-bold text-slate-800 mb-1">Current Leave Period</span>
+            <span className="block font-medium text-slate-800 mb-1">Current Leave Period</span>
             <span className="text-slate-500">{config.currentPeriod}</span>
           </div>
         </div>
@@ -107,7 +107,7 @@ export const LeavePeriodTab: React.FC = () => {
           <button
             type="button"
             onClick={handleCancel}
-            className="px-6 py-2 border border-[#0473b8] text-[#0473b8] text-xs font-bold rounded-lg hover:bg-blue-50/50 transition-all bg-white cursor-pointer"
+            className="px-6 py-2 border border-[#006666] text-[#006666] text-xs font-medium rounded-lg hover:bg-blue-50/50 transition-colors bg-white cursor-pointer"
           >
             Cancel
           </button>
@@ -115,7 +115,7 @@ export const LeavePeriodTab: React.FC = () => {
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="px-6 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+            className="px-6 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
           >
             {isSaving ? 'Saving...' : 'Save'}
           </button>

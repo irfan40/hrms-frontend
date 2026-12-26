@@ -145,33 +145,13 @@ export interface HuremasoOverviewData {
   totalLogsCount: number;
 }
 
-const API_BASE_URL = '/api/v1/maintenance';
+const VITE_API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(/\/$/, '');
+const API_BASE_URL = `${VITE_API_URL}/maintenance`;
 
 const getAuthHeaders = (): Record<string, string> => {
-  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-  const userStr = localStorage.getItem('user') || sessionStorage.getItem('user');
-  let user: any = {};
-  try {
-    user = userStr ? JSON.parse(userStr) : {};
-  } catch (e) {
-    user = {};
-  }
-
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  if (user && user.id) {
-    headers['x-user-id'] = user.id;
-  }
-  if (user && user.name) {
-    headers['x-user-name'] = user.name;
-  }
-
-  return headers;
+  // The session token is attached to every API request centrally (services/apiClient.ts).
+  // Identity is never asserted by the client: the server reads it from the token.
+  return { 'Content-Type': 'application/json' };
 };
 
 export const maintenanceService = {
@@ -302,7 +282,7 @@ export const maintenanceService = {
         author = u.name || author;
         authorEmail = u.email;
       }
-    } catch (e) {
+    } catch {
       // ignore
     }
 

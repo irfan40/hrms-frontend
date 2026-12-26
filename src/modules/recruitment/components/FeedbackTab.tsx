@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, ChevronDown, ChevronLeft, ChevronRight, Star, Share2, Edit2, Trash2, Calendar, CheckCircle2 } from 'lucide-react';
+import { Search, ChevronDown, ChevronLeft, ChevronRight, Star, Share2, Edit2, Trash2, Calendar } from 'lucide-react';
 import { useToast } from '../../../hooks/useToast';
 import { recruitmentService } from '../../../services/recruitmentService';
 
@@ -23,7 +23,7 @@ export const FeedbackTab: React.FC = () => {
   const [feedCandidate, setFeedCandidate] = useState('');
   const [feedPosition, setFeedPosition] = useState('Senior Full Stack Engineer');
   const [feedDate, setFeedDate] = useState(new Date().toISOString().split('T')[0]);
-  const [feedInterviewer, setFeedInterviewer] = useState('Amal Benny');
+  const [feedInterviewer, setFeedInterviewer] = useState('');
   const [feedTechRating, setFeedTechRating] = useState(4);
   const [feedCommRating, setFeedCommRating] = useState(4);
   const [feedAssessment, setFeedAssessment] = useState('Good Fit');
@@ -40,11 +40,7 @@ export const FeedbackTab: React.FC = () => {
   const [vacanciesList, setVacanciesList] = useState<any[]>([]);
 
   // Feedbacks State
-  const [feedbacks, setFeedbacks] = useState<FeedbackRecord[]>([
-    { id: 'f1', candidate: 'Aarav Nair', position: 'Senior Full Stack Engineer', interviewer: 'Amal Benny', date: '2026-03-29', techRating: 5, commRating: 4, status: 'Hire', comments: 'Outstanding system design and full-stack architecture skills.' },
-    { id: 'f2', candidate: 'Diya Menon', position: 'DevOps & Cloud Architect', interviewer: 'Amal Benny', date: '2026-03-29', techRating: 4, commRating: 4, status: 'Hire', comments: 'Deep Kubernetes and Terraform infrastructure experience.' },
-    { id: 'f3', candidate: 'Sneha Rachel Thomas', position: 'Backend Engineer', interviewer: 'Amal Benny', date: '2026-03-28', techRating: 3, commRating: 3, status: 'Hold', comments: 'Solid Python foundations, review database scaling.' },
-  ]);
+  const [feedbacks, setFeedbacks] = useState<FeedbackRecord[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   // Load feedback and options from MongoDB
@@ -72,8 +68,8 @@ export const FeedbackTab: React.FC = () => {
           apiFeedback.map((f: any) => ({
             id: f.id || f._id,
             candidate: f.candidateName || f.candidateId?.name || 'Candidate',
-            position: f.position || f.vacancyId?.title || 'Engineering',
-            interviewer: f.interviewerName || f.interviewer || 'Hiring Manager',
+            position: f.position || f.vacancyId?.title || '',
+            interviewer: f.interviewerName || f.interviewer || '',
             date: f.interviewDate || (f.createdAt ? new Date(f.createdAt).toISOString().split('T')[0] : '2026-03-29'),
             techRating: f.techRating || f.technicalRating || f.rating || 3,
             commRating: f.commRating || f.communicationRating || 3,
@@ -97,7 +93,7 @@ export const FeedbackTab: React.FC = () => {
   const handleFeedbackSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!feedCandidate.trim()) {
-      toast.error('Candidate name is required!');
+      toast.error('Candidate name is required');
       return;
     }
 
@@ -134,7 +130,7 @@ export const FeedbackTab: React.FC = () => {
 
       setFeedbacks([newRecord, ...feedbacks]);
       setFeedComments('');
-      toast.success(`Interview feedback for "${feedCandidate}" submitted and saved to MongoDB!`);
+      toast.success(`Interview feedback for "${feedCandidate}" submitted and saved to MongoDB`);
     } catch (err: any) {
       toast.error(err.message || 'Failed to submit interview feedback');
     } finally {
@@ -147,7 +143,7 @@ export const FeedbackTab: React.FC = () => {
       await recruitmentService.deleteFeedback(id);
       setFeedbacks((prev) => prev.filter((f) => f.id !== id));
       toast.success('Feedback record deleted.');
-    } catch (err: any) {
+    } catch {
       setFeedbacks((prev) => prev.filter((f) => f.id !== id));
       toast.success('Feedback record deleted.');
     }
@@ -170,10 +166,10 @@ export const FeedbackTab: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleFeedbackSubmit} className="bg-white border border-slate-205 rounded-xl p-6 shadow-sm space-y-6">
-        <h3 className="text-sm font-bold text-slate-900 m-0">Interview Feedback Form</h3>
+      <form onSubmit={handleFeedbackSubmit} className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
+        <h3 className="text-sm font-medium text-slate-900 m-0">Interview Feedback Form</h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-705">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Candidate Name</label>
             <div className="relative">
@@ -183,7 +179,7 @@ export const FeedbackTab: React.FC = () => {
                 placeholder="Select or enter candidate name"
                 value={feedCandidate}
                 onChange={(e) => setFeedCandidate(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-slate-905 bg-white font-semibold text-xs outline-none"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-slate-900 bg-white font-semibold text-xs outline-none"
               />
               <datalist id="candidate-options">
                 {candidatesList.map((c) => (
@@ -199,7 +195,7 @@ export const FeedbackTab: React.FC = () => {
               <select
                 value={feedPosition}
                 onChange={(e) => setFeedPosition(e.target.value)}
-                className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+                className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
               >
                 {vacanciesList.length > 0 ? (
                   vacanciesList.map((v) => (
@@ -216,14 +212,14 @@ export const FeedbackTab: React.FC = () => {
                   </>
                 )}
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-705">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Interview Date</label>
             <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
@@ -231,7 +227,7 @@ export const FeedbackTab: React.FC = () => {
                 type="date"
                 value={feedDate}
                 onChange={(e) => setFeedDate(e.target.value)}
-                className="w-full px-3 py-2 text-slate-905 outline-none text-xs font-semibold"
+                className="w-full px-3 py-2 text-slate-900 outline-none text-xs font-semibold"
               />
               <div className="absolute right-3 pointer-events-none">
                 <Calendar className="h-4 w-4 text-slate-400" />
@@ -246,13 +242,13 @@ export const FeedbackTab: React.FC = () => {
               placeholder="Enter interviewer name"
               value={feedInterviewer}
               onChange={(e) => setFeedInterviewer(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-slate-905 bg-white font-semibold text-xs outline-none"
+              className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-slate-900 bg-white font-semibold text-xs outline-none"
             />
           </div>
         </div>
 
         {/* Ratings row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-705">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Technical Skills Rating ({feedTechRating}/5)</label>
             <div className="flex gap-1.5 text-amber-400">
@@ -277,21 +273,21 @@ export const FeedbackTab: React.FC = () => {
         </div>
 
         {/* Assessment & Status */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-705">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Overall Assessment</label>
             <div className="relative flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
               <select
                 value={feedAssessment}
                 onChange={(e) => setFeedAssessment(e.target.value)}
-                className="w-full bg-transparent px-3 py-2.5 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+                className="w-full bg-transparent px-3 py-2.5 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
               >
                 <option value="Good Fit">Good Fit</option>
                 <option value="Exceptional">Exceptional</option>
                 <option value="Average">Average</option>
                 <option value="Weak candidate">Weak candidate</option>
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
@@ -303,20 +299,20 @@ export const FeedbackTab: React.FC = () => {
               <select
                 value={feedStatus}
                 onChange={(e) => setFeedStatus(e.target.value)}
-                className="w-full bg-transparent px-3 py-2.5 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+                className="w-full bg-transparent px-3 py-2.5 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
               >
                 <option value="Hire">Hire</option>
                 <option value="Hold">Hold</option>
                 <option value="Rejected">Rejected</option>
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="text-xs font-bold text-slate-705">
+        <div className="text-xs font-medium text-slate-700">
           <label className="block mb-1.5">Comments</label>
           <textarea
             rows={4}
@@ -331,7 +327,7 @@ export const FeedbackTab: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-6 py-2.5 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+            className="px-6 py-2.5 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
           </button>
@@ -339,9 +335,9 @@ export const FeedbackTab: React.FC = () => {
       </form>
 
       {/* Table */}
-      <div className="bg-white border border-slate-205 rounded-xl p-5 shadow-sm space-y-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
         <div className="flex justify-between items-center pb-1">
-          <span className="text-xs font-bold text-slate-900">
+          <span className="text-xs font-medium text-slate-900">
             Interview Feedback Records ({filteredFeedbacks.length})
           </span>
 
@@ -350,7 +346,7 @@ export const FeedbackTab: React.FC = () => {
               <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search........"
+                placeholder="Search"
                 value={feedSearch}
                 onChange={(e) => setFeedSearch(e.target.value)}
                 className="pl-8 pr-4 py-1.5 border border-slate-200 bg-white rounded-lg text-xs font-semibold text-slate-900 outline-none w-48"
@@ -361,14 +357,14 @@ export const FeedbackTab: React.FC = () => {
               <select
                 value={feedFilterStatus}
                 onChange={(e) => setFeedFilterStatus(e.target.value)}
-                className="w-full bg-transparent px-3 py-1.5 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+                className="w-full bg-transparent px-3 py-1.5 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
               >
                 <option value="">All Status</option>
                 <option value="Hire">Hire</option>
                 <option value="Hold">Hold</option>
                 <option value="Rejected">Rejected</option>
               </select>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
                 <ChevronDown className="h-3 w-3 text-slate-800" />
               </div>
             </div>
@@ -376,9 +372,9 @@ export const FeedbackTab: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-bold text-slate-800 border-collapse">
+          <table className="w-full text-left text-xs font-medium text-slate-800 border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-450 text-[10px] uppercase">
+              <tr className="border-b border-slate-200 text-slate-400 text-[11px]">
                 <th className="px-4 py-3">Candidate Name</th>
                 <th className="px-4 py-3">Position</th>
                 <th className="px-4 py-3">Interviewer</th>
@@ -389,10 +385,10 @@ export const FeedbackTab: React.FC = () => {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-semibold text-slate-705">
+            <tbody className="divide-y divide-slate-100 font-semibold text-slate-700">
               {filteredFeedbacks.map((f) => (
                 <tr key={f.id} className="hover:bg-slate-50/50">
-                  <td className="px-4 py-3 text-slate-900 font-bold">{f.candidate}</td>
+                  <td className="px-4 py-3 text-slate-900 font-medium">{f.candidate}</td>
                   <td className="px-4 py-3">{f.position}</td>
                   <td className="px-4 py-3 text-slate-500">{f.interviewer}</td>
                   <td className="px-4 py-3 text-slate-400">{f.date}</td>
@@ -412,7 +408,7 @@ export const FeedbackTab: React.FC = () => {
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                      className={`text-[11px] font-medium px-2 py-0.5 rounded-sm border ${
                         f.status === 'Hire'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
                           : f.status === 'Hold'
@@ -427,7 +423,12 @@ export const FeedbackTab: React.FC = () => {
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-2 text-slate-400">
                       <button
-                        onClick={() => toast.info(`Feedback summary for ${f.candidate} copied to clipboard!`)}
+                        onClick={() =>
+                          navigator.clipboard
+                            .writeText(`${f.candidate}: ${f.status}. ${f.comments || ''}`.trim())
+                            .then(() => toast.success(`Feedback summary for ${f.candidate} copied`))
+                            .catch(() => toast.error('Could not copy the summary'))
+                        }
                         className="p-1 hover:text-slate-600 cursor-pointer"
                         title="Share Feedback"
                       >
@@ -467,7 +468,7 @@ export const FeedbackTab: React.FC = () => {
           <button className="p-1 border border-slate-200 rounded bg-white hover:bg-slate-50 text-slate-500 cursor-pointer">
             <ChevronLeft className="h-3 w-3" />
           </button>
-          <button className="px-2.5 py-0.5 text-xs font-bold border rounded bg-blue-50 text-[#0473b8] border-blue-200">1</button>
+          <button className="px-2.5 py-0.5 text-xs font-medium border rounded bg-blue-50 text-[#006666] border-blue-200">1</button>
           <button className="p-1 border border-slate-200 rounded bg-white hover:bg-slate-50 text-slate-500 cursor-pointer">
             <ChevronRight className="h-3 w-3" />
           </button>

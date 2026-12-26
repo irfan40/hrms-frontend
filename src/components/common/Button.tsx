@@ -17,20 +17,20 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-200 rounded-lg focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006666] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer';
 
   const sizeStyles = {
-    sm: 'px-3 py-1.5 text-xs gap-1.5',
-    md: 'px-4 py-2 text-xs font-semibold gap-2',
-    lg: 'px-6 py-2.5 text-sm font-semibold gap-2.5',
+    sm: 'h-8 px-3 text-[13px] gap-1.5',
+    md: 'h-9 px-4 text-sm gap-2',
+    lg: 'h-11 px-5 text-sm gap-2',
   };
 
   const variantStyles = {
-    primary: 'bg-[#0473b8] text-white hover:bg-[#03629e] shadow-sm hover:shadow active:scale-[0.99]',
-    secondary: 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200',
-    outline: 'border border-slate-300 text-slate-700 hover:bg-slate-50',
+    primary: 'bg-[var(--primary-color)] text-white hover:bg-[var(--primary-hover)]',
+    secondary: 'bg-white text-slate-900 hover:bg-slate-50 border border-slate-200',
+    outline: 'border border-slate-200 bg-white text-slate-900 hover:bg-slate-50',
     ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-    danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm',
+    danger: 'bg-rose-600 text-white hover:bg-rose-700',
   };
 
   return (

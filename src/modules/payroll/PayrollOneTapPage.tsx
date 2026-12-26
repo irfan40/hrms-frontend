@@ -1,29 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  ChevronLeft,
-  ChevronRight,
-  FileText,
-  Calendar,
-  DollarSign,
-  Award,
-  UserCheck,
-  CreditCard,
-  Sparkles,
-  TrendingUp,
-  RefreshCw,
-  Search,
-  Download,
-  Eye,
-  Plus,
-  Trash2,
-  Edit2,
-  CheckCircle,
-  XCircle,
-  Users,
-  Printer,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileText, Calendar, DollarSign, Award, UserCheck, CreditCard, TrendingUp, RefreshCw, Search, Download, Eye, Plus, Trash2, CheckCircle, XCircle, Users, Printer, Bot } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
+import { getSession } from '../../services/apiClient';
 import Modal from '../../components/common/Modal';
 import Loader from '../../components/common/Loader';
 import EmptyState from '../../components/common/EmptyState';
@@ -41,6 +20,7 @@ import {
   EmployeeReference,
 } from '../../types/payroll';
 import { PayrollAIFloat } from './PayrollAIFloat';
+import { useDepartmentNames } from '../../hooks/useLookupOptions';
 
 type PayrollTabType =
   | 'statement'
@@ -60,14 +40,14 @@ const TABS: { id: PayrollTabType; label: string; icon: React.ComponentType<{ cla
   { id: 'employment-status', label: 'Employment Status', icon: UserCheck },
   { id: 'pay-on-request', label: 'Pay on Request', icon: CreditCard },
   { id: 'advance-payments', label: 'Advance Payments', icon: TrendingUp },
-  { id: 'reports', label: 'AI Reports and Analytics', icon: Sparkles },
+  { id: 'reports', label: 'AI Reports and Analytics', icon: Bot },
 ];
 
-const DEPARTMENTS = ['All', 'Executive', 'Engineering', 'Marketing', 'Product & Design', 'Operations', 'Finance', 'Sales', 'HR'];
 const PERIODS = ['All', 'July 2025', 'August 2025', 'September 2025', 'October 2025', 'November 2025'];
 const PAGE_SIZE = 10;
 
 export const PayrollOneTapPage: React.FC = () => {
+  const DEPARTMENTS = ['All', ...useDepartmentNames()];
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab') as PayrollTabType | null;
@@ -194,7 +174,7 @@ export const PayrollOneTapPage: React.FC = () => {
     try {
       const updated = await payrollRecordService.pay(selectedRecord.id, numericAmount);
       setRows((prev) => prev.map((r) => (r.id === selectedRecord.id ? updated : r)));
-      toast.success(`Payment of $${numericAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })} completed successfully!`);
+      toast.success(`Payment of $${numericAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })} completed successfully`);
       setSelectedRecord(null);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Payment failed. Please try again.';
@@ -209,7 +189,7 @@ export const PayrollOneTapPage: React.FC = () => {
     try {
       const updated = await payrollRecordService.generateSlip(recordId);
       setRows((prev) => prev.map((r) => (r.id === recordId ? updated : r)));
-      toast.success('Salary slip generated and published!');
+      toast.success('Salary slip generated and published');
     } catch {
       toast.error('Failed to generate salary slip');
     }
@@ -221,13 +201,13 @@ export const PayrollOneTapPage: React.FC = () => {
       const updated = await payrollRecordService.approvePayOnRequest(
         recordId,
         status,
-        status === 'Approved' ? 'Approved by HR Finance' : 'Rejected per policy guidelines',
-        'HR Finance Lead'
+        undefined,
+        getSession()?.user?.name || undefined
       );
       setRows((prev) => prev.map((r) => (r.id === recordId ? updated : r)));
       toast.success(`Payment request marked as ${status}!`);
-    } catch {
-      toast.error('Failed to process payment request');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to process payment request');
     }
   };
 
@@ -257,8 +237,8 @@ export const PayrollOneTapPage: React.FC = () => {
         status: 'Pending',
         payOnRequestDetails: {
           requestedAmount: amt,
-          reason: requestReason.trim() || 'Ad-hoc expense bridge',
-          description: requestDesc.trim() || 'Submitted via Pay on Request portal',
+          reason: requestReason.trim(),
+          description: requestDesc.trim(),
         },
       });
       setRows((prev) => [created, ...prev]);
@@ -267,8 +247,8 @@ export const PayrollOneTapPage: React.FC = () => {
       setRequestReason('');
       setRequestDesc('');
       toast.success(`Payment request submitted for ${emp.name}!`);
-    } catch {
-      toast.error('Failed to submit request');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to submit request');
     } finally {
       setIsSubmitting(false);
     }
@@ -307,6 +287,7 @@ export const PayrollOneTapPage: React.FC = () => {
           remainingBalance: amt,
           repaymentSchedule: advanceSchedule,
           installmentsRemaining: installments,
+          reason: advanceReason.trim(),
         },
       });
       setRows((prev) => [created, ...prev]);
@@ -314,8 +295,8 @@ export const PayrollOneTapPage: React.FC = () => {
       setAdvanceAmount('');
       setAdvanceReason('');
       toast.success(`Salary advance created for ${emp.name}!`);
-    } catch {
-      toast.error('Failed to create advance request');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create advance request');
     } finally {
       setIsSubmitting(false);
     }
@@ -339,7 +320,7 @@ export const PayrollOneTapPage: React.FC = () => {
       setPayGrades((prev) => [...prev, created]);
       setShowCreateGradeModal(false);
       setNewGrade({ gradeCode: '', gradeName: '', minSalary: 0, maxSalary: 0, currency: 'USD', description: '' });
-      toast.success(`Pay Grade '${created.gradeName}' created!`);
+      toast.success(`Pay Grade '${created.gradeName}' created`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to create pay grade';
       toast.error(msg);
@@ -354,7 +335,7 @@ export const PayrollOneTapPage: React.FC = () => {
     try {
       await payGradeService.delete(id);
       setPayGrades((prev) => prev.filter((g) => g.id !== id));
-      toast.success(`Pay grade '${name}' deleted!`);
+      toast.success(`Pay grade '${name}' deleted`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to delete pay grade';
       toast.error(msg);
@@ -393,7 +374,7 @@ export const PayrollOneTapPage: React.FC = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast.success('Payroll export generated!');
+    toast.success('Payroll export generated');
   };
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -401,13 +382,13 @@ export const PayrollOneTapPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="page-banner flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-bold uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-medium mb-2">
             <DollarSign className="h-3.5 w-3.5 text-teal-300" />
             <span>One-Tap Payroll Management Hub</span>
           </div>
-          <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">Payroll in One Tap</h1>
+          <h1 className="text-xl md:text-2xl font-semibold text-white m-0">Payroll in One Tap</h1>
           <p className="text-xs text-teal-100/80 mt-1">
             Automated salary calculations, salary slips, pay bands, pay-on-request approvals, and database-driven analytics.
           </p>
@@ -417,7 +398,7 @@ export const PayrollOneTapPage: React.FC = () => {
           <button
             onClick={loadData}
             disabled={isLoading}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl transition-all cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -425,7 +406,7 @@ export const PayrollOneTapPage: React.FC = () => {
           {['statement', 'upcoming', 'slips'].includes(activeTab) && (
             <button
               onClick={handleExportCSV}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#004848] bg-teal-300 hover:bg-teal-200 rounded-xl transition-all shadow-sm cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#004848] bg-teal-300 hover:bg-teal-200 rounded-xl transition-colors shadow-sm cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export CSV</span>
@@ -443,9 +424,9 @@ export const PayrollOneTapPage: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer flex items-center gap-2 ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer flex items-center gap-2 ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] text-white font-extrabold border-transparent shadow-sm'
+                  ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
@@ -515,7 +496,7 @@ export const PayrollOneTapPage: React.FC = () => {
             {activeTab === 'pay-on-request' && (
               <button
                 onClick={() => setShowPayOnRequestModal(true)}
-                className="px-3.5 py-1.5 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Submit Request</span>
@@ -524,7 +505,7 @@ export const PayrollOneTapPage: React.FC = () => {
             {activeTab === 'advance-payments' && (
               <button
                 onClick={() => setShowAdvanceModal(true)}
-                className="px-3.5 py-1.5 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>New Advance</span>
@@ -547,7 +528,7 @@ export const PayrollOneTapPage: React.FC = () => {
           <p className="text-xs text-red-700 font-semibold">{error}</p>
           <button
             onClick={loadData}
-            className="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded cursor-pointer transition-colors"
+            className="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded cursor-pointer transition-colors"
           >
             Retry Query
           </button>
@@ -562,7 +543,7 @@ export const PayrollOneTapPage: React.FC = () => {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-50 text-[11px] font-semibold text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-4 py-3">Department</th>
@@ -582,8 +563,8 @@ export const PayrollOneTapPage: React.FC = () => {
                     return (
                       <tr key={row.id} className="hover:bg-slate-50/60 transition-colors font-semibold">
                         <td className="px-5 py-3 whitespace-nowrap">
-                          <div className="font-bold text-slate-900">{row.employeeName}</div>
-                          <div className="text-[10px] text-slate-400">{row.employeeId || 'EMP-000'} • {row.designation || 'Staff'}</div>
+                          <div className="font-medium text-slate-900">{row.employeeName}</div>
+                          <div className="text-[11px] text-slate-400">{row.employeeId || '—'} • {row.designation || '—'}</div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-slate-600">{row.department}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-slate-500">{row.period || row.date}</td>
@@ -593,13 +574,13 @@ export const PayrollOneTapPage: React.FC = () => {
                         <td className="px-4 py-3 whitespace-nowrap font-mono text-teal-700">
                           +${(row.allowances || 450).toLocaleString()}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap font-mono font-bold text-slate-900">
+                        <td className="px-4 py-3 whitespace-nowrap font-mono font-medium text-slate-900">
                           ${(row.grossSalary || row.amount * 1.15).toLocaleString()}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap font-mono text-rose-600">
                           -${(row.totalDeductions || 350).toLocaleString()}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap font-mono font-extrabold text-[#004848]">
+                        <td className="px-4 py-3 whitespace-nowrap font-mono font-semibold text-[#004848]">
                           ${(row.netSalary || row.amount).toLocaleString()}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -619,7 +600,7 @@ export const PayrollOneTapPage: React.FC = () => {
                             {!isPaid && (
                               <button
                                 onClick={() => handlePayClick(row)}
-                                className="px-3 py-1 bg-[#004848] hover:bg-[#003333] text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer shadow-sm"
+                                className="px-3 py-1 bg-[#004848] hover:bg-[#003333] text-white text-[11px] font-medium rounded-lg transition-colors cursor-pointer shadow-sm"
                               >
                                 Pay
                               </button>
@@ -644,7 +625,7 @@ export const PayrollOneTapPage: React.FC = () => {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-50 text-[11px] font-semibold text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-4 py-3">Department</th>
@@ -661,30 +642,30 @@ export const PayrollOneTapPage: React.FC = () => {
                   {rows.map((row) => (
                     <tr key={row.id} className="hover:bg-slate-50/60 font-semibold">
                       <td className="px-5 py-3 whitespace-nowrap">
-                        <div className="font-bold text-slate-900">{row.employeeName}</div>
-                        <div className="text-[10px] text-slate-400">{row.employeeId || 'EMP-000'}</div>
+                        <div className="font-medium text-slate-900">{row.employeeName}</div>
+                        <div className="text-[11px] text-slate-400">{row.employeeId || '—'}</div>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-slate-600">{row.department}</td>
                       <td className="px-4 py-3 whitespace-nowrap text-slate-700">{row.date}</td>
-                      <td className="px-4 py-3 whitespace-nowrap text-slate-500">{row.period || 'August 2025'}</td>
+                      <td className="px-4 py-3 whitespace-nowrap text-slate-500">{row.period || '—'}</td>
                       <td className="px-4 py-3 whitespace-nowrap font-mono text-slate-800">
                         ${(row.grossSalary || row.amount * 1.15).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap font-mono text-rose-600">
                         -${(row.totalDeductions || 350).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap font-mono font-extrabold text-[#004848]">
+                      <td className="px-4 py-3 whitespace-nowrap font-mono font-semibold text-[#004848]">
                         ${(row.netSalary || row.amount).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        <span className="px-2.5 py-0.5 rounded-sm text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
                           Cycle Scheduled
                         </span>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-right">
                         <button
                           onClick={() => handlePayClick(row)}
-                          className="px-3.5 py-1 bg-[#004848] hover:bg-[#003333] text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer shadow-sm"
+                          className="px-3.5 py-1 bg-[#004848] hover:bg-[#003333] text-white text-[11px] font-medium rounded-lg transition-colors cursor-pointer shadow-sm"
                         >
                           Process Pay
                         </button>
@@ -706,7 +687,7 @@ export const PayrollOneTapPage: React.FC = () => {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-50 text-[11px] font-semibold text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-4 py-3">Department</th>
@@ -721,16 +702,16 @@ export const PayrollOneTapPage: React.FC = () => {
                   {rows.map((row) => (
                     <tr key={row.id} className="hover:bg-slate-50/60 font-semibold">
                       <td className="px-5 py-3 whitespace-nowrap">
-                        <div className="font-bold text-slate-900">{row.employeeName}</div>
-                        <div className="text-[10px] text-slate-400">{row.employeeId || 'EMP-000'}</div>
+                        <div className="font-medium text-slate-900">{row.employeeName}</div>
+                        <div className="text-[11px] text-slate-400">{row.employeeId || '—'}</div>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-slate-600">{row.department}</td>
                       <td className="px-4 py-3 whitespace-nowrap text-slate-500">{row.period || row.date}</td>
-                      <td className="px-4 py-3 whitespace-nowrap font-mono font-extrabold text-[#004848]">
+                      <td className="px-4 py-3 whitespace-nowrap font-mono font-semibold text-[#004848]">
                         ${(row.netSalary || row.amount).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                        <span className={`px-2.5 py-0.5 rounded-sm text-[11px] font-medium border ${
                           row.slipsGenerated
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -745,7 +726,7 @@ export const PayrollOneTapPage: React.FC = () => {
                         <div className="flex justify-end items-center gap-2">
                           <button
                             onClick={() => setViewSlipModal(row)}
-                            className="px-2.5 py-1 text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1"
+                            className="px-2.5 py-1 text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
                           >
                             <Eye className="h-3 w-3" />
                             <span>View Slip</span>
@@ -753,7 +734,7 @@ export const PayrollOneTapPage: React.FC = () => {
                           {!row.slipsGenerated && (
                             <button
                               onClick={() => handleGenerateSlip(row.id)}
-                              className="px-3 py-1 bg-[#004848] hover:bg-[#003333] text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer shadow-sm"
+                              className="px-3 py-1 bg-[#004848] hover:bg-[#003333] text-white text-[11px] font-medium rounded-lg transition-colors cursor-pointer shadow-sm"
                             >
                               Generate
                             </button>
@@ -774,12 +755,12 @@ export const PayrollOneTapPage: React.FC = () => {
         <div className="space-y-4 animate-fade-in">
           <div className="flex justify-between items-center bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 m-0">Corporate Salary Pay Grades</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Corporate Salary Pay Grades</h3>
               <p className="text-xs text-slate-500 mt-0.5">Defined compensation ranges, salary bands, and grade allowances.</p>
             </div>
             <button
               onClick={() => setShowCreateGradeModal(true)}
-              className="px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 bg-[#004848] hover:bg-[#003333] text-white text-xs font-medium rounded-xl transition-colors shadow-sm cursor-pointer flex items-center gap-1.5"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Create Pay Grade</span>
@@ -790,15 +771,15 @@ export const PayrollOneTapPage: React.FC = () => {
             {payGrades.map((grade) => (
               <div
                 key={grade.id}
-                className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-all space-y-4"
+                className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-colors space-y-4"
               >
                 <div className="space-y-2.5">
                   <div className="flex justify-between items-start">
                     <div>
-                      <span className="text-[10px] font-extrabold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-sm">
                         {grade.gradeCode}
                       </span>
-                      <h4 className="text-sm font-bold text-slate-900 mt-1.5">{grade.gradeName}</h4>
+                      <h4 className="text-sm font-medium text-slate-900 mt-1.5">{grade.gradeName}</h4>
                     </div>
                     <button
                       onClick={() => handleDeletePayGrade(grade.id, grade.gradeName)}
@@ -810,20 +791,20 @@ export const PayrollOneTapPage: React.FC = () => {
                   </div>
 
                   <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Salary Range</span>
-                    <span className="text-base font-extrabold text-[#004848] font-mono block mt-0.5">
+                    <span className="text-[11px] font-medium text-slate-400 block">Salary Range</span>
+                    <span className="text-base font-semibold text-[#004848] font-mono block mt-0.5">
                       ${grade.minSalary.toLocaleString()} – ${grade.maxSalary.toLocaleString()} / yr
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed">{grade.description || 'No description provided.'}</p>
+                  <p className="text-xs text-slate-600 leading-relaxed">{grade.description || '—'}</p>
 
                   {grade.allowances && grade.allowances.length > 0 && (
                     <div className="space-y-1 pt-1">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Grade Allowances:</span>
+                      <span className="text-[11px] font-medium text-slate-400 block">Grade Allowances:</span>
                       <div className="flex flex-wrap gap-1.5">
                         {grade.allowances.map((a, i) => (
-                          <span key={i} className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">
+                          <span key={i} className="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">
                             {a.name}: +${a.amount}
                           </span>
                         ))}
@@ -839,7 +820,7 @@ export const PayrollOneTapPage: React.FC = () => {
                       {grade.assignedEmployees?.length || 0} Employees Assigned
                     </span>
                   </div>
-                  <span className="text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
+                  <span className="text-emerald-600 font-medium text-[11px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
                     Active
                   </span>
                 </div>
@@ -855,32 +836,32 @@ export const PayrollOneTapPage: React.FC = () => {
           {/* Status Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Active Full-Time</span>
-              <span className="text-2xl font-extrabold text-[#004848] block mt-1">
-                {employmentSummary?.activeCount ?? 142}
+              <span className="text-[11px] font-medium text-slate-400 block">Active Full-Time</span>
+              <span className="text-2xl font-semibold text-[#004848] block mt-1">
+                {employmentSummary?.activeCount ?? 0}
               </span>
-              <span className="text-[10px] text-emerald-600 font-semibold block mt-0.5">100% Payroll Eligible</span>
+              <span className="text-[11px] text-emerald-600 font-semibold block mt-0.5">100% Payroll Eligible</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Probationary Staff</span>
-              <span className="text-2xl font-extrabold text-amber-600 block mt-1">
-                {employmentSummary?.probationCount ?? 9}
+              <span className="text-[11px] font-medium text-slate-400 block">Probationary Staff</span>
+              <span className="text-2xl font-semibold text-amber-600 block mt-1">
+                {employmentSummary?.probationCount ?? 0}
               </span>
-              <span className="text-[10px] text-slate-500 font-semibold block mt-0.5">Standard Base Payout</span>
+              <span className="text-[11px] text-slate-500 font-semibold block mt-0.5">Standard Base Payout</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Contract / Freelance</span>
-              <span className="text-2xl font-extrabold text-indigo-600 block mt-1">
-                {employmentSummary?.contractCount ?? 15}
+              <span className="text-[11px] font-medium text-slate-400 block">Contract / Freelance</span>
+              <span className="text-2xl font-semibold text-indigo-600 block mt-1">
+                {employmentSummary?.contractCount ?? 0}
               </span>
-              <span className="text-[10px] text-indigo-600 font-semibold block mt-0.5">1099 Invoiced Schedule</span>
+              <span className="text-[11px] text-indigo-600 font-semibold block mt-0.5">1099 Invoiced Schedule</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Resigned / Separated</span>
-              <span className="text-2xl font-extrabold text-rose-600 block mt-1">
-                {employmentSummary?.terminatedCount ?? 4}
+              <span className="text-[11px] font-medium text-slate-400 block">Resigned / Separated</span>
+              <span className="text-2xl font-semibold text-rose-600 block mt-1">
+                {employmentSummary?.terminatedCount ?? 0}
               </span>
-              <span className="text-[10px] text-rose-500 font-semibold block mt-0.5">F&F Settlement Track</span>
+              <span className="text-[11px] text-rose-500 font-semibold block mt-0.5">F&F Settlement Track</span>
             </div>
           </div>
 
@@ -888,13 +869,13 @@ export const PayrollOneTapPage: React.FC = () => {
           <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex justify-between items-center">
               <div>
-                <h3 className="text-xs font-bold text-slate-900 m-0">Employee Payroll Eligibility Register</h3>
+                <h3 className="text-xs font-medium text-slate-900 m-0">Employee Payroll Eligibility Register</h3>
                 <p className="text-[11px] text-slate-500 m-0">Real-time status synced from core Employee database.</p>
               </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-50 text-[11px] font-semibold text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-4 py-3">Department</th>
@@ -909,8 +890,8 @@ export const PayrollOneTapPage: React.FC = () => {
                   {(employmentSummary?.employees || []).map((emp) => (
                     <tr key={emp.id} className="hover:bg-slate-50/60">
                       <td className="px-5 py-3 whitespace-nowrap">
-                        <div className="font-bold text-slate-900">{emp.name}</div>
-                        <div className="text-[10px] text-slate-400">{emp.employeeId}</div>
+                        <div className="font-medium text-slate-900">{emp.name}</div>
+                        <div className="text-[11px] text-slate-400">{emp.employeeId}</div>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-slate-600">{emp.department}</td>
                       <td className="px-4 py-3 whitespace-nowrap text-slate-600">{emp.designation}</td>
@@ -920,7 +901,7 @@ export const PayrollOneTapPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1 text-[11px] font-bold ${
+                        <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${
                           emp.payrollEligible ? 'text-emerald-700' : 'text-rose-600'
                         }`}>
                           {emp.payrollEligible ? <CheckCircle className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
@@ -952,7 +933,7 @@ export const PayrollOneTapPage: React.FC = () => {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-50 text-[11px] font-semibold text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-4 py-3">Department</th>
@@ -967,34 +948,34 @@ export const PayrollOneTapPage: React.FC = () => {
                   {rows.map((row) => (
                     <tr key={row.id} className="hover:bg-slate-50/60">
                       <td className="px-5 py-3 whitespace-nowrap">
-                        <div className="font-bold text-slate-900">{row.employeeName}</div>
-                        <div className="text-[10px] text-slate-400">{row.employeeId || 'EMP-000'}</div>
+                        <div className="font-medium text-slate-900">{row.employeeName}</div>
+                        <div className="text-[11px] text-slate-400">{row.employeeId || '—'}</div>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-slate-600">{row.department}</td>
-                      <td className="px-4 py-3 whitespace-nowrap font-mono font-extrabold text-[#004848]">
+                      <td className="px-4 py-3 whitespace-nowrap font-mono font-semibold text-[#004848]">
                         ${(row.payOnRequestDetails?.requestedAmount || row.amount).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-slate-600 max-w-xs truncate">
-                        {row.payOnRequestDetails?.reason || 'Ad-hoc expense advance'}
+                        {row.payOnRequestDetails?.reason || '—'}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-slate-500">{row.date}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <Badge variant={row.status === 'Paid' ? 'success' : 'warning'} size="sm">
-                          {row.status === 'Paid' ? 'Approved & Paid' : 'Pending Review'}
+                        <Badge variant={row.status === 'Paid' ? 'success' : row.status === 'Failed' ? 'error' : 'warning'} size="sm">
+                          {row.status === 'Paid' ? 'Approved & Paid' : row.status === 'Failed' ? 'Rejected' : 'Pending Review'}
                         </Badge>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-right">
-                        {row.status !== 'Paid' ? (
+                        {row.status !== 'Paid' && row.status !== 'Failed' ? (
                           <div className="flex justify-end gap-1.5">
                             <button
                               onClick={() => handleApprovePayRequest(row.id, 'Approved')}
-                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold cursor-pointer transition-colors shadow-sm"
+                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-medium cursor-pointer transition-colors shadow-sm"
                             >
                               Approve
                             </button>
                             <button
                               onClick={() => handleApprovePayRequest(row.id, 'Rejected')}
-                              className="px-2.5 py-1 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 rounded text-[11px] font-bold cursor-pointer transition-colors"
+                              className="px-2.5 py-1 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 rounded text-[11px] font-medium cursor-pointer transition-colors"
                             >
                               Reject
                             </button>
@@ -1020,7 +1001,7 @@ export const PayrollOneTapPage: React.FC = () => {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-50 text-[11px] font-semibold text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-4 py-3">Total Advance</th>
@@ -1039,19 +1020,19 @@ export const PayrollOneTapPage: React.FC = () => {
                     return (
                       <tr key={row.id} className="hover:bg-slate-50/60">
                         <td className="px-5 py-3 whitespace-nowrap">
-                          <div className="font-bold text-slate-900">{row.employeeName}</div>
-                          <div className="text-[10px] text-slate-400">{row.department} • {row.employeeId || 'EMP-000'}</div>
+                          <div className="font-medium text-slate-900">{row.employeeName}</div>
+                          <div className="text-[11px] text-slate-400">{row.department} • {row.employeeId || '—'}</div>
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap font-mono font-bold text-slate-800">
+                        <td className="px-4 py-3 whitespace-nowrap font-mono font-medium text-slate-800">
                           ${totalAdv.toLocaleString()}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-slate-600">
-                          {row.advanceDetails?.repaymentSchedule || '6 Monthly Installments'}
+                          {row.advanceDetails?.repaymentSchedule || '—'}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap font-mono text-teal-700 font-bold">
+                        <td className="px-4 py-3 whitespace-nowrap font-mono text-teal-700 font-medium">
                           ${installment.toLocaleString()} / mo
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap font-mono font-extrabold text-rose-600">
+                        <td className="px-4 py-3 whitespace-nowrap font-mono font-semibold text-rose-600">
                           ${remaining.toLocaleString()}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -1063,7 +1044,7 @@ export const PayrollOneTapPage: React.FC = () => {
                           {row.status !== 'Paid' ? (
                             <button
                               onClick={() => handlePayClick(row)}
-                              className="px-3 py-1 bg-[#004848] hover:bg-[#003333] text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer shadow-sm"
+                              className="px-3 py-1 bg-[#004848] hover:bg-[#003333] text-white text-[11px] font-medium rounded-lg transition-colors cursor-pointer shadow-sm"
                             >
                               Disburse
                             </button>
@@ -1086,34 +1067,34 @@ export const PayrollOneTapPage: React.FC = () => {
         <div className="space-y-5 animate-fade-in">
           {/* Metrics Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-white border border-teal-100 rounded-xl p-4 shadow-sm bg-gradient-to-br from-white to-teal-50/30">
-              <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider block">Total Monthly Outflow</span>
-              <span className="text-2xl font-extrabold text-[#004848] font-mono block mt-1">
-                ${(reports?.totalMonthlyOutflow || 482500).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+            <div className="bg-white border border-teal-100 rounded-xl p-4 shadow-sm bg-white">
+              <span className="text-[11px] font-medium text-teal-800 block">Total Monthly Outflow</span>
+              <span className="text-2xl font-semibold text-[#004848] font-mono block mt-1">
+                ${(reports?.totalMonthlyOutflow ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </span>
-              <span className="text-[10px] text-teal-600 font-semibold block mt-0.5">Disbursed & Scheduled Net</span>
+              <span className="text-[11px] text-teal-600 font-semibold block mt-0.5">Disbursed & Scheduled Net</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Gross Payroll Base</span>
-              <span className="text-2xl font-extrabold text-slate-900 font-mono block mt-1">
-                ${(reports?.totalGrossPayroll || 525000).toLocaleString()}
+              <span className="text-[11px] font-medium text-slate-400 block">Gross Payroll Base</span>
+              <span className="text-2xl font-semibold text-slate-900 font-mono block mt-1">
+                ${(reports?.totalGrossPayroll ?? 0).toLocaleString()}
               </span>
-              <span className="text-[10px] text-slate-500 font-semibold block mt-0.5">Pre-tax & statutory base</span>
+              <span className="text-[11px] text-slate-500 font-semibold block mt-0.5">Pre-tax & statutory base</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Statutory & Tax Deductions</span>
-              <span className="text-2xl font-extrabold text-rose-600 font-mono block mt-1">
-                ${(reports?.totalDeductions || 42500).toLocaleString()}
+              <span className="text-[11px] font-medium text-slate-400 block">Statutory & Tax Deductions</span>
+              <span className="text-2xl font-semibold text-rose-600 font-mono block mt-1">
+                ${(reports?.totalDeductions ?? 0).toLocaleString()}
               </span>
-              <span className="text-[10px] text-rose-500 font-semibold block mt-0.5">EPF, ESI, TDS withholds</span>
+              <span className="text-[11px] text-rose-500 font-semibold block mt-0.5">EPF, ESI, TDS withholds</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Payment Completion</span>
-              <span className="text-2xl font-extrabold text-emerald-600 font-mono block mt-1">
-                {reports?.completionRatePercent || 85}%
+              <span className="text-[11px] font-medium text-slate-400 block">Payment Completion</span>
+              <span className="text-2xl font-semibold text-emerald-600 font-mono block mt-1">
+                {reports?.completionRatePercent ?? 0}%
               </span>
-              <span className="text-[10px] text-emerald-600 font-semibold block mt-0.5">
-                {reports?.paidCount || 12} Paid • {reports?.pendingCount || 2} Pending
+              <span className="text-[11px] text-emerald-600 font-semibold block mt-0.5">
+                {reports?.paidCount ?? 0} Paid • {reports?.pendingCount ?? 0} Pending
               </span>
             </div>
           </div>
@@ -1121,15 +1102,9 @@ export const PayrollOneTapPage: React.FC = () => {
           {/* Department Breakdown & Monthly Trends */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider m-0">Department Payroll Distribution</h3>
+              <h3 className="text-xs font-medium text-slate-900 m-0">Department Payroll Distribution</h3>
               <div className="space-y-2.5">
-                {(reports?.departmentDistribution || [
-                  { department: 'Engineering', gross: 185000, count: 18 },
-                  { department: 'Executive', gross: 95000, count: 4 },
-                  { department: 'Marketing', gross: 64000, count: 8 },
-                  { department: 'Product & Design', gross: 58000, count: 6 },
-                  { department: 'Operations', gross: 42000, count: 5 },
-                ]).map((dept, idx) => (
+                {(reports?.departmentDistribution || []).map((dept, idx) => (
                   <div key={idx} className="space-y-1">
                     <div className="flex justify-between text-xs font-semibold">
                       <span className="text-slate-800">{dept.department} ({dept.count} staff)</span>
@@ -1147,18 +1122,18 @@ export const PayrollOneTapPage: React.FC = () => {
             </div>
 
             <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider m-0">Outstanding Advance Recovery</h3>
+              <h3 className="text-xs font-medium text-slate-900 m-0">Outstanding Advance Recovery</h3>
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-3">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-slate-500">Total Granted Advances:</span>
-                  <span className="font-mono font-bold text-slate-800">
-                    ${(reports?.advancesSummary?.totalAdvances || 18500).toLocaleString()}
+                  <span className="font-mono font-medium text-slate-800">
+                    ${(reports?.advancesSummary?.totalAdvances ?? 0).toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-slate-500">Remaining Balance to Deduct:</span>
-                  <span className="font-mono font-extrabold text-rose-600">
-                    ${(reports?.advancesSummary?.outstandingBalance || 4500).toLocaleString()}
+                  <span className="font-mono font-semibold text-rose-600">
+                    ${(reports?.advancesSummary?.outstandingBalance ?? 0).toLocaleString()}
                   </span>
                 </div>
                 <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
@@ -1166,12 +1141,12 @@ export const PayrollOneTapPage: React.FC = () => {
                     className="bg-emerald-500 h-full rounded-full"
                     style={{
                       width: `${Math.round(
-                        (1 - (reports?.advancesSummary?.outstandingBalance || 4500) / (reports?.advancesSummary?.totalAdvances || 18500)) * 100
+                        (1 - (reports?.advancesSummary?.outstandingBalance ?? 0) / (reports?.advancesSummary?.totalAdvances ?? 0)) * 100
                       )}%`,
                     }}
                   />
                 </div>
-                <span className="text-[10px] text-slate-400 block text-right font-medium">
+                <span className="text-[11px] text-slate-400 block text-right font-medium">
                   Auto-synced with monthly salary statement deduction
                 </span>
               </div>
@@ -1194,7 +1169,7 @@ export const PayrollOneTapPage: React.FC = () => {
             <button
               key={page}
               onClick={() => setCurrentPage(page)}
-              className={`px-3 py-1 text-xs font-bold border rounded-md transition-colors cursor-pointer ${
+              className={`px-3 py-1 text-xs font-medium border rounded-md transition-colors cursor-pointer ${
                 currentPage === page
                   ? 'bg-[#004848] text-white border-[#004848] shadow-sm'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
@@ -1224,7 +1199,7 @@ export const PayrollOneTapPage: React.FC = () => {
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-slate-500">Employee:</span>
-                <span className="font-bold text-slate-800">{selectedRecord.employeeName}</span>
+                <span className="font-medium text-slate-800">{selectedRecord.employeeName}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Department:</span>
@@ -1238,7 +1213,7 @@ export const PayrollOneTapPage: React.FC = () => {
           )}
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Confirm Net Payment Amount</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Confirm Net Payment Amount</label>
             <input
               type="text"
               value={payAmount}
@@ -1253,14 +1228,14 @@ export const PayrollOneTapPage: React.FC = () => {
             <button
               onClick={() => setSelectedRecord(null)}
               disabled={isSubmitting}
-              className="px-5 py-2 border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 text-xs transition-all bg-white cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 text-xs transition-colors bg-white cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               onClick={handleConfirmPay}
               disabled={isSubmitting}
-              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg shadow-sm text-xs cursor-pointer transition-colors disabled:opacity-50 flex items-center gap-1.5"
+              className="px-6 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg shadow-sm text-xs cursor-pointer transition-colors disabled:opacity-50 flex items-center gap-1.5"
             >
               {isSubmitting && <RefreshCw className="h-3.5 w-3.5 animate-spin" />}
               <span>{isSubmitting ? 'Processing Wire...' : 'Authorize Payment'}</span>
@@ -1279,42 +1254,42 @@ export const PayrollOneTapPage: React.FC = () => {
           <div className="space-y-4 text-xs">
             <div className="bg-[#004848] text-white p-4 rounded-xl flex justify-between items-center">
               <div>
-                <span className="text-[10px] text-teal-200 uppercase tracking-wider block">Official Statement</span>
-                <h4 className="text-base font-bold m-0">{viewStatementModal.employeeName}</h4>
+                <span className="text-[11px] text-teal-200 block">Official Statement</span>
+                <h4 className="text-base font-medium m-0">{viewStatementModal.employeeName}</h4>
                 <span className="text-xs text-teal-100">{viewStatementModal.department} • {viewStatementModal.employeeId}</span>
               </div>
               <div className="text-right">
-                <span className="text-[10px] text-teal-200 uppercase tracking-wider block">Net Payout</span>
-                <span className="text-xl font-extrabold font-mono">${(viewStatementModal.netSalary || viewStatementModal.amount).toLocaleString()}</span>
+                <span className="text-[11px] text-teal-200 block">Net Payout</span>
+                <span className="text-xl font-semibold font-mono">${(viewStatementModal.netSalary || viewStatementModal.amount).toLocaleString()}</span>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 bg-slate-50 rounded-lg space-y-1">
-                <span className="text-slate-400 text-[10px] font-bold block uppercase">Earnings</span>
-                <div className="flex justify-between"><span>Basic:</span> <span className="font-mono font-bold">${(viewStatementModal.basicSalary || 2200).toLocaleString()}</span></div>
+                <span className="text-slate-400 text-[11px] font-medium block">Earnings</span>
+                <div className="flex justify-between"><span>Basic:</span> <span className="font-mono font-medium">${(viewStatementModal.basicSalary || 2200).toLocaleString()}</span></div>
                 <div className="flex justify-between"><span>Allowances:</span> <span className="font-mono text-teal-700">+${(viewStatementModal.allowances || 450).toLocaleString()}</span></div>
                 <div className="flex justify-between"><span>Bonuses:</span> <span className="font-mono text-teal-700">+${(viewStatementModal.bonuses || 200).toLocaleString()}</span></div>
-                <div className="flex justify-between border-t border-slate-200 pt-1 font-bold"><span>Gross:</span> <span>${(viewStatementModal.grossSalary || 2850).toLocaleString()}</span></div>
+                <div className="flex justify-between border-t border-slate-200 pt-1 font-medium"><span>Gross:</span> <span>${(viewStatementModal.grossSalary || 2850).toLocaleString()}</span></div>
               </div>
 
               <div className="p-3 bg-slate-50 rounded-lg space-y-1">
-                <span className="text-slate-400 text-[10px] font-bold block uppercase">Deductions</span>
+                <span className="text-slate-400 text-[11px] font-medium block">Deductions</span>
                 <div className="flex justify-between"><span>TDS / Tax:</span> <span className="font-mono text-rose-600">-${(viewStatementModal.taxDeductions || 285).toLocaleString()}</span></div>
                 <div className="flex justify-between"><span>EPF / Other:</span> <span className="font-mono text-rose-600">-${(viewStatementModal.otherDeductions || 65).toLocaleString()}</span></div>
-                <div className="flex justify-between border-t border-slate-200 pt-1 font-bold text-rose-700"><span>Total:</span> <span>-${(viewStatementModal.totalDeductions || 350).toLocaleString()}</span></div>
+                <div className="flex justify-between border-t border-slate-200 pt-1 font-medium text-rose-700"><span>Total:</span> <span>-${(viewStatementModal.totalDeductions || 350).toLocaleString()}</span></div>
               </div>
             </div>
 
             <div className="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-lg flex justify-between">
               <span>Status: <strong className="text-slate-800">{viewStatementModal.status}</strong></span>
-              <span>Payment Method: <strong className="text-slate-800">{viewStatementModal.paymentMethod || 'Bank Transfer'}</strong></span>
+              <span>Payment Method: <strong className="text-slate-800">{viewStatementModal.paymentMethod || '—'}</strong></span>
             </div>
 
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setViewStatementModal(null)}
-                className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs cursor-pointer"
+                className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg text-xs cursor-pointer"
               >
                 Close
               </button>
@@ -1334,8 +1309,8 @@ export const PayrollOneTapPage: React.FC = () => {
             <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-sm space-y-3">
               <div className="flex justify-between items-center border-b border-slate-200 pb-3">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#004848] m-0">HUREMASO GLOBAL HRMS</h3>
-                  <p className="text-[10px] text-slate-400 m-0">Confidential Salary Pay Slip • {viewSlipModal.period || viewSlipModal.date}</p>
+                  <h3 className="text-sm font-semibold text-[#004848] m-0">HUREMASO GLOBAL HRMS</h3>
+                  <p className="text-[11px] text-slate-400 m-0">Confidential Salary Pay Slip • {viewSlipModal.period || viewSlipModal.date}</p>
                 </div>
                 <Badge variant={viewSlipModal.status === 'Paid' ? 'success' : 'warning'} size="sm">
                   {viewSlipModal.status}
@@ -1343,21 +1318,21 @@ export const PayrollOneTapPage: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs py-1">
-                <div><span className="text-slate-400 text-[10px] block">EMPLOYEE</span><strong className="text-slate-800">{viewSlipModal.employeeName}</strong></div>
-                <div><span className="text-slate-400 text-[10px] block">EMPLOYEE ID</span><strong className="text-slate-800">{viewSlipModal.employeeId || 'EMP-1001'}</strong></div>
-                <div><span className="text-slate-400 text-[10px] block">DEPARTMENT</span><strong className="text-slate-800">{viewSlipModal.department}</strong></div>
-                <div><span className="text-slate-400 text-[10px] block">PAYMENT METHOD</span><strong className="text-slate-800">{viewSlipModal.paymentMethod || 'Bank Wire Transfer'}</strong></div>
+                <div><span className="text-slate-400 text-[11px] block">EMPLOYEE</span><strong className="text-slate-800">{viewSlipModal.employeeName}</strong></div>
+                <div><span className="text-slate-400 text-[11px] block">EMPLOYEE ID</span><strong className="text-slate-800">{viewSlipModal.employeeId || '—'}</strong></div>
+                <div><span className="text-slate-400 text-[11px] block">DEPARTMENT</span><strong className="text-slate-800">{viewSlipModal.department}</strong></div>
+                <div><span className="text-slate-400 text-[11px] block">PAYMENT METHOD</span><strong className="text-slate-800">{viewSlipModal.paymentMethod || '—'}</strong></div>
               </div>
 
               <div className="border-t border-slate-200 pt-3 space-y-1.5 font-mono text-xs">
                 <div className="flex justify-between"><span className="text-slate-600">Basic Earnings</span><span>${(viewSlipModal.basicSalary || 2200).toLocaleString()}</span></div>
                 <div className="flex justify-between"><span className="text-slate-600">Special Allowances</span><span>+${(viewSlipModal.allowances || 450).toLocaleString()}</span></div>
                 <div className="flex justify-between"><span className="text-slate-600">Performance Bonuses</span><span>+${(viewSlipModal.bonuses || 200).toLocaleString()}</span></div>
-                <div className="flex justify-between border-t border-dashed border-slate-200 pt-1 font-bold text-slate-900">
+                <div className="flex justify-between border-t border-dashed border-slate-200 pt-1 font-medium text-slate-900">
                   <span>Gross Pay</span><span>${(viewSlipModal.grossSalary || 2850).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-rose-600"><span className="text-slate-600">Income Tax & Statutory Withholds</span><span>-${(viewSlipModal.totalDeductions || 350).toLocaleString()}</span></div>
-                <div className="flex justify-between border-t-2 border-slate-800 pt-1.5 text-sm font-extrabold text-[#004848]">
+                <div className="flex justify-between border-t-2 border-slate-800 pt-1.5 text-sm font-semibold text-[#004848]">
                   <span>NET SALARY DISBURSED</span><span>${(viewSlipModal.netSalary || viewSlipModal.amount).toLocaleString()}</span>
                 </div>
               </div>
@@ -1367,16 +1342,16 @@ export const PayrollOneTapPage: React.FC = () => {
               <button
                 onClick={() => {
                   window.print();
-                  toast.success('Pay slip sent to printer!');
+                  toast.success('Pay slip sent to printer');
                 }}
-                className="px-4 py-2 border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold rounded-lg text-xs cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium rounded-lg text-xs cursor-pointer flex items-center gap-1.5"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Print Slip</span>
               </button>
               <button
                 onClick={() => setViewSlipModal(null)}
-                className="px-5 py-2 bg-[#004848] text-white hover:bg-[#003333] font-bold rounded-lg text-xs cursor-pointer shadow-sm"
+                className="px-5 py-2 bg-[#004848] text-white hover:bg-[#003333] font-medium rounded-lg text-xs cursor-pointer shadow-sm"
               >
                 Done
               </button>
@@ -1394,18 +1369,18 @@ export const PayrollOneTapPage: React.FC = () => {
         <form onSubmit={handleCreatePayGrade} className="space-y-3.5 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Grade Code (e.g. GR-D)</label>
+              <label className="block font-medium text-slate-700 mb-1">Grade Code (e.g. GR-D)</label>
               <input
                 type="text"
                 required
                 value={newGrade.gradeCode}
                 onChange={(e) => setNewGrade({ ...newGrade, gradeCode: e.target.value.toUpperCase() })}
                 placeholder="GR-D"
-                className="w-full border border-slate-200 rounded-lg p-2.5 font-bold uppercase text-slate-800 outline-none focus:border-[#004848]"
+                className="w-full border border-slate-200 rounded-lg p-2.5 font-medium text-slate-800 outline-none focus:border-[#004848]"
               />
             </div>
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Grade Title / Band</label>
+              <label className="block font-medium text-slate-700 mb-1">Grade Title / Band</label>
               <input
                 type="text"
                 required
@@ -1419,7 +1394,7 @@ export const PayrollOneTapPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Minimum Base Salary ($ / yr)</label>
+              <label className="block font-medium text-slate-700 mb-1">Minimum Base Salary ($ / yr)</label>
               <input
                 type="number"
                 required
@@ -1430,7 +1405,7 @@ export const PayrollOneTapPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Maximum Base Salary ($ / yr)</label>
+              <label className="block font-medium text-slate-700 mb-1">Maximum Base Salary ($ / yr)</label>
               <input
                 type="number"
                 required
@@ -1443,7 +1418,7 @@ export const PayrollOneTapPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Grade Description & Responsibilities</label>
+            <label className="block font-medium text-slate-700 mb-1">Grade Description & Responsibilities</label>
             <textarea
               rows={2}
               value={newGrade.description}
@@ -1457,14 +1432,14 @@ export const PayrollOneTapPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowCreateGradeModal(false)}
-              className="px-4 py-2 border border-slate-200 text-slate-700 font-bold rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg cursor-pointer shadow-sm disabled:opacity-50"
+              className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg cursor-pointer shadow-sm disabled:opacity-50"
             >
               {isSubmitting ? 'Saving...' : 'Save Grade'}
             </button>
@@ -1480,7 +1455,7 @@ export const PayrollOneTapPage: React.FC = () => {
       >
         <form onSubmit={handleSubmitPayOnRequest} className="space-y-3.5 text-xs">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Select Employee</label>
+            <label className="block font-medium text-slate-700 mb-1">Select Employee</label>
             <select
               required
               value={requestEmployeeId}
@@ -1497,7 +1472,7 @@ export const PayrollOneTapPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Requested Amount ($)</label>
+            <label className="block font-medium text-slate-700 mb-1">Requested Amount ($)</label>
             <input
               type="number"
               required
@@ -1510,7 +1485,7 @@ export const PayrollOneTapPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Reason for Request</label>
+            <label className="block font-medium text-slate-700 mb-1">Reason for Request</label>
             <input
               type="text"
               required
@@ -1522,7 +1497,7 @@ export const PayrollOneTapPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Description / Notes</label>
+            <label className="block font-medium text-slate-700 mb-1">Description / Notes</label>
             <textarea
               rows={2}
               value={requestDesc}
@@ -1536,14 +1511,14 @@ export const PayrollOneTapPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowPayOnRequestModal(false)}
-              className="px-4 py-2 border border-slate-200 text-slate-700 font-bold rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg cursor-pointer shadow-sm disabled:opacity-50"
+              className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg cursor-pointer shadow-sm disabled:opacity-50"
             >
               {isSubmitting ? 'Submitting...' : 'Submit Request'}
             </button>
@@ -1559,7 +1534,7 @@ export const PayrollOneTapPage: React.FC = () => {
       >
         <form onSubmit={handleSubmitAdvanceRequest} className="space-y-3.5 text-xs">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Select Employee</label>
+            <label className="block font-medium text-slate-700 mb-1">Select Employee</label>
             <select
               required
               value={advanceEmployeeId}
@@ -1577,7 +1552,7 @@ export const PayrollOneTapPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Total Advance ($)</label>
+              <label className="block font-medium text-slate-700 mb-1">Total Advance ($)</label>
               <input
                 type="number"
                 required
@@ -1589,7 +1564,7 @@ export const PayrollOneTapPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Repayment Schedule</label>
+              <label className="block font-medium text-slate-700 mb-1">Repayment Schedule</label>
               <select
                 value={advanceSchedule}
                 onChange={(e) => setAdvanceSchedule(e.target.value)}
@@ -1603,7 +1578,7 @@ export const PayrollOneTapPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Advance Reason</label>
+            <label className="block font-medium text-slate-700 mb-1">Advance Reason</label>
             <input
               type="text"
               required
@@ -1618,14 +1593,14 @@ export const PayrollOneTapPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAdvanceModal(false)}
-              className="px-4 py-2 border border-slate-200 text-slate-700 font-bold rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-bold rounded-lg cursor-pointer shadow-sm disabled:opacity-50"
+              className="px-5 py-2 bg-[#004848] hover:bg-[#003333] text-white font-medium rounded-lg cursor-pointer shadow-sm disabled:opacity-50"
             >
               {isSubmitting ? 'Creating...' : 'Grant Advance'}
             </button>

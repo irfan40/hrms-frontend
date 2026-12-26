@@ -114,7 +114,7 @@ export const performanceService = {
 
   async updateReview(id: string, review: Partial<PerformanceReview>): Promise<PerformanceReview> {
     const data = await fetchJson<any>(`${BASE_URL}/reviews/${id}`, {
-      method: 'PUT',
+      method: 'PATCH',
       body: JSON.stringify(review),
     });
     return {

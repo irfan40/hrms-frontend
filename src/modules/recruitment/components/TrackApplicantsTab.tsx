@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, ChevronDown, ChevronLeft, ChevronRight, Edit2, Trash2, Eye, X, CheckCircle2, User } from 'lucide-react';
+import { Search, ChevronDown, ChevronLeft, ChevronRight, Edit2, Trash2, Eye } from 'lucide-react';
 import { useToast } from '../../../hooks/useToast';
 import Modal from '../../../components/common/Modal';
 import { recruitmentService } from '../../../services/recruitmentService';
@@ -48,7 +48,7 @@ export const TrackApplicantsTab: React.FC = () => {
           apps.map((a: any) => ({
             id: a.id || a._id,
             name: a.candidateId?.name || a.candidateName || 'Applicant',
-            position: a.vacancyId?.title || a.jobTitle || a.position || 'Engineering',
+            position: a.vacancyId?.title || a.jobTitle || a.position || '',
             exp: a.candidateId?.experienceYears ? `${a.candidateId.experienceYears} Yr` : '2 Yr',
             appliedDate: a.appliedDate
               ? new Date(a.appliedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -57,7 +57,7 @@ export const TrackApplicantsTab: React.FC = () => {
             email: a.candidateId?.email || a.email,
             phone: a.candidateId?.phone || a.phone,
             skills: a.candidateId?.skills || [],
-            department: a.vacancyId?.department || 'Engineering',
+            department: a.vacancyId?.department || '',
           }))
         );
       } else {
@@ -68,7 +68,7 @@ export const TrackApplicantsTab: React.FC = () => {
             cands.map((c: any) => ({
               id: c.id,
               name: c.name,
-              position: c.vacancy || 'UI/UX Designer',
+              position: c.vacancy || '',
               exp: `${c.experienceYears || 2} Yr`,
               appliedDate: c.dateApplied
                 ? new Date(c.dateApplied).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -77,19 +77,11 @@ export const TrackApplicantsTab: React.FC = () => {
               email: c.email,
               phone: c.phone,
               skills: c.skills,
-              department: 'Engineering',
+              department: c.department || '',
             }))
           );
         } else {
-          // Default baseline
-          setApplicants([
-            { id: 'app-1', name: 'Aarav Nair', position: 'Senior Full Stack Engineer', exp: '5.5 Yr', appliedDate: 'July 20, 2025', status: 'Shortlisted', department: 'Engineering' },
-            { id: 'app-2', name: 'Diya Menon', position: 'DevOps & Cloud Architect', exp: '6 Yr', appliedDate: 'July 20, 2025', status: 'Pending', department: 'Engineering' },
-            { id: 'app-3', name: 'Karthik Varma', position: 'Lead UI/UX Designer', exp: '4.5 Yr', appliedDate: 'July 20, 2025', status: 'Interview', department: 'UI/UX Designer' },
-            { id: 'app-4', name: 'Sneha Rachel Thomas', position: 'Backend Engineer', exp: '3.5 Yr', appliedDate: 'July 20, 2025', status: 'Shortlisted', department: 'Engineering' },
-            { id: 'app-5', name: 'Rohan Deshmukh', position: 'AI / ML Engineer', exp: '4 Yr', appliedDate: 'July 20, 2025', status: 'Rejected', department: 'Engineering' },
-            { id: 'app-6', name: 'Ananya S.', position: 'QA Automation Engineer', exp: '3 Yr', appliedDate: 'July 20, 2025', status: 'Shortlisted', department: 'Marketing' },
-          ]);
+          setApplicants([]);
         }
       }
     } catch (err) {
@@ -107,14 +99,14 @@ export const TrackApplicantsTab: React.FC = () => {
     try {
       await recruitmentService.deleteApplication(id);
       setApplicants((prev) => prev.filter((x) => x.id !== id));
-      toast.success('Applicant record deleted successfully!');
-    } catch (err: any) {
+      toast.success('Applicant record deleted successfully');
+    } catch {
       // In case candidate master record is deleted
       try {
         await recruitmentService.deleteCandidate(id);
       } catch {}
       setApplicants((prev) => prev.filter((x) => x.id !== id));
-      toast.success('Applicant record deleted successfully!');
+      toast.success('Applicant record deleted successfully');
     }
   };
 
@@ -135,7 +127,7 @@ export const TrackApplicantsTab: React.FC = () => {
         prev.map((a) => (a.id === activeApplicant.id ? { ...a, status: modalSelectedStatus } : a))
       );
       toast.success(`Applicant status updated to "${modalSelectedStatus}"!`);
-    } catch (err: any) {
+    } catch {
       // If application endpoint failed, update candidate
       try {
         await recruitmentService.updateCandidate(activeApplicant.id, {
@@ -194,10 +186,10 @@ export const TrackApplicantsTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Filters card */}
-      <div className="bg-white border border-slate-205 rounded-xl p-5 shadow-sm space-y-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-950 m-0">Track Applicant</h3>
-          <span className="text-[11px] font-bold text-slate-400">
+          <h3 className="text-sm font-medium text-slate-950 m-0">Track Applicant</h3>
+          <span className="text-[11px] font-medium text-slate-400">
             ({filteredApplicants.length}) Applicant{filteredApplicants.length === 1 ? '' : 's'} Active
           </span>
         </div>
@@ -207,7 +199,7 @@ export const TrackApplicantsTab: React.FC = () => {
             <select
               value={trackStatus}
               onChange={(e) => setTrackStatus(e.target.value)}
-              className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+              className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
             >
               <option value="">Status (All)</option>
               <option value="Shortlisted">Shortlisted</option>
@@ -217,7 +209,7 @@ export const TrackApplicantsTab: React.FC = () => {
               <option value="Hired">Hired</option>
               <option value="Rejected">Rejected</option>
             </select>
-            <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+            <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
               <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
             </div>
           </div>
@@ -226,13 +218,13 @@ export const TrackApplicantsTab: React.FC = () => {
             <select
               value={trackDateRange}
               onChange={(e) => setTrackDateRange(e.target.value)}
-              className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+              className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
             >
               <option value="">Date Range</option>
               <option value="July 20, 2025">July 20, 2025</option>
               <option value="2026">Recent 2026</option>
             </select>
-            <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+            <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
               <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
             </div>
           </div>
@@ -241,14 +233,14 @@ export const TrackApplicantsTab: React.FC = () => {
             <select
               value={trackDept}
               onChange={(e) => setTrackDept(e.target.value)}
-              className="w-full bg-transparent px-3 py-2 text-slate-905 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
+              className="w-full bg-transparent px-3 py-2 text-slate-900 outline-none appearance-none pr-9 text-xs font-semibold cursor-pointer"
             >
               <option value="">Department</option>
               <option value="Engineering">Engineering</option>
               <option value="Marketing">Marketing</option>
               <option value="UI/UX Designer">UI/UX Designer</option>
             </select>
-            <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-105 border-l border-slate-200 flex items-center justify-center pointer-events-none">
+            <div className="absolute right-0 top-0 bottom-0 w-8 bg-slate-100 border-l border-slate-200 flex items-center justify-center pointer-events-none">
               <ChevronDown className="h-3.5 w-3.5 text-slate-800" />
             </div>
           </div>
@@ -260,24 +252,24 @@ export const TrackApplicantsTab: React.FC = () => {
               placeholder="Search candidate, role, skills........"
               value={trackSearch}
               onChange={(e) => setTrackSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 border border-slate-205 bg-white rounded-lg text-xs font-semibold text-slate-900 outline-none placeholder:text-slate-405"
+              className="w-full pl-9 pr-4 py-1.5 border border-slate-200 bg-white rounded-lg text-xs font-semibold text-slate-900 outline-none placeholder:text-slate-400"
             />
           </div>
         </div>
       </div>
 
       {/* Table roster */}
-      <div className="bg-white border border-slate-205 rounded-xl p-5 shadow-sm space-y-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-bold text-slate-800 border-collapse">
+          <table className="w-full text-left text-xs font-medium text-slate-800 border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider text-[10px]">
+              <tr className="border-b border-slate-200 text-slate-400 text-[11px]">
                 <th className="px-4 py-3">
                   <input
                     type="checkbox"
                     checked={selectedIds.length === filteredApplicants.length && filteredApplicants.length > 0}
                     onChange={handleToggleSelectAll}
-                    className="rounded border-slate-350 h-3.5 w-3.5 cursor-pointer"
+                    className="rounded border-slate-300 h-3.5 w-3.5 cursor-pointer"
                   />
                 </th>
                 <th className="px-4 py-3">Candidate</th>
@@ -296,10 +288,10 @@ export const TrackApplicantsTab: React.FC = () => {
                       type="checkbox"
                       checked={selectedIds.includes(app.id)}
                       onChange={() => handleToggleSelect(app.id)}
-                      className="rounded border-slate-350 h-3.5 w-3.5 cursor-pointer"
+                      className="rounded border-slate-300 h-3.5 w-3.5 cursor-pointer"
                     />
                   </td>
-                  <td className="px-4 py-3.5 text-slate-905 cursor-pointer hover:text-blue-600" onClick={() => setViewingApplicant(app)}>
+                  <td className="px-4 py-3.5 text-slate-900 cursor-pointer hover:text-blue-600" onClick={() => setViewingApplicant(app)}>
                     {app.name}
                   </td>
                   <td className="px-4 py-3.5 text-slate-500 font-semibold">{app.position}</td>
@@ -308,7 +300,7 @@ export const TrackApplicantsTab: React.FC = () => {
                   <td className="px-4 py-3.5">
                     <button
                       onClick={() => handleOpenStatusModal(app)}
-                      className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-[10px] font-bold border transition-colors cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
                         app.status === 'Rejected'
                           ? 'bg-rose-50 text-rose-700 border-rose-100'
                           : app.status === 'Pending'
@@ -365,8 +357,8 @@ export const TrackApplicantsTab: React.FC = () => {
           <button className="p-1 border border-slate-200 rounded bg-white hover:bg-slate-50 text-slate-500 cursor-pointer">
             <ChevronLeft className="h-3 w-3" />
           </button>
-          <button className="px-2.5 py-0.5 text-xs font-bold border rounded bg-blue-50 text-[#0473b8] border-blue-200 cursor-pointer">1</button>
-          <button className="px-2.5 py-0.5 text-xs font-bold border rounded bg-white text-slate-500 hover:bg-slate-50 cursor-pointer">2</button>
+          <button className="px-2.5 py-0.5 text-xs font-medium border rounded bg-blue-50 text-[#006666] border-blue-200 cursor-pointer">1</button>
+          <button className="px-2.5 py-0.5 text-xs font-medium border rounded bg-white text-slate-500 hover:bg-slate-50 cursor-pointer">2</button>
           <button className="p-1 border border-slate-200 rounded bg-white hover:bg-slate-50 text-slate-500 cursor-pointer">
             <ChevronRight className="h-3 w-3" />
           </button>
@@ -403,7 +395,7 @@ export const TrackApplicantsTab: React.FC = () => {
               </button>
               <button
                 onClick={handleSaveStatus}
-                className="px-4 py-2 bg-[#0473b8] text-white rounded-lg text-xs font-semibold hover:bg-[#03629e] cursor-pointer"
+                className="px-4 py-2 bg-[#006666] text-white rounded-lg text-xs font-semibold hover:bg-[#004848] cursor-pointer"
               >
                 Save
               </button>
@@ -421,28 +413,28 @@ export const TrackApplicantsTab: React.FC = () => {
         >
           <div className="space-y-4 text-xs font-semibold text-slate-700">
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-              <h4 className="text-sm font-bold text-slate-900">{viewingApplicant.name}</h4>
-              <p className="text-xs text-slate-600 font-bold">{viewingApplicant.position} • {viewingApplicant.department}</p>
+              <h4 className="text-sm font-medium text-slate-900">{viewingApplicant.name}</h4>
+              <p className="text-xs text-slate-600 font-medium">{viewingApplicant.position} • {viewingApplicant.department}</p>
               <div className="flex flex-wrap gap-3 text-[11px] text-slate-500 pt-1">
                 <span>Applied: {viewingApplicant.appliedDate}</span>
                 <span>Experience: {viewingApplicant.exp}</span>
-                <span className="font-bold text-emerald-700">Status: {viewingApplicant.status}</span>
+                <span className="font-medium text-emerald-700">Status: {viewingApplicant.status}</span>
               </div>
             </div>
 
             {viewingApplicant.email && (
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Contact Email</span>
-                <p className="font-bold text-slate-800 mt-0.5">{viewingApplicant.email}</p>
+                <span className="text-[11px] font-medium text-slate-400">Contact Email</span>
+                <p className="font-medium text-slate-800 mt-0.5">{viewingApplicant.email}</p>
               </div>
             )}
 
             {viewingApplicant.skills && viewingApplicant.skills.length > 0 && (
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Verified Skills</span>
+                <span className="text-[11px] font-medium text-slate-400">Verified Skills</span>
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {viewingApplicant.skills.map((s) => (
-                    <span key={s} className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                    <span key={s} className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-medium">
                       {s}
                     </span>
                   ))}
@@ -453,7 +445,7 @@ export const TrackApplicantsTab: React.FC = () => {
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setViewingApplicant(null)}
-                className="px-4 py-2 bg-[#0473b8] text-white rounded-lg text-xs font-bold hover:bg-[#03629e] cursor-pointer"
+                className="px-4 py-2 bg-[#006666] text-white rounded-lg text-xs font-medium hover:bg-[#004848] cursor-pointer"
               >
                 Close
               </button>

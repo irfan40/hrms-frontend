@@ -30,9 +30,9 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export const leaveService = {
-  async getRequests(params?: { employeeId?: string; status?: string; leaveType?: string }): Promise<LeaveRequest[]> {
+  async getRequests(params?: { employeeName?: string; status?: string; leaveType?: string }): Promise<LeaveRequest[]> {
     const query = new URLSearchParams();
-    if (params?.employeeId) query.append('employeeId', params.employeeId);
+    if (params?.employeeName) query.append('employeeName', params.employeeName);
     if (params?.status && params.status !== 'All') query.append('status', params.status);
     if (params?.leaveType) query.append('leaveType', params.leaveType);
     const qs = query.toString();
@@ -43,8 +43,11 @@ export const leaveService = {
     }));
   },
 
-  async getBalances(employeeId?: string): Promise<LeaveBalance[]> {
-    const url = employeeId ? `${BASE_URL}/balances/${employeeId}` : `${BASE_URL}/balances`;
+  /** Balances for one employee (by their stored name), or for everyone the caller may see. */
+  async getBalances(employeeName?: string): Promise<LeaveBalance[]> {
+    const url = employeeName
+      ? `${BASE_URL}/balances?employeeName=${encodeURIComponent(employeeName)}`
+      : `${BASE_URL}/balances`;
     const data = await fetchJson<any[]>(url);
     return data.map((item) => ({
       ...item,
@@ -85,19 +88,13 @@ export const leaveService = {
   // --- Entitlement methods ---
 
   async addEntitlement(payload: AddEntitlementPayload): Promise<LeaveEntitlementRecord> {
-    const parts = payload.leavePeriod.includes(' - ')
-      ? payload.leavePeriod.split(' - ')
-      : [payload.leavePeriod, payload.leavePeriod];
-    const validFrom = parts[0] || '';
-    const validTo = parts[1] || parts[0] || '';
-
+    // The API takes the form's own fields and derives the validity window from the period itself.
     const body = {
-      employeeId: payload.employeeName,
+      targetType: payload.targetType,
+      employeeName: payload.targetType === 'individual' ? payload.employeeName : '',
       leaveType: payload.leaveType,
-      entitlementType: payload.targetType === 'individual' ? 'Added' : 'Bulk',
-      validFrom,
-      validTo,
-      days: payload.entitlement,
+      leavePeriod: payload.leavePeriod,
+      entitlement: payload.entitlement,
     };
     const res = await fetchJson<any>(`${BASE_URL}/entitlements`, {
       method: 'POST',
@@ -142,20 +139,14 @@ export const leaveService = {
   // --- Leave List methods ---
 
   async getLeaveList(filter?: { leaveType?: string; status?: string; employeeName?: string }): Promise<LeaveListRecord[]> {
-    const [requests, balances] = await Promise.all([
-      this.getRequests(filter ? { status: filter.status, leaveType: filter.leaveType } : undefined),
-      this.getBalances(),
-    ]);
-
-    let filtered = requests;
-    if (filter?.employeeName) {
-      filtered = filtered.filter((r) =>
-        r.employeeName?.toLowerCase().includes(filter.employeeName!.toLowerCase())
-      );
-    }
+    const filtered = await this.getRequests(filter);
+    // Each row shows that employee's own remaining balance for the leave type.
+    const names = [...new Set(filtered.map((r) => r.employeeName).filter(Boolean))];
+    const perEmployee = new Map<string, LeaveBalance[]>();
+    await Promise.all(names.map(async (n) => perEmployee.set(n, await this.getBalances(n))));
 
     return filtered.map((r) => {
-      const bal = balances.find((b) => b.leaveType === r.leaveType);
+      const bal = (perEmployee.get(r.employeeName) || []).find((b) => b.leaveType === r.leaveType);
       return {
         id: r.id,
         date: r.fromDate,
@@ -177,7 +168,7 @@ export const leaveService = {
     const diffDays = Math.max(1, Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24)) + 1);
 
     const body = {
-      employeeId: payload.employeeName,
+      employeeId: payload.employeeId,
       employeeName: payload.employeeName,
       department: '',
       leaveType: payload.leaveType,

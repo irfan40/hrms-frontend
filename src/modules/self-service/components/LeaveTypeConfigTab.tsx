@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, List } from 'lucide-react';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { LeaveTypeConfig } from '../../../types';
 import leaveService from '../../../services/leaveService';
 import Loader from '../../../components/common/Loader';
@@ -78,18 +78,18 @@ export const LeaveTypeConfigTab: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Leave Type</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Leave Type</h2>
 
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         {/* Header Bar */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-100/70 border-b border-slate-200">
-          <span className="text-xs font-bold text-slate-500">
+          <span className="text-xs font-medium text-slate-500">
             {leaveTypes.length === 0 ? 'No Records Found' : `(${leaveTypes.length}) Records Found`}
           </span>
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-1.5"
+            className="px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-1.5"
           >
             <Plus className="h-4 w-4" />
             Add
@@ -101,9 +101,9 @@ export const LeaveTypeConfigTab: React.FC = () => {
           <div className="p-6"><Loader /></div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-bold text-slate-800 border-collapse">
+            <table className="w-full text-left text-xs font-medium text-slate-800 border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
+                <tr className="border-b border-slate-200 text-slate-500 text-[11px]">
                   <th className="px-6 py-3">Name</th>
                   <th className="px-6 py-3 text-right">Actions</th>
                 </tr>
@@ -153,7 +153,7 @@ export const LeaveTypeConfigTab: React.FC = () => {
         onClose={() => setIsModalOpen(false)}
         title={editingType ? 'Edit Leave Type' : 'Add Leave Type'}
       >
-        <div className="space-y-4 text-xs font-bold text-slate-700">
+        <div className="space-y-4 text-xs font-medium text-slate-700">
           <div>
             <label className="block mb-1.5">Name *</label>
             <input
@@ -161,14 +161,14 @@ export const LeaveTypeConfigTab: React.FC = () => {
               value={typeName}
               onChange={(e) => setTypeName(e.target.value)}
               placeholder="e.g. CAN - Bereavement"
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 font-semibold outline-none focus:border-[#0473b8]"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 font-semibold outline-none focus:border-[#006666]"
             />
           </div>
           <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
@@ -176,7 +176,7 @@ export const LeaveTypeConfigTab: React.FC = () => {
               type="button"
               onClick={handleSaveModal}
               disabled={isSubmitting}
-              className="px-4 py-2 bg-[#0473b8] hover:bg-[#03629e] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 bg-[#006666] hover:bg-[#004848] text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? 'Saving...' : 'Save'}
             </button>

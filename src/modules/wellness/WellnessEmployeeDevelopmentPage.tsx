@@ -1,20 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import {
-  GraduationCap, Compass, BookOpen, Award, CheckCircle2,
-  Plus, Trash2, RefreshCw, Loader2, X, ExternalLink,
-  Target, Clock, Star, CheckSquare, Square, MessageSquare, ShieldCheck, UserCheck
-} from 'lucide-react';
+import { GraduationCap, Compass, BookOpen, Award, Plus, Trash2, RefreshCw, Loader2, X, ExternalLink, Target, Clock, Star, CheckSquare, Square, MessageSquare, ShieldCheck } from 'lucide-react';
 import { useWellness } from '../../hooks/useWellness';
-import {
-  LearningProgram,
-  Certification,
-  ProgramStatus,
-  CertificationStatus,
-  MentorshipStatus,
-  CareerGoal,
-  CareerGoalStatus,
-  MentorshipSession,
-} from '../../types/wellness.types';
+import { LearningProgram, Certification, ProgramStatus, CertificationStatus, CareerGoal, CareerGoalStatus, MentorshipSession } from '../../types/wellness.types';
+import { safeUrl } from '../../utils/safeUrl';
 
 type DevTab = 'programs' | 'certifications' | 'mentor' | 'goals';
 
@@ -65,10 +53,10 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
   });
 
   const [mentorForm, setMentorForm] = useState({
-    mentorName: 'Dr. Evelyn Reed (Director of Architecture)',
-    mentorId: 'EMP-012',
+    mentorName: '',
+    mentorId: '',
     durationMonths: 6,
-    objectives: 'Deepen system design capabilities and high-throughput architectural patterns.',
+    objectives: '',
   });
 
   const [sessionForm, setSessionForm] = useState({
@@ -221,21 +209,21 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] rounded-2xl p-6 text-white shadow-md">
+      <div className="page-banner">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-medium mb-2">
               <GraduationCap className="h-3.5 w-3.5 text-teal-300" />
               <span>Professional Growth</span>
             </div>
-            <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">Employee Development</h1>
+            <h1 className="text-xl md:text-2xl font-semibold text-white m-0">Employee Development</h1>
             <p className="text-xs text-teal-100/80 mt-1">Skill matrices, leadership mentorship tracks, certification verification, and career roadmaps.</p>
           </div>
           <div className="flex items-center gap-2.5">
             <button
               onClick={fetchDevelopment}
               disabled={developmentLoading}
-              className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-bold text-white transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-medium text-white transition-colors cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${developmentLoading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -243,7 +231,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
             {activeTab === 'programs' && (
               <button
                 onClick={() => setShowAddProgram(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Enroll Program</span>
@@ -252,7 +240,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
             {activeTab === 'certifications' && (
               <button
                 onClick={() => setShowAddCert(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Certification</span>
@@ -262,14 +250,14 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowRequestMentor(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-bold text-white transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-medium text-white transition-colors cursor-pointer"
                 >
                   <Compass className="h-3.5 w-3.5" />
                   <span>Request Mentor</span>
                 </button>
                 <button
                   onClick={() => setShowLogSession(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Log Session</span>
@@ -279,7 +267,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
             {activeTab === 'goals' && (
               <button
                 onClick={() => setShowAddGoal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Set Goal</span>
@@ -301,38 +289,38 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
         <>
           {/* Metrics */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-2 hover:shadow-md transition-shadow">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-2 transition-shadow">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500">Training Hours Progress</span>
+                <span className="text-xs font-medium text-slate-500">Training Hours Progress</span>
                 <Clock className="h-4 w-4 text-[#004848]" />
               </div>
-              <div className="text-2xl font-extrabold text-slate-900">{development.completedTrainingHours} hrs</div>
+              <div className="text-2xl font-semibold text-slate-900">{development.completedTrainingHours} hrs</div>
               <div className="w-full bg-slate-100 rounded-full h-2">
                 <div
-                  className="bg-gradient-to-r from-[#004848] to-teal-400 h-2 rounded-full transition-all"
+                  className="bg-[#004848] h-2 rounded-full transition-colors"
                   style={{ width: `${trainingProgress}%` }}
                 />
               </div>
               <span className="text-[11px] text-teal-600 font-semibold">Annual Target: {development.annualTargetHours} Hours ({trainingProgress}% complete)</span>
             </div>
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1 hover:shadow-md transition-shadow">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1 transition-shadow">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500">Active Certifications</span>
+                <span className="text-xs font-medium text-slate-500">Active Certifications</span>
                 <Star className="h-4 w-4 text-[#004848]" />
               </div>
-              <div className="text-2xl font-extrabold text-slate-900">
+              <div className="text-2xl font-semibold text-slate-900">
                 {development.certifications.filter(c => c.status === 'Active').length} Badges
               </div>
               <span className="text-[11px] text-emerald-600 font-semibold">
                 Verified & Recognized in Organization
               </span>
             </div>
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1 hover:shadow-md transition-shadow">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1 transition-shadow">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500">Learning Allowance Balance</span>
+                <span className="text-xs font-medium text-slate-500">Learning Allowance Balance</span>
                 <Target className="h-4 w-4 text-[#004848]" />
               </div>
-              <div className="text-2xl font-extrabold text-slate-900">
+              <div className="text-2xl font-semibold text-slate-900">
                 ${development.learningAllowanceBalance.toLocaleString()} {development.learningAllowanceCurrency}
               </div>
               <span className="text-[11px] text-teal-600 font-semibold">Reimbursable for technical courses & exams</span>
@@ -350,15 +338,15 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as DevTab)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer flex items-center gap-1.5 ${
+                className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer flex items-center gap-1.5 ${
                   activeTab === tab.id
-                    ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                    ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
                 {tab.label}
                 {tab.count !== undefined && (
-                  <span className={`px-1.5 rounded-full text-[10px] font-extrabold ${
+                  <span className={`px-1.5 rounded-lg text-[11px] font-semibold ${
                     activeTab === tab.id ? 'bg-white/20' : 'bg-slate-100 text-slate-600'
                   }`}>{tab.count}</span>
                 )}
@@ -370,7 +358,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
           {activeTab === 'programs' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-sm font-bold text-slate-900 m-0">Enrolled Learning Programs & Training Tracks</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">Enrolled Learning Programs & Training Tracks</h3>
                 <span className="text-xs font-semibold text-slate-500">{development.learningPrograms.length} Enrolled</span>
               </div>
 
@@ -382,12 +370,12 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
               ) : (
                 <div className="space-y-3">
                   {development.learningPrograms.map((course: LearningProgram) => (
-                    <div key={course._id || course.id || course.title} className="p-4 border border-slate-200 rounded-xl bg-slate-50 hover:border-[#004848]/20 hover:bg-teal-50/20 transition-all">
+                    <div key={course._id || course.id || course.title} className="p-4 border border-slate-200 rounded-xl bg-slate-50 hover:border-[#004848]/20 hover:bg-teal-50/20 transition-colors">
                       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                         <div className="flex-1 space-y-2">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="text-xs font-bold text-slate-900 m-0">{course.title}</h4>
-                            <span className={`px-2.5 py-0.5 border rounded-full text-[10px] font-extrabold ${programStatusColor[course.status] || 'bg-slate-100 text-slate-600'}`}>
+                            <h4 className="text-xs font-medium text-slate-900 m-0">{course.title}</h4>
+                            <span className={`px-2.5 py-0.5 border rounded-sm text-[11px] font-semibold ${programStatusColor[course.status] || 'bg-slate-100 text-slate-600'}`}>
                               {course.status.replace('_', ' ')}
                             </span>
                           </div>
@@ -397,13 +385,13 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                             {course.allowanceCost ? ` • $${course.allowanceCost} covered` : ''}
                           </p>
                           <div className="space-y-1">
-                            <div className="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                            <div className="flex items-center justify-between text-[11px] font-medium text-slate-600">
                               <span>Progress</span>
                               <span className="text-[#004848]">{course.progressPercent}%</span>
                             </div>
                             <div className="w-full bg-slate-200 rounded-full h-2">
                               <div
-                                className="bg-gradient-to-r from-[#004848] to-teal-400 h-2 rounded-full transition-all"
+                                className="bg-[#004848] h-2 rounded-full transition-colors"
                                 style={{ width: `${course.progressPercent}%` }}
                               />
                             </div>
@@ -413,17 +401,17 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                           {course.completedModules < course.totalModules && (
                             <button
                               onClick={() => handleAdvanceModule(course)}
-                              className="px-2.5 py-1.5 bg-[#004848] hover:bg-[#006666] text-white text-xs font-bold rounded-lg cursor-pointer transition-all shadow-sm"
+                              className="px-2.5 py-1.5 bg-[#004848] hover:bg-[#006666] text-white text-xs font-medium rounded-lg cursor-pointer transition-colors shadow-sm"
                             >
                               + Mark Module Done
                             </button>
                           )}
                           {course.externalUrl && (
                             <a
-                              href={course.externalUrl}
+                              href={safeUrl(course.externalUrl)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="p-1.5 rounded-lg bg-teal-50 text-teal-600 border border-teal-200 hover:bg-teal-100 transition-all"
+                              className="p-1.5 rounded-lg bg-teal-50 text-teal-600 border border-teal-200 hover:bg-teal-100 transition-colors"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
                             </a>
@@ -431,7 +419,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                           <button
                             onClick={() => (course._id || course.id) && handleDeleteProgram((course._id || course.id)!)}
                             disabled={deletingId === (course._id || course.id)}
-                            className="p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all disabled:opacity-50 cursor-pointer"
+                            className="p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-colors disabled:opacity-50 cursor-pointer"
                           >
                             {deletingId === (course._id || course.id) ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                           </button>
@@ -448,7 +436,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
           {activeTab === 'certifications' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-sm font-bold text-slate-900 m-0">Professional Certifications & Badges</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">Professional Certifications & Badges</h3>
                 <span className="text-xs text-slate-500 font-semibold">{development.certifications.length} Credentials</span>
               </div>
 
@@ -462,20 +450,20 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                   {development.certifications.map((cert: Certification) => {
                     const certId = cert._id || cert.id;
                     return (
-                      <div key={certId || cert.name} className="p-4 border border-slate-200 rounded-xl bg-slate-50 hover:border-[#004848]/20 hover:bg-teal-50/20 transition-all space-y-3 flex flex-col justify-between">
+                      <div key={certId || cert.name} className="p-4 border border-slate-200 rounded-xl bg-slate-50 hover:border-[#004848]/20 hover:bg-teal-50/20 transition-colors space-y-3 flex flex-col justify-between">
                         <div className="space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <span className={`inline-block px-2.5 py-0.5 border rounded-full text-[10px] font-extrabold mb-1 ${certStatusColor[cert.status] || 'bg-slate-100 text-slate-600'}`}>
+                              <span className={`inline-block px-2.5 py-0.5 border rounded-sm text-[11px] font-semibold mb-1 ${certStatusColor[cert.status] || 'bg-slate-100 text-slate-600'}`}>
                                 {cert.status}
                               </span>
-                              <h4 className="text-xs font-bold text-slate-900 m-0">{cert.name}</h4>
+                              <h4 className="text-xs font-medium text-slate-900 m-0">{cert.name}</h4>
                               <p className="text-[11px] text-slate-500 font-semibold mt-0.5">{cert.issuingOrganization}</p>
                             </div>
                             <button
                               onClick={() => certId && handleDeleteCert(certId)}
                               disabled={deletingId === certId}
-                              className="p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all disabled:opacity-50 cursor-pointer"
+                              className="p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-colors disabled:opacity-50 cursor-pointer"
                             >
                               {deletingId === certId ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                             </button>
@@ -485,7 +473,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                             {cert.expiryDate && <p>Expires: {new Date(cert.expiryDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</p>}
                             {cert.certificationId && <p>Credential ID: <span className="font-mono text-slate-700">{cert.certificationId}</span></p>}
                             {cert.verifiedBy && (
-                              <p className="text-emerald-600 font-bold flex items-center gap-1">
+                              <p className="text-emerald-600 font-medium flex items-center gap-1">
                                 <ShieldCheck className="h-3 w-3" /> Verified by {cert.verifiedBy}
                               </p>
                             )}
@@ -497,7 +485,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                           <div className="pt-2 border-t border-slate-200 flex items-center gap-2">
                             <button
                               onClick={() => handleVerifyCert(certId)}
-                              className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold cursor-pointer transition-all flex items-center gap-1"
+                              className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-medium cursor-pointer transition-colors flex items-center gap-1"
                             >
                               <ShieldCheck className="h-3.5 w-3.5" /> Verify Credential
                             </button>
@@ -516,9 +504,9 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
             <div className="space-y-6">
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Leadership Mentorship Program</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Leadership Mentorship Program</h3>
                   {development.mentorship && (
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                    <span className={`px-2.5 py-0.5 rounded-sm text-xs font-semibold border ${
                       development.mentorship.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                       development.mentorship.status === 'Completed' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                       'bg-slate-100 text-slate-600 border-slate-200'
@@ -533,11 +521,11 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                     <div className="p-5 border border-teal-200 rounded-xl bg-teal-50/40 space-y-3">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#004848] to-teal-400 flex items-center justify-center text-white font-bold text-base shadow-sm">
+                          <div className="w-12 h-12 rounded-full bg-[#004848] flex items-center justify-center text-white font-medium text-base shadow-sm">
                             {development.mentorship.mentorName.charAt(0)}
                           </div>
                           <div>
-                            <h4 className="text-sm font-bold text-slate-900 m-0">{development.mentorship.mentorName}</h4>
+                            <h4 className="text-sm font-medium text-slate-900 m-0">{development.mentorship.mentorName}</h4>
                             <p className="text-[11px] text-slate-600 font-semibold">Duration: {development.mentorship.durationMonths} Months Program</p>
                           </div>
                         </div>
@@ -545,7 +533,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                           {development.mentorship.status === 'Active' && (
                             <button
                               onClick={() => updateMentorshipStatus('Completed', 'Successfully concluded mentorship curriculum.')}
-                              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold cursor-pointer transition-all"
+                              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium cursor-pointer transition-colors"
                             >
                               Conclude Program
                             </button>
@@ -553,17 +541,17 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                         </div>
                       </div>
                       <div className="text-xs text-slate-700 bg-white/70 p-3 rounded-lg border border-teal-100">
-                        <span className="font-bold text-slate-900">Program Objectives:</span> {development.mentorship.objectives}
+                        <span className="font-medium text-slate-900">Program Objectives:</span> {development.mentorship.objectives}
                       </div>
                     </div>
 
                     {/* Mentorship Sessions List */}
                     <div className="space-y-3 pt-2">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold text-slate-900 m-0">1-on-1 Mentorship Sessions Log</h4>
+                        <h4 className="text-xs font-medium text-slate-900 m-0">1-on-1 Mentorship Sessions Log</h4>
                         <button
                           onClick={() => setShowLogSession(true)}
-                          className="text-xs text-[#004848] font-bold hover:underline cursor-pointer flex items-center gap-1"
+                          className="text-xs text-[#004848] font-medium hover:underline cursor-pointer flex items-center gap-1"
                         >
                           <Plus className="h-3 w-3" /> Log New Session
                         </button>
@@ -576,7 +564,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                           {development.mentorship.sessions.map((sess: MentorshipSession, idx: number) => (
                             <div key={sess.id || sess._id || idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <h5 className="text-xs font-bold text-slate-900 m-0">{sess.topic}</h5>
+                                <h5 className="text-xs font-medium text-slate-900 m-0">{sess.topic}</h5>
                                 <span className="text-[11px] font-semibold text-slate-500">
                                   {sess.sessionDate} {sess.time ? `at ${sess.time}` : ''}
                                 </span>
@@ -601,7 +589,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                     <p className="text-sm text-slate-500 font-medium">No mentorship program requested yet.</p>
                     <button
                       onClick={() => setShowRequestMentor(true)}
-                      className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer transition-all"
+                      className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer transition-colors"
                     >
                       Request Mentor Match
                     </button>
@@ -617,12 +605,12 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 m-0">Career Goals & Milestone Roadmaps</h3>
+                    <h3 className="text-sm font-medium text-slate-900 m-0">Career Goals & Milestone Roadmaps</h3>
                     <p className="text-xs text-slate-500 mt-0.5">Track key career milestones, manager reviews, and promotion targets.</p>
                   </div>
                   <button
                     onClick={() => setShowAddGoal(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg hover:bg-[#006666] transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg hover:bg-[#006666] transition-colors cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Set Career Goal</span>
@@ -647,8 +635,8 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                               <div className="flex items-center gap-2">
-                                <h4 className="text-sm font-bold text-slate-900 m-0">{goal.title}</h4>
-                                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                                <h4 className="text-sm font-medium text-slate-900 m-0">{goal.title}</h4>
+                                <span className={`px-2.5 py-0.5 rounded-sm text-[11px] font-semibold border ${
                                   goal.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                                   goal.status === 'In Progress' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                                   'bg-slate-100 text-slate-600 border-slate-200'
@@ -666,7 +654,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                               {goalId && (
                                 <button
                                   onClick={() => deleteCareerGoal(goalId)}
-                                  className="p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all cursor-pointer"
+                                  className="p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -676,13 +664,13 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
 
                           {/* Progress */}
                           <div className="space-y-1">
-                            <div className="flex items-center justify-between text-xs font-bold text-slate-600">
+                            <div className="flex items-center justify-between text-xs font-medium text-slate-600">
                               <span>Milestones Progress ({completedCount}/{totalCount})</span>
                               <span className="text-[#004848]">{progress}%</span>
                             </div>
                             <div className="w-full bg-slate-200 rounded-full h-2">
                               <div
-                                className="bg-gradient-to-r from-[#004848] to-teal-400 h-2 rounded-full transition-all"
+                                className="bg-[#004848] h-2 rounded-full transition-colors"
                                 style={{ width: `${progress}%` }}
                               />
                             </div>
@@ -694,7 +682,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                               <button
                                 key={m.id || m._id || mIdx}
                                 onClick={() => handleToggleMilestone(goal, mIdx)}
-                                className="w-full p-2.5 rounded-lg border border-slate-200 bg-white hover:bg-teal-50/30 flex items-center gap-2.5 text-left transition-all cursor-pointer"
+                                className="w-full p-2.5 rounded-lg border border-slate-200 bg-white hover:bg-teal-50/30 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                               >
                                 {m.completed ? (
                                   <CheckSquare className="h-4 w-4 text-emerald-600 flex-shrink-0" />
@@ -711,7 +699,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                           {/* Manager Feedback */}
                           {goal.managerFeedback && (
                             <div className="p-3 bg-teal-50 border border-teal-100 rounded-lg text-xs space-y-1">
-                              <span className="font-bold text-[#004848] flex items-center gap-1">
+                              <span className="font-medium text-[#004848] flex items-center gap-1">
                                 <MessageSquare className="h-3.5 w-3.5" /> Manager Review & Guidance
                               </span>
                               <p className="text-slate-700 m-0">{goal.managerFeedback}</p>
@@ -733,14 +721,14 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Enroll in Learning Program</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Enroll in Learning Program</h3>
               <button onClick={() => setShowAddProgram(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Program Title *</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Program Title *</label>
                 <input
                   value={newProgram.title}
                   onChange={e => setNewProgram(p => ({ ...p, title: e.target.value }))}
@@ -749,7 +737,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Provider *</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Provider *</label>
                 <input
                   value={newProgram.provider}
                   onChange={e => setNewProgram(p => ({ ...p, provider: e.target.value }))}
@@ -759,7 +747,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Total Modules</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Total Modules</label>
                   <input
                     type="number"
                     min={1}
@@ -769,7 +757,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Training Hours</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Training Hours</label>
                   <input
                     type="number"
                     min={1}
@@ -781,7 +769,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Allowance Cost ($)</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Allowance Cost ($)</label>
                   <input
                     type="number"
                     min={0}
@@ -791,7 +779,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">External Course URL</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">External Course URL</label>
                   <input
                     value={newProgram.externalUrl}
                     onChange={e => setNewProgram(p => ({ ...p, externalUrl: e.target.value }))}
@@ -804,14 +792,14 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
             <div className="flex justify-end gap-2 pt-2">
               <button
                 onClick={() => setShowAddProgram(false)}
-                className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleAddProgram}
                 disabled={!newProgram.title || !newProgram.provider || developmentLoading}
-                className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1.5"
               >
                 {developmentLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                 Enroll Program
@@ -826,14 +814,14 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Add Certification</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Add Certification</h3>
               <button onClick={() => setShowAddCert(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Certification Name *</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Certification Name *</label>
                 <input
                   value={newCert.name}
                   onChange={e => setNewCert(c => ({ ...c, name: e.target.value }))}
@@ -842,7 +830,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Issuing Organization *</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Issuing Organization *</label>
                 <input
                   value={newCert.issuingOrganization}
                   onChange={e => setNewCert(c => ({ ...c, issuingOrganization: e.target.value }))}
@@ -852,7 +840,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Issue Date *</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Issue Date *</label>
                   <input
                     type="date"
                     value={newCert.issuedDate}
@@ -861,7 +849,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Expiry Date</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Expiry Date</label>
                   <input
                     type="date"
                     value={newCert.expiryDate}
@@ -871,7 +859,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Credential ID (optional)</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Credential ID (optional)</label>
                 <input
                   value={newCert.certificationId}
                   onChange={e => setNewCert(c => ({ ...c, certificationId: e.target.value }))}
@@ -883,14 +871,14 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
             <div className="flex justify-end gap-2 pt-2">
               <button
                 onClick={() => setShowAddCert(false)}
-                className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleAddCert}
                 disabled={!newCert.name || !newCert.issuingOrganization || !newCert.issuedDate || developmentLoading}
-                className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1.5"
               >
                 {developmentLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                 Add Certification
@@ -905,14 +893,14 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Request Mentorship Track</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Request Mentorship Track</h3>
               <button onClick={() => setShowRequestMentor(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleRequestMentorship} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Preferred Mentor / Executive</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Preferred Mentor / Executive</label>
                 <input
                   type="text"
                   required
@@ -922,7 +910,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Duration (Months)</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Duration (Months)</label>
                 <input
                   type="number"
                   min="1"
@@ -934,7 +922,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Objectives & Growth Focus</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Objectives & Growth Focus</label>
                 <textarea
                   rows={3}
                   required
@@ -947,13 +935,13 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowRequestMentor(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Submit Request
                 </button>
@@ -968,14 +956,14 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Log Mentorship Session</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Log Mentorship Session</h3>
               <button onClick={() => setShowLogSession(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleLogSession} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Session Topic</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Session Topic</label>
                 <input
                   type="text"
                   required
@@ -986,7 +974,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Session Date</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Session Date</label>
                   <input
                     type="date"
                     required
@@ -996,7 +984,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Time</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Time</label>
                   <input
                     type="time"
                     value={sessionForm.time}
@@ -1006,7 +994,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Discussion Notes</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Discussion Notes</label>
                 <textarea
                   rows={2}
                   value={sessionForm.notes}
@@ -1015,7 +1003,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Mentor Feedback / Next Steps</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Mentor Feedback / Next Steps</label>
                 <textarea
                   rows={2}
                   value={sessionForm.feedback}
@@ -1027,13 +1015,13 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowLogSession(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Save Session
                 </button>
@@ -1048,14 +1036,14 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 space-y-4 p-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Set New Career Goal</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Set New Career Goal</h3>
               <button onClick={() => setShowAddGoal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleAddGoal} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Goal Title</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Goal Title</label>
                 <input
                   type="text"
                   required
@@ -1066,7 +1054,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Target Completion Date</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Target Completion Date</label>
                 <input
                   type="date"
                   required
@@ -1076,7 +1064,7 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Milestones (comma separated)</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Milestones (comma separated)</label>
                 <textarea
                   rows={3}
                   placeholder="e.g. Pass Cloud Exam, Complete Security Audit, Deliver Q3 Spec"
@@ -1095,13 +1083,13 @@ export const WellnessEmployeeDevelopmentPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddGoal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Create Goal
                 </button>

@@ -38,7 +38,7 @@ export default function Home() {
           usedPercentage: cleanedPct,
         })
       }
-      showToast('Freed 0.15 GB from temporary system cache and trash!', 'success')
+      showToast('Freed 0.15 GB from temporary system cache and trash', 'success')
       setStorageModalOpen(false)
     }, 600)
   }
@@ -175,14 +175,14 @@ export default function Home() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 14 }}>
               <strong>Total Usage</strong>
-              <span>{storage?.usedGb || 0.68} GB of {storage?.totalGb || 15} GB ({storage?.usedPercentage || 4}%)</span>
+              <span>{storage?.usedGb || 0.68} GB of {storage?.totalGb ?? 0} GB ({storage?.usedPercentage ?? 0}%)</span>
             </div>
             <div style={{ height: 10, width: '100%', background: '#e2e8f0', borderRadius: 999, overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',
-                  width: `${Math.min(100, storage?.usedPercentage || 4)}%`,
-                  background: 'linear-gradient(90deg, #004848, #007878)',
+                  width: `${Math.min(100, storage?.usedPercentage ?? 0)}%`,
+                  background: '#006666',
                   borderRadius: 999,
                   transition: 'width 0.3s ease',
                 }}
@@ -192,15 +192,15 @@ export default function Home() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', background: '#f8fafc', borderRadius: 10 }}>
-              <span>📁 Google Drive & Shared Documents</span>
+              <span>Google Drive & Shared Documents</span>
               <strong>0.42 GB</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', background: '#f8fafc', borderRadius: 10 }}>
-              <span>✉️ Gmail & Email Attachments</span>
+              <span>Gmail & Email Attachments</span>
               <strong>0.21 GB</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', background: '#f8fafc', borderRadius: 10 }}>
-              <span>🖼️ Media & Photo Files</span>
+              <span>Media & Photo Files</span>
               <strong>0.05 GB</strong>
             </div>
           </div>

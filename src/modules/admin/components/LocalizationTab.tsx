@@ -30,7 +30,7 @@ export const LocalizationTab: React.FC = () => {
           dateFormat: localDateFormat,
         },
       });
-      toast.success("Localization settings saved!");
+      toast.success("Localization settings saved");
     } catch (err: any) {
       toast.error(err.message || "Failed to save localization settings");
     } finally {
@@ -40,11 +40,11 @@ export const LocalizationTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-bold text-slate-900 m-0">Localization</h2>
+      <h2 className="text-sm font-medium text-slate-900 m-0">Localization</h2>
 
-      <div className="bg-white border border-slate-205 rounded-xl p-6 shadow-sm space-y-6">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-slate-705">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-medium text-slate-700">
           {/* Language */}
           <div>
             <label className="block mb-1.5">Language</label>

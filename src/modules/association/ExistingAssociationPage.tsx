@@ -1,25 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Search,
-  X,
-  Eye,
-  Edit,
-  RotateCw,
-  Building2,
-  Calendar,
-  Layers,
-  History,
-  FileText,
-  Paperclip,
-  Loader2,
-  ArrowRight,
-  Shield,
-  User,
-  AlertTriangle,
-  CheckCircle2,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X, Eye, Edit, RotateCw, Calendar, History, FileText, Loader2, ArrowRight, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import Loader from '../../components/common/Loader';
 import EmptyState from '../../components/common/EmptyState';
@@ -28,6 +8,8 @@ import {
   AssociationItem,
   UpdateAssociationData,
 } from '../../services/associationService';
+import { UserAvatar } from '../../components/common/UserAvatar';
+import { useDepartmentNames } from '../../hooks/useLookupOptions';
 
 const ASSOCIATION_TYPES = [
   'All Types',
@@ -40,21 +22,8 @@ const ASSOCIATION_TYPES = [
   'Other',
 ];
 
-const DEPARTMENTS = [
-  'All Departments',
-  'Engineering',
-  'Marketing',
-  'Product Design',
-  'Finance',
-  'HR',
-  'Operations',
-  'Recruitment',
-  'Sales',
-  'Customer Success',
-  'Legal',
-];
-
 export const ExistingAssociationPage: React.FC = () => {
+  const DEPARTMENTS = ['All Departments', ...useDepartmentNames()];
   const toast = useToast();
   const [currentPage, setCurrentPage] = useState(1);
   const [items, setItems] = useState<AssociationItem[]>([]);
@@ -120,8 +89,8 @@ export const ExistingAssociationPage: React.FC = () => {
 
   const openEditModal = (item: AssociationItem) => {
     setEditItem(item);
-    setEditTargetDept(item.targetDepartment || 'Marketing Department');
-    setEditEntity(item.associatedEntity || 'Huremaso Global Tech');
+    setEditTargetDept(item.targetDepartment || '');
+    setEditEntity(item.associatedEntity || '');
     setEditNotes(item.notes || '');
     setEditExpiryDate(item.expiryDate || '');
   };
@@ -215,9 +184,9 @@ export const ExistingAssociationPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-slate-900 m-0">Existing</h1>
+            <h1 className="text-xl font-medium text-slate-900 m-0">Existing</h1>
             {totalCount > 0 && (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-emerald-50 text-emerald-700 border border-emerald-200">
                 {totalCount} Active Associations
               </span>
             )}
@@ -242,7 +211,7 @@ export const ExistingAssociationPage: React.FC = () => {
                 setCurrentPage(1);
               }}
               placeholder="Search active associations by employee, department, code..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:border-[#004848] transition-all"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:border-[#004848] transition-colors"
             />
             {search && (
               <button
@@ -289,7 +258,7 @@ export const ExistingAssociationPage: React.FC = () => {
             {hasActiveFilters && (
               <button
                 onClick={resetFilters}
-                className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
               >
                 Clear Filters
               </button>
@@ -315,38 +284,31 @@ export const ExistingAssociationPage: React.FC = () => {
           {items.map((item) => (
             <div
               key={item.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4 hover:shadow-md transition-all"
+              className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4 transition-colors"
             >
               {/* Header info */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center font-bold text-xs text-slate-650 shrink-0">
-                    <img
-                      src={
-                        item.requesterAvatar ||
-                        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80'
-                      }
-                      alt={item.name || item.employeeName}
-                      className="h-full w-full object-cover"
-                    />
+                  <div className="h-9 w-9 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center font-medium text-xs text-slate-600 shrink-0">
+                    <UserAvatar name={item.name || item.employeeName} src={item.requesterAvatar} className="w-full h-full" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-slate-800 leading-none">
+                      <h4 className="text-xs font-medium text-slate-800 leading-none">
                         {item.name || item.employeeName}
                       </h4>
                       {item.associationCode && (
-                        <span className="text-[10px] font-mono font-bold text-[#004848] bg-[#004848]/5 px-1.5 py-0.5 rounded">
+                        <span className="text-[11px] font-mono font-medium text-[#004848] bg-[#004848]/5 px-1.5 py-0.5 rounded">
                           {item.associationCode}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[10px] text-slate-400 font-bold">
+                      <span className="text-[11px] text-slate-400 font-medium">
                         {item.date || item.dateRequested}
                       </span>
                       {item.department && (
-                        <span className="text-[10px] text-slate-500 font-medium">
+                        <span className="text-[11px] text-slate-500 font-medium">
                           • {item.department}
                         </span>
                       )}
@@ -355,23 +317,23 @@ export const ExistingAssociationPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                    {item.associationType || 'Collaboration'}
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-blue-50 text-blue-700 border border-blue-200">
+                    {item.associationType || '—'}
                   </span>
                   {item.targetDepartment && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-sm bg-slate-100 text-slate-700 border border-slate-200">
                       <ArrowRight className="h-2.5 w-2.5 text-slate-400" />
                       {item.targetDepartment}
                     </span>
                   )}
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-sm bg-emerald-50 text-emerald-700 border border-emerald-200">
                     {item.status || 'Active'}
                   </span>
                 </div>
               </div>
 
               {/* Description Body */}
-              <p className="text-xs font-bold text-slate-405 leading-relaxed">
+              <p className="text-xs font-medium text-slate-400 leading-relaxed">
                 {item.text || item.requestDetails}
               </p>
 
@@ -433,7 +395,7 @@ export const ExistingAssociationPage: React.FC = () => {
                     setDeactivateReason('');
                     setDeactivateItem(item);
                   }}
-                  className="px-6 py-2 border border-[#0473b8] hover:bg-blue-50/50 text-[#0473b8] text-xs font-bold rounded-lg cursor-pointer transition-all bg-white disabled:opacity-50"
+                  className="px-6 py-2 border border-[#006666] hover:bg-blue-50/50 text-[#006666] text-xs font-medium rounded-lg cursor-pointer transition-colors bg-white disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -457,10 +419,10 @@ export const ExistingAssociationPage: React.FC = () => {
             <button
               key={page}
               onClick={() => setCurrentPage(page)}
-              className={`px-3 py-1 text-xs font-bold border rounded-md transition-colors ${
+              className={`px-3 py-1 text-xs font-medium border rounded-md transition-colors ${
                 currentPage === page
-                  ? 'bg-blue-50 text-[#0473b8] border-blue-200 font-extrabold shadow-sm'
-                  : 'bg-white text-slate-650 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-blue-50 text-[#006666] border-blue-200 font-semibold shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
               }`}
             >
               {page}
@@ -480,14 +442,14 @@ export const ExistingAssociationPage: React.FC = () => {
       {viewItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#003636] to-[#004848] text-white">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#004848] text-white">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
                   <FileText className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold">Existing Association Details</h3>
-                  <span className="text-[10px] text-white/70 font-mono">
+                  <h3 className="text-base font-medium">Existing Association Details</h3>
+                  <span className="text-[11px] text-white/70 font-mono">
                     {viewItem.associationCode || viewItem.id}
                   </span>
                 </div>
@@ -504,21 +466,21 @@ export const ExistingAssociationPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-100">
                 <div>
                   <span className="text-slate-400 font-medium">Employee</span>
-                  <p className="font-bold text-slate-800 text-xs mt-0.5">{viewItem.name || viewItem.employeeName}</p>
-                  <p className="text-[10px] text-slate-500">{viewItem.department}</p>
+                  <p className="font-medium text-slate-800 text-xs mt-0.5">{viewItem.name || viewItem.employeeName}</p>
+                  <p className="text-[11px] text-slate-500">{viewItem.department}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Target Department</span>
-                  <p className="font-bold text-slate-800 text-xs mt-0.5">{viewItem.targetDepartment || 'General'}</p>
-                  <p className="text-[10px] text-slate-500">{viewItem.associatedEntity || 'Huremaso Global Tech'}</p>
+                  <p className="font-medium text-slate-800 text-xs mt-0.5">{viewItem.targetDepartment || 'General'}</p>
+                  <p className="text-[11px] text-slate-500">{viewItem.associatedEntity || '—'}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Effective Date</span>
-                  <p className="font-bold text-slate-800 text-xs mt-0.5">{viewItem.effectiveDate || 'Active'}</p>
+                  <p className="font-medium text-slate-800 text-xs mt-0.5">{viewItem.effectiveDate || 'Active'}</p>
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium">Expiry Date</span>
-                  <p className="font-bold text-slate-800 text-xs mt-0.5">{viewItem.expiryDate || 'Ongoing'}</p>
+                  <p className="font-medium text-slate-800 text-xs mt-0.5">{viewItem.expiryDate || 'Ongoing'}</p>
                 </div>
               </div>
 
@@ -531,7 +493,7 @@ export const ExistingAssociationPage: React.FC = () => {
 
               {viewItem.approvalDetails?.approvedBy && (
                 <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl text-emerald-900 space-y-0.5">
-                  <span className="font-bold text-xs">Approval & Activation Record</span>
+                  <span className="font-medium text-xs">Approval & Activation Record</span>
                   <p className="text-[11px] text-emerald-800">
                     Approved by <strong>{viewItem.approvalDetails.approvedBy}</strong>
                     {viewItem.approvalDetails.approvedAt ? ` on ${new Date(viewItem.approvalDetails.approvedAt).toLocaleDateString()}` : ''}
@@ -542,7 +504,7 @@ export const ExistingAssociationPage: React.FC = () => {
 
               {/* Audit History */}
               <div>
-                <div className="flex items-center gap-1.5 font-bold text-slate-700 text-xs mb-2">
+                <div className="flex items-center gap-1.5 font-medium text-slate-700 text-xs mb-2">
                   <History className="h-3.5 w-3.5 text-slate-500" />
                   <span>Audit History</span>
                 </div>
@@ -552,8 +514,8 @@ export const ExistingAssociationPage: React.FC = () => {
                       <div key={i} className="relative text-[11px]">
                         <div className="absolute -left-[27px] top-0.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#004848]" />
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-800">{h.action}</span>
-                          <span className="text-[10px] text-slate-400">
+                          <span className="font-medium text-slate-800">{h.action}</span>
+                          <span className="text-[11px] text-slate-400">
                             {h.timestamp ? new Date(h.timestamp).toLocaleString() : ''}
                           </span>
                         </div>
@@ -586,10 +548,10 @@ export const ExistingAssociationPage: React.FC = () => {
       {editItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#003636] to-[#004848] text-white">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#004848] text-white">
               <div>
-                <h3 className="text-base font-bold">Edit Association</h3>
-                <span className="text-[10px] text-white/70 font-mono">
+                <h3 className="text-base font-medium">Edit Association</h3>
+                <span className="text-[11px] text-white/70 font-mono">
                   {editItem.associationCode || editItem.id}
                 </span>
               </div>
@@ -603,7 +565,7 @@ export const ExistingAssociationPage: React.FC = () => {
 
             <form onSubmit={handleEditSubmit} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Target Department
                 </label>
                 <input
@@ -615,7 +577,7 @@ export const ExistingAssociationPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Associated Entity
                 </label>
                 <input
@@ -627,7 +589,7 @@ export const ExistingAssociationPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Expiry Date
                 </label>
                 <input
@@ -639,7 +601,7 @@ export const ExistingAssociationPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Notes & Collaboration Scope
                 </label>
                 <textarea
@@ -663,7 +625,7 @@ export const ExistingAssociationPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isUpdating}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white rounded-xl bg-gradient-to-r from-[#003636] to-[#004848] hover:opacity-95 shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-medium text-white rounded-xl bg-[#004848] hover:opacity-95 shadow-sm"
                 >
                   {isUpdating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Save Changes</span>
@@ -680,7 +642,7 @@ export const ExistingAssociationPage: React.FC = () => {
           <div className="relative w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 space-y-3.5">
             <div className="flex items-center gap-2 text-emerald-700">
               <RotateCw className="h-5 w-5 text-emerald-600" />
-              <h3 className="font-bold text-sm text-slate-900">Renew Association</h3>
+              <h3 className="font-medium text-sm text-slate-900">Renew Association</h3>
             </div>
             <p className="text-xs text-slate-600">
               Extend the duration of the active inhouse association for{' '}
@@ -689,7 +651,7 @@ export const ExistingAssociationPage: React.FC = () => {
 
             <form onSubmit={handleRenewSubmit} className="space-y-3">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                <label className="block text-[11px] font-medium text-slate-700 mb-1">
                   Extension Duration
                 </label>
                 <select
@@ -705,7 +667,7 @@ export const ExistingAssociationPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                <label className="block text-[11px] font-medium text-slate-700 mb-1">
                   Renewal Notes
                 </label>
                 <textarea
@@ -729,7 +691,7 @@ export const ExistingAssociationPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isRenewing}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold text-white rounded-xl bg-emerald-600 hover:bg-emerald-700 shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white rounded-xl bg-emerald-600 hover:bg-emerald-700 shadow-xs"
                 >
                   {isRenewing && <Loader2 className="h-3 w-3 animate-spin" />}
                   <span>Confirm Renewal</span>
@@ -746,7 +708,7 @@ export const ExistingAssociationPage: React.FC = () => {
           <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 space-y-3.5">
             <div className="flex items-center gap-2 text-blue-700">
               <AlertTriangle className="h-5 w-5 text-blue-600" />
-              <h3 className="font-bold text-sm text-slate-900">Cancel Existing Association</h3>
+              <h3 className="font-medium text-sm text-slate-900">Cancel Existing Association</h3>
             </div>
             <p className="text-xs text-slate-600">
               Are you sure you want to terminate and cancel this existing association for{' '}
@@ -754,7 +716,7 @@ export const ExistingAssociationPage: React.FC = () => {
             </p>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 mb-1">
+              <label className="block text-[11px] font-medium text-slate-700 mb-1">
                 Reason / Deactivation Notes
               </label>
               <textarea
@@ -779,7 +741,7 @@ export const ExistingAssociationPage: React.FC = () => {
                 type="button"
                 onClick={handleDeactivateConfirm}
                 disabled={isDeactivating}
-                className="px-4 py-1.5 text-xs font-bold text-white rounded-xl bg-[#0473b8] hover:bg-[#035f99] shadow-xs"
+                className="px-4 py-1.5 text-xs font-medium text-white rounded-xl bg-[#006666] hover:bg-[#035f99] shadow-xs"
               >
                 {isDeactivating ? 'Cancelling...' : 'Confirm Cancel'}
               </button>

@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Award, TrendingUp, DollarSign, BookOpen, ShieldCheck,
-  RefreshCw, Loader2, Plus, ChevronRight, Check, X,
-  PieChart, Calendar, BadgeCheck, FileText, CheckCircle2, History
-} from 'lucide-react';
+import { Award, TrendingUp, BookOpen, RefreshCw, Loader2, Plus, Check, X, PieChart, Calendar, History } from 'lucide-react';
 import { useWellness } from '../../hooks/useWellness';
 import { EsopVestingTranche, IncentiveRecord, BonusPlan, FinancialLiteracyProgram, BonusStatus } from '../../types/wellness.types';
 
@@ -130,21 +126,21 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Page Header */}
-      <div className="bg-gradient-to-r from-[#002222] via-[#004848] to-[#006666] rounded-2xl p-6 text-white shadow-md">
+      <div className="page-banner">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-400/20 text-teal-200 border border-teal-300/30 text-xs font-medium mb-2">
               <Award className="h-3.5 w-3.5 text-teal-300" />
               <span>Wellness & Development</span>
             </div>
-            <h1 className="text-xl md:text-2xl font-extrabold text-white m-0">Financial Incentives</h1>
+            <h1 className="text-xl md:text-2xl font-semibold text-white m-0">Financial Incentives</h1>
             <p className="text-xs text-teal-100/80 mt-1">Manage ESOP stock grants, performance bonus plans, target incentives, and financial literacy workshops.</p>
           </div>
           <div className="flex items-center gap-2.5">
             <button
               onClick={fetchFinancialIncentive}
               disabled={financialLoading}
-              className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-bold text-white transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-medium text-white transition-colors cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${financialLoading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -152,7 +148,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
             {activeTab === 'esop' && (
               <button
                 onClick={() => setShowGrantModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>New ESOP Grant</span>
@@ -161,7 +157,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
             {activeTab === 'bonus' && (
               <button
                 onClick={() => setShowBonusPlanModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Bonus Plan</span>
@@ -170,7 +166,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
             {activeTab === 'incentives' && (
               <button
                 onClick={() => setShowIncentiveModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Incentive</span>
@@ -179,7 +175,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
             {activeTab === 'literacy' && (
               <button
                 onClick={() => setShowWorkshopModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Host Workshop</span>
@@ -212,9 +208,9 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as FinancialTab)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors border cursor-pointer flex items-center gap-1.5 ${
                     activeTab === tab.id
-                      ? 'bg-[#004848] text-white font-extrabold border-transparent shadow-sm'
+                      ? 'bg-[#004848] text-white font-semibold border-transparent shadow-sm'
                       : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                   }`}
                 >
@@ -230,21 +226,21 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
             <div className="space-y-6">
               {/* Metrics */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1 hover:shadow-md transition-shadow">
-                  <span className="text-xs font-bold text-slate-500">Granted ESOP Units</span>
-                  <div className="text-2xl font-extrabold text-slate-900">{fi.grantedEsopShares.toLocaleString()} Shares</div>
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1 transition-shadow">
+                  <span className="text-xs font-medium text-slate-500">Granted ESOP Units</span>
+                  <div className="text-2xl font-semibold text-slate-900">{fi.grantedEsopShares.toLocaleString()} Shares</div>
                   <span className="text-[11px] text-teal-600 font-semibold">Grant Price: ${fi.grantPrice.toFixed(2)} / share</span>
                 </div>
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1 hover:shadow-md transition-shadow">
-                  <span className="text-xs font-bold text-slate-500">Vested Shares</span>
-                  <div className="text-2xl font-extrabold text-slate-900">
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1 transition-shadow">
+                  <span className="text-xs font-medium text-slate-500">Vested Shares</span>
+                  <div className="text-2xl font-semibold text-slate-900">
                     {vestedShares.toLocaleString()} Shares ({fi.grantedEsopShares > 0 ? Math.round(vestedShares / fi.grantedEsopShares * 100) : 0}%)
                   </div>
                   <span className="text-[11px] text-emerald-600 font-semibold">Available for exercise (${vestedValue.toLocaleString()} value)</span>
                 </div>
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1 hover:shadow-md transition-shadow">
-                  <span className="text-xs font-bold text-slate-500">Estimated Portfolio Value</span>
-                  <div className="text-2xl font-extrabold text-slate-900">${totalPortfolioValue.toLocaleString()}</div>
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-1 transition-shadow">
+                  <span className="text-xs font-medium text-slate-500">Estimated Portfolio Value</span>
+                  <div className="text-2xl font-semibold text-slate-900">${totalPortfolioValue.toLocaleString()}</div>
                   <span className="text-[11px] text-teal-600 font-semibold">
                     FMV: ${fi.currentFMV.toFixed(2)} / share (+{fi.grantPrice > 0 ? Math.round((fi.currentFMV - fi.grantPrice) / fi.grantPrice * 100) : 0}%)
                   </span>
@@ -254,7 +250,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
               {/* Vesting Schedule */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-900 m-0">4-Year Vesting Schedule Roster</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">4-Year Vesting Schedule Roster</h3>
                   <span className="text-xs text-slate-500 font-semibold">
                     Grant Date: {fi.grantDate ? new Date(fi.grantDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Standard Grant'}
                   </span>
@@ -263,30 +259,30 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                   {fi.vestingSchedule.map((tranche) => (
                     <div key={tranche.trancheNumber} className="p-4 border border-slate-200 rounded-xl bg-slate-50/60 flex items-center justify-between gap-4">
                       <div>
-                        <h4 className="text-xs font-bold text-slate-900 m-0">{tranche.period}</h4>
+                        <h4 className="text-xs font-medium text-slate-900 m-0">{tranche.period}</h4>
                         <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
                           Vesting Date: {new Date(tranche.vestingDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} • {tranche.shares.toLocaleString()} Shares
                         </p>
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className={`px-2.5 py-0.5 border rounded-full text-[10px] font-extrabold ${statusColor[tranche.status] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                        <span className={`px-2.5 py-0.5 border rounded-sm text-[11px] font-semibold ${statusColor[tranche.status] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                           {tranche.status}
                         </span>
                         {tranche.status === 'Vested' ? (
                           <button
                             onClick={() => handleExercise(tranche)}
                             disabled={exercisingTranche === tranche.trancheNumber || financialLoading}
-                            className="px-3 py-1.5 bg-[#004848] text-white rounded-lg text-xs font-bold hover:bg-[#006666] cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1 shadow-sm"
+                            className="px-3 py-1.5 bg-[#004848] text-white rounded-lg text-xs font-medium hover:bg-[#006666] cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1 shadow-sm"
                           >
                             {exercisingTranche === tranche.trancheNumber ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
                             Exercise Options
                           </button>
                         ) : tranche.status === 'Exercised' ? (
-                          <span className="px-3 py-1.5 text-xs font-bold text-emerald-600 flex items-center gap-1 bg-emerald-50 border border-emerald-200 rounded-lg">
+                          <span className="px-3 py-1.5 text-xs font-medium text-emerald-600 flex items-center gap-1 bg-emerald-50 border border-emerald-200 rounded-lg">
                             <Check className="h-3.5 w-3.5" /> Exercised
                           </span>
                         ) : (
-                          <span className="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg text-xs font-bold cursor-not-allowed border border-slate-200">
+                          <span className="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg text-xs font-medium cursor-not-allowed border border-slate-200">
                             Unvested
                           </span>
                         )}
@@ -301,20 +297,20 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                   <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                     <History className="h-4 w-4 text-[#004848]" />
-                    <h3 className="text-sm font-bold text-slate-900 m-0">ESOP Exercise History</h3>
+                    <h3 className="text-sm font-medium text-slate-900 m-0">ESOP Exercise History</h3>
                   </div>
                   <div className="space-y-2.5">
                     {fi.exerciseHistory.map((rec, i) => (
                       <div key={rec.id || i} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
                         <div>
-                          <span className="font-bold text-slate-900">Tranche {rec.trancheNumber} Exercised:</span> {rec.shares} shares @ ${rec.exercisePrice}/share
+                          <span className="font-medium text-slate-900">Tranche {rec.trancheNumber} Exercised:</span> {rec.shares} shares @ ${rec.exercisePrice}/share
                           <div className="text-[11px] text-slate-500">
                             Date: {new Date(rec.exercisedAt).toLocaleDateString()} • Total Cost: ${rec.totalCost?.toLocaleString()}
                           </div>
                         </div>
                         <div className="text-right">
-                          <span className="font-extrabold text-emerald-600">${rec.estimatedValue?.toLocaleString()}</span>
-                          <div className="text-[10px] text-slate-400">Current Value</div>
+                          <span className="font-semibold text-emerald-600">${rec.estimatedValue?.toLocaleString()}</span>
+                          <div className="text-[11px] text-slate-400">Current Value</div>
                         </div>
                       </div>
                     ))}
@@ -330,11 +326,11 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 m-0">Annual Performance Bonus Tracker ({fi.bonusYear})</h3>
+                    <h3 className="text-sm font-medium text-slate-900 m-0">Annual Performance Bonus Tracker ({fi.bonusYear})</h3>
                     <p className="text-xs text-slate-500 mt-0.5">Calculated based on strategic company milestones & personal KPIs.</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`px-3 py-1 rounded-full text-xs font-extrabold border ${
+                    <span className={`px-3 py-1 rounded-lg text-xs font-semibold border ${
                       fi.bonusTargetAchievement >= 100
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -344,7 +340,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                     <select
                       value={fi.bonusStatus}
                       onChange={(e) => updateBonusStatus(e.target.value as BonusStatus)}
-                      className="px-2.5 py-1 text-xs font-bold border border-slate-200 rounded-lg bg-slate-50 text-slate-800"
+                      className="px-2.5 py-1 text-xs font-medium border border-slate-200 rounded-lg bg-slate-50 text-slate-800"
                     >
                       <option value="Draft">Draft</option>
                       <option value="Pending Approval">Pending Approval</option>
@@ -356,21 +352,21 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="p-4 bg-gradient-to-br from-teal-50 to-emerald-50 rounded-xl border border-teal-100 space-y-1">
-                    <span className="text-xs font-bold text-teal-700">Bonus Year</span>
-                    <div className="text-xl font-extrabold text-slate-900">{fi.bonusYear}</div>
+                  <div className="p-4 bg-slate-50 rounded-xl border border-teal-100 space-y-1">
+                    <span className="text-xs font-medium text-teal-700">Bonus Year</span>
+                    <div className="text-xl font-semibold text-slate-900">{fi.bonusYear}</div>
                   </div>
-                  <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-100 space-y-1">
-                    <span className="text-xs font-bold text-blue-700">Base Multiplier</span>
-                    <div className="text-xl font-extrabold text-slate-900">{fi.bonusMultiplier}x Target</div>
+                  <div className="p-4 bg-slate-50 rounded-xl border border-blue-100 space-y-1">
+                    <span className="text-xs font-medium text-blue-700">Base Multiplier</span>
+                    <div className="text-xl font-semibold text-slate-900">{fi.bonusMultiplier}x Target</div>
                   </div>
-                  <div className="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl border border-emerald-100 space-y-1">
-                    <span className="text-xs font-bold text-emerald-700">Estimated Bonus</span>
-                    <div className="text-xl font-extrabold text-emerald-600">${fi.estimatedBonusAmount.toLocaleString()} USD</div>
+                  <div className="p-4 bg-slate-50 rounded-xl border border-emerald-100 space-y-1">
+                    <span className="text-xs font-medium text-emerald-700">Estimated Bonus</span>
+                    <div className="text-xl font-semibold text-emerald-600">${fi.estimatedBonusAmount.toLocaleString()} USD</div>
                   </div>
                   <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-                    <span className="text-xs font-bold text-slate-500">Payout Status</span>
-                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                    <span className="text-xs font-medium text-slate-500">Payout Status</span>
+                    <span className={`inline-block px-2.5 py-0.5 rounded-sm text-xs font-semibold border ${
                       fi.bonusStatus === 'Paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                       fi.bonusStatus === 'Approved' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                       fi.bonusStatus === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' :
@@ -381,13 +377,13 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
 
                 {/* Progress bar */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-600">
+                  <div className="flex items-center justify-between text-xs font-medium text-slate-600">
                     <span>Target Achievement Progress</span>
                     <span className="text-[#004848]">{fi.bonusTargetAchievement}%</span>
                   </div>
                   <div className="w-full bg-slate-100 rounded-full h-3">
                     <div
-                      className="bg-gradient-to-r from-[#004848] to-teal-400 h-3 rounded-full transition-all duration-700"
+                      className="bg-[#004848] h-3 rounded-full transition-colors duration-300"
                       style={{ width: `${Math.min(fi.bonusTargetAchievement, 100)}%` }}
                     />
                   </div>
@@ -397,7 +393,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
               {/* Bonus Plans Roster */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-900 m-0">Performance Bonus Plans Roster</h3>
+                  <h3 className="text-sm font-medium text-slate-900 m-0">Performance Bonus Plans Roster</h3>
                   <span className="text-xs text-slate-500 font-semibold">{fi.bonusPlans?.length || 0} Registered Plans</span>
                 </div>
                 {(!fi.bonusPlans || fi.bonusPlans.length === 0) ? (
@@ -408,18 +404,18 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                       <div key={plan.id || plan._id || idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <h4 className="text-xs font-bold text-slate-900 m-0">{plan.planName}</h4>
-                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                            <h4 className="text-xs font-medium text-slate-900 m-0">{plan.planName}</h4>
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-sm bg-teal-50 text-teal-700 border border-teal-200">
                               FY {plan.bonusYear}
                             </span>
                           </div>
                           <p className="text-[11px] text-slate-600 font-medium">Metrics: {plan.targetMetrics}</p>
                           <p className="text-[11px] text-slate-500">
-                            Achievement: <span className="font-bold text-slate-800">{plan.targetAchievement}%</span> • Multiplier: <span className="font-bold text-slate-800">{plan.bonusMultiplier}x</span> • Amount: <span className="font-extrabold text-emerald-600">${plan.estimatedBonusAmount?.toLocaleString()}</span>
+                            Achievement: <span className="font-medium text-slate-800">{plan.targetAchievement}%</span> • Multiplier: <span className="font-medium text-slate-800">{plan.bonusMultiplier}x</span> • Amount: <span className="font-semibold text-emerald-600">${plan.estimatedBonusAmount?.toLocaleString()}</span>
                           </p>
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0">
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                          <span className={`px-2.5 py-0.5 rounded-sm text-xs font-semibold border ${
                             plan.status === 'Paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                             plan.status === 'Approved' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                             plan.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' :
@@ -451,7 +447,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
           {activeTab === 'incentives' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-sm font-bold text-slate-900 m-0">Quarterly Target Incentives</h3>
+                <h3 className="text-sm font-medium text-slate-900 m-0">Quarterly Target Incentives</h3>
                 <span className="text-xs font-semibold text-slate-500">{fi.incentives.length} Active Incentive Programs</span>
               </div>
               {fi.incentives.length === 0 ? (
@@ -462,8 +458,8 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                     <div key={item.id || item._id || item.title || idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-bold text-slate-900 m-0">{item.title}</h4>
-                          <span className="text-[10px] font-bold px-2 py-0.5 bg-slate-100 text-slate-600 rounded">
+                          <h4 className="text-xs font-medium text-slate-900 m-0">{item.title}</h4>
+                          <span className="text-[11px] font-medium px-2 py-0.5 bg-slate-100 text-slate-600 rounded">
                             {item.quarter}
                           </span>
                         </div>
@@ -473,11 +469,11 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-2 flex-wrap">
                         {item.rewardAmount > 0 && (
-                          <span className="text-xs font-extrabold text-[#004848]">
+                          <span className="text-xs font-semibold text-[#004848]">
                             ${item.rewardAmount.toLocaleString()}
                           </span>
                         )}
-                        <span className={`px-2.5 py-0.5 border rounded-full text-xs font-extrabold ${incentiveStatusColor[item.status] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                        <span className={`px-2.5 py-0.5 border rounded-sm text-xs font-semibold ${incentiveStatusColor[item.status] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                           {item.status.replace('_', ' ')}
                         </span>
                         {(item.id || item._id) && (
@@ -485,7 +481,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                             {item.status !== 'Achieved' && (
                               <button
                                 onClick={() => updateIncentiveStatus((item.id || item._id)!, 'Achieved')}
-                                className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold cursor-pointer transition-all"
+                                className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-medium cursor-pointer transition-colors"
                               >
                                 Mark Achieved
                               </button>
@@ -493,7 +489,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                             {item.status !== 'In_Progress' && (
                               <button
                                 onClick={() => updateIncentiveStatus((item.id || item._id)!, 'In_Progress')}
-                                className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded text-[11px] font-bold cursor-pointer transition-all"
+                                className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded text-[11px] font-medium cursor-pointer transition-colors"
                               >
                                 In Progress
                               </button>
@@ -514,27 +510,27 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 m-0">Financial Literacy & Wealth Management Workshops</h3>
+                    <h3 className="text-sm font-medium text-slate-900 m-0">Financial Literacy & Wealth Management Workshops</h3>
                     <p className="text-xs text-slate-500 mt-0.5">Learn wealth building, stock taxation, retirement funds, and asset protection.</p>
                   </div>
-                  <span className="text-xs font-bold text-[#004848] bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+                  <span className="text-xs font-medium text-[#004848] bg-teal-50 px-3 py-1 rounded-lg border border-teal-200">
                     {fi.financialLiteracySessionsAttended} Sessions Attended
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {(fi.financialLiteracyPrograms || []).map((w: FinancialLiteracyProgram, idx: number) => (
-                    <div key={w.id || w._id || idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3 hover:border-[#004848]/30 hover:bg-teal-50/20 transition-all flex flex-col justify-between">
+                    <div key={w.id || w._id || idx} className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3 hover:border-[#004848]/30 hover:bg-teal-50/20 transition-colors flex flex-col justify-between">
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between text-[#004848] font-bold text-xs">
+                        <div className="flex items-center justify-between text-[#004848] font-medium text-xs">
                           <div className="flex items-center gap-1.5">
                             <BookOpen className="h-4 w-4" />
                             <span>{w.speaker}</span>
                           </div>
-                          <span className="text-[10px] bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded font-semibold">
+                          <span className="text-[11px] bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded font-semibold">
                             {w.category}
                           </span>
                         </div>
-                        <h4 className="text-xs font-bold text-slate-900 m-0">{w.title}</h4>
+                        <h4 className="text-xs font-medium text-slate-900 m-0">{w.title}</h4>
                         {w.topics && (
                           <p className="text-[11px] text-slate-500 line-clamp-2">Topics: {w.topics}</p>
                         )}
@@ -547,14 +543,14 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                       <div className="pt-2">
                         {w.registered ? (
                           <div className="flex items-center gap-2">
-                            <div className="flex-1 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold text-center flex items-center justify-center gap-1">
+                            <div className="flex-1 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-medium text-center flex items-center justify-center gap-1">
                               <Check className="h-3.5 w-3.5" />
                               Registered
                             </div>
                             {(w.id || w._id) && (
                               <button
                                 onClick={() => enrollLiteracyProgram((w.id || w._id)!, false)}
-                                className="px-2.5 py-1.5 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 rounded-lg text-xs font-bold cursor-pointer transition-all"
+                                className="px-2.5 py-1.5 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 rounded-lg text-xs font-medium cursor-pointer transition-colors"
                               >
                                 Cancel
                               </button>
@@ -563,7 +559,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                         ) : (
                           <button
                             onClick={() => (w.id || w._id) && enrollLiteracyProgram((w.id || w._id)!, true)}
-                            className="w-full py-1.5 bg-[#004848] text-white text-xs font-bold rounded-lg cursor-pointer hover:bg-[#006666] transition-all shadow-sm"
+                            className="w-full py-1.5 bg-[#004848] text-white text-xs font-medium rounded-lg cursor-pointer hover:bg-[#006666] transition-colors shadow-sm"
                           >
                             Register Now
                           </button>
@@ -583,14 +579,14 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Issue New ESOP Grant</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Issue New ESOP Grant</h3>
               <button onClick={() => setShowGrantModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleCreateGrant} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Total ESOP Shares Granted</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Total ESOP Shares Granted</label>
                 <input
                   type="number"
                   min="1"
@@ -602,7 +598,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Grant Price ($)</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Grant Price ($)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -614,7 +610,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Current FMV ($)</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Current FMV ($)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -626,7 +622,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Grant Date</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Grant Date</label>
                 <input
                   type="date"
                   required
@@ -642,13 +638,13 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowGrantModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Issue Grant
                 </button>
@@ -663,14 +659,14 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Add Performance Bonus Plan</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Add Performance Bonus Plan</h3>
               <button onClick={() => setShowBonusPlanModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleCreateBonusPlan} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Plan Name</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Plan Name</label>
                 <input
                   type="text"
                   required
@@ -681,7 +677,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Bonus Year</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Bonus Year</label>
                   <input
                     type="number"
                     required
@@ -691,7 +687,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Target Achievement (%)</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Target Achievement (%)</label>
                   <input
                     type="number"
                     required
@@ -703,7 +699,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Bonus Multiplier (x)</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Bonus Multiplier (x)</label>
                   <input
                     type="number"
                     step="0.05"
@@ -714,7 +710,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Est. Amount ($)</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Est. Amount ($)</label>
                   <input
                     type="number"
                     required
@@ -725,7 +721,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Target Metrics & KPIs</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Target Metrics & KPIs</label>
                 <textarea
                   rows={2}
                   required
@@ -738,13 +734,13 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowBonusPlanModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Save Plan
                 </button>
@@ -759,14 +755,14 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Add Target Incentive Program</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Add Target Incentive Program</h3>
               <button onClick={() => setShowIncentiveModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleCreateIncentive} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Incentive Title</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Incentive Title</label>
                 <input
                   type="text"
                   required
@@ -776,7 +772,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Target Criteria</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Target Criteria</label>
                 <input
                   type="text"
                   required
@@ -787,7 +783,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Reward Description</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Reward Description</label>
                   <input
                     type="text"
                     required
@@ -797,7 +793,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Reward Amount ($)</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Reward Amount ($)</label>
                   <input
                     type="number"
                     min="0"
@@ -809,7 +805,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Quarter / Period</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Quarter / Period</label>
                 <input
                   type="text"
                   required
@@ -822,13 +818,13 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowIncentiveModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Add Incentive
                 </button>
@@ -843,14 +839,14 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Host Financial Literacy Workshop</h3>
+              <h3 className="text-sm font-medium text-slate-900 m-0">Host Financial Literacy Workshop</h3>
               <button onClick={() => setShowWorkshopModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleCreateWorkshop} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Workshop Title</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Workshop Title</label>
                 <input
                   type="text"
                   required
@@ -861,7 +857,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Speaker / Facilitator</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Speaker / Facilitator</label>
                   <input
                     type="text"
                     required
@@ -871,7 +867,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Session Date</label>
+                  <label className="text-xs font-medium text-slate-700 block mb-1">Session Date</label>
                   <input
                     type="date"
                     required
@@ -882,7 +878,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Category</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Category</label>
                 <input
                   type="text"
                   required
@@ -892,7 +888,7 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Key Topics</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Key Topics</label>
                 <textarea
                   rows={2}
                   value={workshopForm.topics}
@@ -904,13 +900,13 @@ export const WellnessFinancialIncentivesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowWorkshopModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-bold hover:bg-[#006666] cursor-pointer"
+                  className="px-4 py-2 bg-[#004848] text-white rounded-xl text-xs font-medium hover:bg-[#006666] cursor-pointer"
                 >
                   Create Workshop
                 </button>
