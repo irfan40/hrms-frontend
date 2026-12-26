@@ -78,14 +78,14 @@ export function watch(page: Page): PageProblems {
 
 /** Test fixtures: `api` talks to the backend as the admin; `problems` fails the test on page errors. */
 export const test = base.extend<{ api: Api; problems: PageProblems }>({
-  api: async ({}, use) => {
+  api: async ({}, provide) => {
     const ctx = await request.newContext({ extraHTTPHeaders: { Authorization: `Bearer ${savedToken()}` } });
-    await use(await makeApi(ctx));
+    await provide(await makeApi(ctx));
     await ctx.dispose();
   },
-  problems: async ({ page }, use) => {
+  problems: async ({ page }, provide) => {
     const problems = watch(page);
-    await use(problems);
+    await provide(problems);
     expect(problems.errors, 'browser errors').toEqual([]);
     expect(problems.failedApi, 'failed API calls').toEqual([]);
   },
